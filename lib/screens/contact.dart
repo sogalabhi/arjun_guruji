@@ -8,113 +8,80 @@ class Contact extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
-        backgroundColor: Colors.blue[900],
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const SizedBox(
-              height: 10,
+        appBar: AppBar(
+          title: const Text("Contact Info"),
+        ),
+        body: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Colors.blue, Colors.blueAccent],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
             ),
-            const Text(
-              "Contact Info",
-              style: TextStyle(
-                fontSize: 30,
-                
-                color: Colors.white,
-              ),
-            ),
-            const SizedBox(
-              height: 10,
-            ),
-            Padding(
-              padding: const EdgeInsets.only(left: 15.0, right: 15.0),
-              child: Image.asset('assets/snsdslogo.png'),
-            ),
-            const SizedBox(
-              height: 10,
-            ),
-            const Text(
-              '#36, "ಗೀತನಿಕೇತನ", ಸೋನಾರ್ ಬೀದಿ, ಚಾಮರಾಜ ಮೊಹಲ್ಲಾ, ಮೈಸೂರು - 570024',
-              style: TextStyle(
-                fontSize: 16,
-                
-                color: Colors.white,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(
-              height: 10,
-            ),
-            const Text(
-              "Phone: +91-9141075552",
-              style: TextStyle(
-                fontSize: 16,
-                
-                color: Colors.white,
-              ),
-            ),
-            const SizedBox(
-              height: 10,
-            ),
-            Row(
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                InkWell(
-                  onTap: () async {
-                    Uri webUrl = Uri.parse("mailto:snsdstrustmysore@gmail.com");
-                    if (!await launchUrl(webUrl)) {
-                      throw Exception('Could not launch $webUrl');
-                    }
-                  },
-                  child: Container(
-                    height: 70,
-                    decoration: BoxDecoration(
-                        color: Colors.yellow,
-                        borderRadius: BorderRadius.circular(70)),
-                    width: 70,
-                    child: const Icon(Icons.mail_outline_outlined),
+                Image.asset('assets/snsdslogo.png'),
+                const SizedBox(height: 20),
+                const Text(
+                  '#36, "ಗೀತನಿಕೇತನ", ಸೋನಾರ್ ಬೀದಿ, ಚಾಮರಾಜ ಮೊಹಲ್ಲಾ, ಮೈಸೂರು - 570024',
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Colors.white,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  "Phone: +91-9141075552",
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Colors.white,
                   ),
                 ),
-                InkWell(
-                  onTap: () async {
-                    Uri webUrl = Uri.parse("tel:+919141075552");
-                    if (!await launchUrl(webUrl)) {
-                      throw Exception('Could not launch $webUrl');
-                    }
-                  },
-                  child: Container(
-                    height: 70,
-                    decoration: BoxDecoration(
-                        color: Colors.yellow,
-                        borderRadius: BorderRadius.circular(70)),
-                    width: 70,
-                    child: const Icon(Icons.call_outlined),
-                  ),
-                ),
-                InkWell(
-                  onTap: () async {
-                    Uri webUrl = Uri.parse("https://maps.app.goo.gl/5yZRd4hzX2zH7MTb8");
-                    if (!await launchUrl(webUrl)) {
-                      throw Exception('Could not launch $webUrl');
-                    }
-                  },
-                  child: Container(
-                    height: 70,
-                    decoration: BoxDecoration(
-                        color: Colors.yellow,
-                        borderRadius: BorderRadius.circular(70)),
-                    width: 70,
-                    child: const Icon(Icons.maps_home_work_outlined),
-                  ),
+                const SizedBox(height: 20),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    contactIcon(Icons.mail_outline_outlined, "mailto:snsdstrustmysore@gmail.com"),
+                    contactIcon(Icons.call_outlined, "tel:+919141075552"),
+                    contactIcon(Icons.maps_home_work_outlined, "https://maps.app.goo.gl/5yZRd4hzX2zH7MTb8"),
+                  ],
                 ),
               ],
             ),
-            const SizedBox(
-              height: 10,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget contactIcon(IconData icon, String url) {
+    return InkWell(
+      onTap: () async {
+        Uri webUrl = Uri.parse(url);
+        if (!await launchUrl(webUrl)) {
+          throw Exception('Could not launch $webUrl');
+        }
+      },
+      child: Container(
+        height: 70,
+        width: 70,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: const [
+            BoxShadow(
+              color: Colors.black26,
+              blurRadius: 10,
+              offset: Offset(0, 5),
             ),
           ],
         ),
+        child: Icon(icon, size: 40, color: Colors.blue[900]),
       ),
     );
   }
