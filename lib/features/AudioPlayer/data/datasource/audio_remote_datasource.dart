@@ -36,10 +36,11 @@ class AudioRemoteDataSourceImpl implements AudioRemoteDataSource {
             .get();
 
         // Map audio documents to AudioModel objects using fromJson
-        List<AudioEntity> audios = audioSnapshot.docs.map((doc) {
+        // Tracks without an audio URL are dropped, as on the website.
+        List<AudioEntity> audios = playableAudios(audioSnapshot.docs.map((doc) {
           return AudioModel.fromJson(
               doc.id, doc.data() as Map<String, dynamic>);
-        }).toList();
+        }));
 
         // Add the category with its audios to the list using fromJson
         categories
