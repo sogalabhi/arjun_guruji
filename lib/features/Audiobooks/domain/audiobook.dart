@@ -35,7 +35,7 @@ const String gurudaariCoverUrl =
 const String gurudaariCoverAsset = 'assets/bookgurudaari.png';
 
 String audiobookAudioUrl(String bookId, String file) =>
-    '${audiobookStorageBase}${Uri.encodeComponent('Audiobooks/$bookId/$file')}?alt=media';
+    '$audiobookStorageBase${Uri.encodeComponent('Audiobooks/$bookId/$file')}?alt=media';
 
 /// Last chapter number that is also a chapter of the written book.
 const int _lastBookChapter = 37;
