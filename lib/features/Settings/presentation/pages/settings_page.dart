@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../../../core/notifications/push_permission.dart';
 import '../../../../core/reader/reading_palette.dart';
 import '../../../../core/widgets/gradient_background.dart';
 import '../../../../core/widgets/gradient_app_bar.dart';
@@ -9,21 +10,84 @@ import '../../../../features/EventManagement/domain/services/panchang_service.da
 import '../bloc/settings_bloc.dart';
 import '../bloc/settings_event.dart';
 import '../bloc/settings_state.dart';
+import 'package:arjun_guruji/injection_container.dart';
 
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key});
+  /// Notification permission. The app's own unless given (tests do).
+  final PushPermissionService? permissions;
+
+  const SettingsPage({super.key, this.permissions});
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
 }
 
-class _SettingsPageState extends State<SettingsPage> {
+class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver {
   String _version = '';
+
+  /// What the phone says about notifications; null until known.
+  PushPermission? _permission;
+
+  PushPermissionService get _permissions => widget.permissions ?? sl<PushPermissionService>();
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadPackageInfo();
+    _loadPermission();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // Back from the phone's settings: show what is true now.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _loadPermission();
+  }
+
+  Future<void> _loadPermission() async {
+    try {
+      final status = await _permissions.status();
+      if (mounted) setState(() => _permission = status);
+    } catch (_) {
+      // Unknown: the switch then just shows the saved choice.
+    }
+  }
+
+  /// Turning on needs the phone's permission. Turning off never does.
+  Future<void> _onToggle(bool value) async {
+    final bloc = context.read<SettingsBloc>();
+    if (!value) {
+      bloc.add(ToggleNotifications(false));
+      return;
+    }
+    var status = _permission ?? await _permissions.status();
+    if (status != PushPermission.granted && await _permissions.canAskSystem()) {
+      status = await _permissions.request();
+    }
+    if (!mounted) return;
+    setState(() => _permission = status);
+    if (status == PushPermission.granted) {
+      bloc.add(ToggleNotifications(true));
+    } else {
+      _showBlockedNote();
+    }
+  }
+
+  void _showBlockedNote() {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      duration: const Duration(seconds: 8),
+      content: const Text(
+        'Notifications are blocked for this app on your phone.',
+        style: TextStyle(fontSize: 16),
+      ),
+      action: SnackBarAction(label: 'Open settings', onPressed: _permissions.openSettings),
+    ));
   }
 
   Future<void> _loadPackageInfo() async {
@@ -32,6 +96,8 @@ class _SettingsPageState extends State<SettingsPage> {
       _version = 'v${info.version} (${info.buildNumber})';
     });
   }
+
+  bool get _blocked => _permission == PushPermission.denied;
 
   @override
   Widget build(BuildContext context) {
@@ -133,14 +199,33 @@ class _SettingsPageState extends State<SettingsPage> {
                 const SizedBox(height: 24),
                 _buildSectionHeader('Notifications'),
                 _buildCard(
-                  child: SwitchListTile(
-                    title: const Text('Push Notifications'),
-                    subtitle: const Text('Receive alerts for events and updates'),
-                    value: settings.enableNotifications,
-                    activeColor: Colors.amber[700],
-                    onChanged: (value) {
-                      context.read<SettingsBloc>().add(ToggleNotifications(value));
-                    },
+                  child: Column(
+                    children: [
+                      SwitchListTile(
+                        title: const Text('Push Notifications', style: TextStyle(fontSize: 16)),
+                        subtitle: Text(
+                          _blocked
+                              ? 'Blocked in your phone settings'
+                              : 'Receive alerts for events and updates',
+                          style: const TextStyle(fontSize: 14),
+                        ),
+                        // Honest: on only when the phone allows it too.
+                        value: settings.enableNotifications && !_blocked,
+                        activeColor: Colors.amber[700],
+                        onChanged: _onToggle,
+                      ),
+                      if (_blocked)
+                        ListTile(
+                          leading: const Icon(Icons.settings, color: Colors.blue),
+                          title: const Text('Open phone settings', style: TextStyle(fontSize: 16)),
+                          subtitle: const Text(
+                            'Allow notifications for this app, then come back.',
+                            style: TextStyle(fontSize: 14),
+                          ),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: _permissions.openSettings,
+                        ),
+                    ],
                   ),
                 ),
 
