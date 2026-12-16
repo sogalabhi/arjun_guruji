@@ -31,6 +31,7 @@ import 'package:arjun_guruji/features/Notifications/domain/repository/notificati
 import 'package:arjun_guruji/features/Notifications/data/repository/notifications_repository_impl.dart';
 import 'package:arjun_guruji/features/Notifications/domain/usecases/fetch_notifications_usecase.dart';
 import 'package:arjun_guruji/core/links/app_link_navigator.dart';
+import 'package:arjun_guruji/core/links/deep_link_service.dart';
 import 'package:arjun_guruji/core/notifications/push_permission.dart';
 import 'package:arjun_guruji/core/notifications/push_service.dart';
 import 'package:arjun_guruji/features/Notifications/data/notification_seen_store.dart';
@@ -216,6 +217,7 @@ void notifications() {
   sl.registerLazySingleton(() => NotificationSeenStore());
   sl.registerFactory(() => NotificationBadgeCubit(sl(), sl()));
   sl.registerLazySingleton(() => AppLinkNavigator());
+  sl.registerLazySingleton(() => DeepLinkService(sl()));
   sl.registerLazySingleton(() => PushPermissionService());
   sl.registerLazySingleton(() => PushService(sl()));
 }

@@ -12,6 +12,7 @@ import 'package:arjun_guruji/features/Settings/domain/usecases/save_settings_use
 import 'package:arjun_guruji/features/Settings/presentation/bloc/settings_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:arjun_guruji/core/links/web_slugs.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'event_fixtures.dart';
@@ -441,8 +442,8 @@ void main() {
     test('share link and directions', () {
       final e = event('ಗುರು ಪೂರ್ಣಿಮೆ', '2026-12-24T00:00:00', null, 'Guru Purnima', 'Simple',
           'Gurunivasa', 'Mysuru');
-      expect(eventWebLink(e), 'https://arjunguruji.vercel.app/events/${Uri.encodeComponent('ಗುರು ಪೂರ್ಣಿಮೆ')}');
-      expect(eventWebLink(e), isNot(contains(' ')));
+      // The website's link name: English letters, the title plus the date in India.
+      expect(eventWebLink(e, [e]), matches(RegExp(r'^https://arjunguruji\.vercel\.app/events/guru-purnima-2026-12-2[34]$')));
       expect(eventDirectionsUrl(e),
           'https://www.google.com/maps/search/?api=1&query=Gurunivasa+%C2%B7+Mysuru');
       final withMap = event('m', '2026-12-24T00:00:00', null, 'M', 'Simple', '', '', '', '', '',

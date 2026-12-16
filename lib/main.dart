@@ -13,6 +13,7 @@ import 'package:arjun_guruji/features/Settings/presentation/bloc/settings_bloc.d
 import 'package:arjun_guruji/features/Settings/presentation/bloc/settings_event.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
+import 'package:arjun_guruji/core/links/deep_link_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/services.dart';
@@ -75,6 +76,10 @@ Future<void> main() async {
 
   // A push that launched the app is opened once Home is on screen.
   WidgetsBinding.instance.addPostFrameCallback((_) => push.handleLaunch());
+
+  // Website links (arjunguruji.vercel.app/events/...) opened in the app; they
+  // also wait for Home.
+  sl<DeepLinkService>().start();
 }
 
 class MyApp extends StatefulWidget {

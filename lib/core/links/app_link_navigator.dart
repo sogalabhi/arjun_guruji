@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:arjun_guruji/core/links/link_resolver.dart';
+import 'package:arjun_guruji/core/links/web_slugs.dart';
 import 'package:arjun_guruji/core/services/connectivity_service.dart';
 import 'package:arjun_guruji/features/AudioPlayer/domain/entity/category.dart';
 import 'package:arjun_guruji/features/AudioPlayer/domain/usecases/audio_usecase.dart';
@@ -12,7 +13,6 @@ import 'package:arjun_guruji/features/AudioPlayer/presentation/pages/audio_playe
 import 'package:arjun_guruji/core/usecases/usecase.dart';
 import 'package:arjun_guruji/features/EventManagement/domain/entity/events.dart';
 import 'package:arjun_guruji/features/EventManagement/domain/repository/events_repository.dart';
-import 'package:arjun_guruji/features/EventManagement/domain/services/event_schedule.dart';
 import 'package:arjun_guruji/features/EventManagement/presentation/pages/event_details_page.dart';
 import 'package:arjun_guruji/features/EventManagement/presentation/pages/events_page.dart';
 import 'package:arjun_guruji/features/EventManagement/presentation/pages/series_page.dart';
@@ -48,7 +48,7 @@ class AppLinkNavigator {
   final DateTime Function() _now;
 
   bool _ready = false;
-  final List<Map<String, dynamic>> _pendingTaps = [];
+  final List<Future<void> Function()> _pending = [];
 
   AppLinkNavigator({
     GlobalKey<NavigatorState>? navigatorKey,
@@ -70,10 +70,10 @@ class AppLinkNavigator {
   /// that launched the app) waits, so the splash screen does not replace it.
   void markReady() {
     _ready = true;
-    final taps = List.of(_pendingTaps);
-    _pendingTaps.clear();
-    for (final data in taps) {
-      unawaited(handlePushTap(data));
+    final waiting = List.of(_pending);
+    _pending.clear();
+    for (final open in waiting) {
+      unawaited(open());
     }
   }
 
@@ -81,7 +81,7 @@ class AppLinkNavigator {
   /// `notificationId`. With no usable link the Notifications page opens.
   Future<void> handlePushTap(Map<String, dynamic> data) async {
     if (!_ready) {
-      _pendingTaps.add(data);
+      _pending.add(() => handlePushTap(data));
       return;
     }
     final id = data['notificationId'];
@@ -89,6 +89,20 @@ class AppLinkNavigator {
       unawaited((_seenStore ?? sl<NotificationSeenStore>()).markRead([id]));
     }
     await openTarget(resolvePushTap(data));
+  }
+
+  /// A website link (https://arjunguruji.vercel.app/events/...) that Android
+  /// handed to the app instead of the browser. Waits for Home like a push tap.
+  /// Only the paths the app declares (events, audio, notices) arrive here; any
+  /// other address is ignored rather than sent back to the browser.
+  Future<void> handleIncomingLink(Uri uri) async {
+    if (!_ready) {
+      _pending.add(() => handleIncomingLink(uri));
+      return;
+    }
+    final target = resolveLink(uri.toString());
+    if (target is NoTarget || target is ExternalTarget) return;
+    await openTarget(target);
   }
 
   /// Opens a link. A link that goes nowhere is ignored.
@@ -132,17 +146,15 @@ class AppLinkNavigator {
   Future<void> _openEvent(NavigatorState navigator, String idOrSlug) async {
     final events = await _busy(navigator, _events);
     if (events == null || !navigator.mounted) return _push(navigator, const EventsPage());
-    final wanted = _decoded(idOrSlug);
-    final found = events.where((e) => e.id == idOrSlug || e.id == wanted);
-    if (found.isEmpty) return _push(navigator, const EventsPage());
-    final event = found.first;
+    final event = findEventByLink(events, idOrSlug);
+    if (event == null) return _push(navigator, const EventsPage());
     _push(navigator, EventDetailsPage(event: event, events: events, now: _now()));
   }
 
   Future<void> _openSeries(NavigatorState navigator, String name) async {
     final events = await _busy(navigator, _events);
     if (events == null || !navigator.mounted) return _push(navigator, const EventsPage());
-    final series = findSeries(events, name);
+    final series = findSeriesByLink(events, name);
     if (series == null) return _push(navigator, const EventsPage());
     _push(navigator, SeriesPage(series: series, events: events, now: _now()));
   }

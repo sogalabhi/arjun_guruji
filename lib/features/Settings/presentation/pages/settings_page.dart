@@ -250,7 +250,7 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
                         leading: const Icon(Icons.share, color: Colors.blue),
                         title: const Text('Share App'),
                         onTap: () {
-                          Share.share('Check out Arjun Guruji app: https://play.google.com/store/apps/details?id=com.arjunguruji.app');
+                          Share.share('Check out Arjun Guruji app: https://play.google.com/store/apps/details?id=org.snsds.arjunguruji');
                         },
                       ),
                       ListTile(

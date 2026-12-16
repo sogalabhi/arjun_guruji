@@ -32,7 +32,7 @@ class EventsTarget extends LinkTarget {
   int get hashCode => 2;
 }
 
-/// One programme. The app has no slugs, so [idOrSlug] is matched against the
+/// One programme, by the website's link name (see web_slugs.dart) or its
 /// Firestore id; when nothing matches, the Events screen opens instead.
 class EventTarget extends LinkTarget {
   final String idOrSlug;
@@ -121,6 +121,7 @@ bool _isOtherSite(String host) {
 ///  * `/events`                          -> Events screen
 ///  * `/events/<id-or-slug>`             -> that programme
 ///  * `/events/series/<name>`            -> that series
+///  * `/notices`                         -> Notifications page
 ///  * `/audio`                           -> audio categories
 ///  * `/audio/<categoryId>`              -> that category
 ///  * `/audio/<categoryId>/<trackId>`    -> that track
@@ -184,6 +185,8 @@ LinkTarget? _resolvePath(List<String> segments) {
     }
     return EventTarget(segments[1]);
   }
+
+  if (first == 'notices') return const NotificationsTarget();
 
   if (first == 'audio') {
     if (segments.length == 1) return const AudioHomeTarget();

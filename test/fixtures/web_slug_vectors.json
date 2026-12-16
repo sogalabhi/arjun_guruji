@@ -1,0 +1,552 @@
+{
+ "events": [
+  {
+   "id": "blrevent1",
+   "title": "ಸತ್ಯನಾರಾಯಣ ಪೂಜೆ",
+   "frequency": "",
+   "start": "2025-07-17T03:30:00.560Z",
+   "slug": "satyanarayana-puje-2025-07-17",
+   "series": "",
+   "eventType": "Simple"
+  },
+  {
+   "id": "buOxG9wdOs8wUh1Fn46N",
+   "title": "ಶ್ರೀ ಚಂದ್ರಶೇಖರ ಭಾರತೀ ಮಹಾಸ್ವಾಮಿಗಳ ಆರಾಧನೆ",
+   "frequency": "",
+   "start": "2025-10-20T18:30:00.000Z",
+   "slug": "shri-chandrashekhara-bharati-mahasvamigala-aradhane-2025-10-21",
+   "series": "",
+   "eventType": "Simple"
+  },
+  {
+   "id": "dB84uS23Ffk9ZW0fjPhF",
+   "title": "ದತ್ತ ಜಯಂತಿ",
+   "frequency": "",
+   "start": "2025-12-17T18:30:00.000Z",
+   "slug": "datta-jayanti-2025-12-18",
+   "series": "",
+   "eventType": "Simple"
+  },
+  {
+   "id": "datta-jayanti-2026",
+   "title": "ದತ್ತ ಜಯಂತಿ – ದತ್ತನಾಥ 2026",
+   "frequency": "",
+   "start": "2026-12-22T18:30:00.000Z",
+   "slug": "datta-jayanti-dattanatha-2026-12-23",
+   "series": "",
+   "eventType": "Simple"
+  },
+  {
+   "id": "jTHDUpx6ku0a297mjDF8",
+   "title": "ಪೂಜ್ಯ ಗುರುನಾಥರ ಜಯಂತಿ",
+   "frequency": "",
+   "start": "2025-12-09T18:30:00.000Z",
+   "slug": "pujya-gurunathara-jayanti-2025-12-10",
+   "series": "",
+   "eventType": "Simple"
+  },
+  {
+   "id": "lalitasahas",
+   "title": "ಶ್ರೀ ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಪಾರಾಯಣ",
+   "frequency": "",
+   "start": "2025-07-19T12:30:00.278Z",
+   "slug": "shri-lalita-sahasranama-parayana-2025-07-19",
+   "series": "",
+   "eventType": "Simple"
+  },
+  {
+   "id": "nv2026_day1_event2",
+   "title": "ಶಾಸ್ತ್ರೀಯ ಸಂಗೀತ ಕಾರ್ಯಕ್ರಮ",
+   "frequency": "",
+   "start": "2026-10-11T12:30:00.000Z",
+   "slug": "shastriya-sangita-karyakrama-2026-10-11",
+   "series": "ನವರಾತ್ರಿ 2026",
+   "eventType": "Simple"
+  },
+  {
+   "id": "nv_day10_event1",
+   "title": "ಶ್ರೀ ಚಂಡಿಕಾ ಹೋಮ",
+   "frequency": "",
+   "start": "2025-09-30T18:30:00.000Z",
+   "slug": "shri-chandika-homa-2025-10-01",
+   "series": "ನವರಾತ್ರಿ 2025",
+   "eventType": "Simple"
+  },
+  {
+   "id": "nv_day1_event1",
+   "title": "ಶ್ರೀ ಮಹಾಗಣಪತಿಹೋಮ",
+   "frequency": "",
+   "start": "2025-09-21T18:30:00.000Z",
+   "slug": "shri-mahaganapatihoma-2025-09-22",
+   "series": "ನವರಾತ್ರಿ 2025",
+   "eventType": "Simple"
+  },
+  {
+   "id": "nv_day1_event2",
+   "title": "ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಪಾಠ ಸಮರ್ಪಣೆ",
+   "frequency": "",
+   "start": "2025-09-21T18:30:00.000Z",
+   "slug": "lalita-sahasranama-patha-samarpane-2025-09-22",
+   "series": "ನವರಾತ್ರಿ 2025",
+   "eventType": "Simple"
+  },
+  {
+   "id": "nv_day2_event1",
+   "title": "ಶ್ರೀ ಆದಿತ್ಯಾದಿ ಸಮಗ್ರಹೋಮ",
+   "frequency": "",
+   "start": "2025-09-22T18:30:00.000Z",
+   "slug": "shri-adityadi-samagrahoma-2025-09-23",
+   "series": "ನವರಾತ್ರಿ 2025",
+   "eventType": "Simple"
+  },
+  {
+   "id": "nv_day2_event2",
+   "title": "ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಪಾಠ ಸಮರ್ಪಣೆ",
+   "frequency": "",
+   "start": "2025-09-22T18:30:00.000Z",
+   "slug": "lalita-sahasranama-patha-samarpane-2025-09-23",
+   "series": "ನವರಾತ್ರಿ 2025",
+   "eventType": "Simple"
+  },
+  {
+   "id": "nv_day3_event1",
+   "title": "ಶ್ರೀ ಲಕ್ಷ್ಮಿ ನಾರಾಯಣ ಹೃದಯ ಹೋಮ",
+   "frequency": "",
+   "start": "2025-09-23T18:30:00.000Z",
+   "slug": "shri-lakshmi-narayana-hrudaya-homa-2025-09-24",
+   "series": "ನವರಾತ್ರಿ 2025",
+   "eventType": "Simple"
+  },
+  {
+   "id": "nv_day3_event2",
+   "title": "ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಪಾಠ ಸಮರ್ಪಣೆ",
+   "frequency": "",
+   "start": "2025-09-23T18:30:00.000Z",
+   "slug": "lalita-sahasranama-patha-samarpane-2025-09-24",
+   "series": "ನವರಾತ್ರಿ 2025",
+   "eventType": "Simple"
+  },
+  {
+   "id": "nv_day4_event1",
+   "title": "ಶ್ರೀ ದಕ್ಷಿಣಾಮೂರ್ತಿ ಹೋಮ",
+   "frequency": "",
+   "start": "2025-09-24T18:30:00.000Z",
+   "slug": "shri-dakshinamurti-homa-2025-09-25",
+   "series": "ನವರಾತ್ರಿ 2025",
+   "eventType": "Simple"
+  },
+  {
+   "id": "nv_day4_event2",
+   "title": "ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಪಾಠ ಸಮರ್ಪಣೆ",
+   "frequency": "",
+   "start": "2025-09-24T18:30:00.000Z",
+   "slug": "lalita-sahasranama-patha-samarpane-2025-09-25",
+   "series": "ನವರಾತ್ರಿ 2025",
+   "eventType": "Simple"
+  },
+  {
+   "id": "nv_day5_event1",
+   "title": "ಶ್ರೀ ಸೂಕ್ತ ಹೋಮ",
+   "frequency": "",
+   "start": "2025-09-25T18:30:00.000Z",
+   "slug": "shri-sukta-homa-2025-09-26",
+   "series": "ನವರಾತ್ರಿ 2025",
+   "eventType": "Simple"
+  },
+  {
+   "id": "nv_day5_event2",
+   "title": "ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಪಾಠ ಸಮರ್ಪಣೆ",
+   "frequency": "",
+   "start": "2025-09-25T18:30:00.000Z",
+   "slug": "lalita-sahasranama-patha-samarpane-2025-09-26",
+   "series": "ನವರಾತ್ರಿ 2025",
+   "eventType": "Simple"
+  },
+  {
+   "id": "nv_day6_event1",
+   "title": "ಶ್ರೀ ಲಲಿತಾ ಹೋಮ",
+   "frequency": "",
+   "start": "2025-09-26T18:30:00.000Z",
+   "slug": "shri-lalita-homa-2025-09-27",
+   "series": "ನವರಾತ್ರಿ 2025",
+   "eventType": "Simple"
+  },
+  {
+   "id": "nv_day6_event2",
+   "title": "ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಪಾಠ ಸಮರ್ಪಣೆ",
+   "frequency": "",
+   "start": "2025-09-26T18:30:00.000Z",
+   "slug": "lalita-sahasranama-patha-samarpane-2025-09-27",
+   "series": "ನವರಾತ್ರಿ 2025",
+   "eventType": "Simple"
+  },
+  {
+   "id": "nv_day7_event1",
+   "title": "ಶ್ರೀ ಸರಸ್ವತಿಹೋಮ",
+   "frequency": "",
+   "start": "2025-09-27T18:30:00.000Z",
+   "slug": "shri-sarasvatihoma-2025-09-28",
+   "series": "ನವರಾತ್ರಿ 2025",
+   "eventType": "Simple"
+  },
+  {
+   "id": "nv_day7_event2",
+   "title": "ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಪಾಠ ಸಮರ್ಪಣೆ",
+   "frequency": "",
+   "start": "2025-09-27T18:30:00.000Z",
+   "slug": "lalita-sahasranama-patha-samarpane-2025-09-28",
+   "series": "ನವರಾತ್ರಿ 2025",
+   "eventType": "Simple"
+  },
+  {
+   "id": "nv_day8_event1",
+   "title": "ಶ್ರೀ ಸುಬ್ರಮಣ್ಯ ಹೋಮ",
+   "frequency": "",
+   "start": "2025-09-28T18:30:00.000Z",
+   "slug": "shri-subramanya-homa-2025-09-29",
+   "series": "ನವರಾತ್ರಿ 2025",
+   "eventType": "Simple"
+  },
+  {
+   "id": "nv_day8_event2",
+   "title": "ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಪಾಠ ಸಮರ್ಪಣೆ",
+   "frequency": "",
+   "start": "2025-09-28T18:30:00.000Z",
+   "slug": "lalita-sahasranama-patha-samarpane-2025-09-29",
+   "series": "ನವರಾತ್ರಿ 2025",
+   "eventType": "Simple"
+  },
+  {
+   "id": "nv_day9_event1",
+   "title": "ಶ್ರೀ ದುರ್ಗಾ ಹೋಮ",
+   "frequency": "",
+   "start": "2025-09-29T18:30:00.000Z",
+   "slug": "shri-durga-homa-2025-09-30",
+   "series": "ನವರಾತ್ರಿ 2025",
+   "eventType": "Simple"
+  },
+  {
+   "id": "nv_day9_event2",
+   "title": "ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಪಾಠ ಸಮರ್ಪಣೆ",
+   "frequency": "",
+   "start": "2025-09-29T18:30:00.000Z",
+   "slug": "lalita-sahasranama-patha-samarpane-2025-09-30",
+   "series": "ನವರಾತ್ರಿ 2025",
+   "eventType": "Simple"
+  },
+  {
+   "id": "nv_day9_event3",
+   "title": "ಸಂಜೆ ದುರ್ಗಾ ದೀಪ ಸಮರ್ಪಣ",
+   "frequency": "",
+   "start": "2025-09-29T18:30:00.000Z",
+   "slug": "sanje-durga-dipa-samarpana-2025-09-30",
+   "series": "ನವರಾತ್ರಿ 2025",
+   "eventType": "Simple"
+  },
+  {
+   "id": "recurringEvent1",
+   "title": "Sai Baba Arti",
+   "frequency": "weekly",
+   "start": "2025-04-12T18:30:00.000Z",
+   "slug": "sai-baba-arti",
+   "series": "",
+   "eventType": "Recurring"
+  },
+  {
+   "id": "recurringEvent2",
+   "title": "Arati at Santa Nivasa",
+   "frequency": "weekly",
+   "start": "2025-07-07T13:30:00.753Z",
+   "slug": "arati-at-santa-nivasa",
+   "series": "",
+   "eventType": "Recurring"
+  },
+  {
+   "id": "recurringEvent3",
+   "title": "ಅರ್ಜುನ ಆಶ್ರಯದಲ್ಲಿ ಗುರುವಾರದ ಭಜನೆ ಹಾಗೂ ಆರತಿ ಕಾರ್ಯಕ್ರಮ",
+   "frequency": "weekly",
+   "start": "2025-05-20T18:30:00.829Z",
+   "slug": "arjuna-ashrayadalli-guruvarada-bhajane-hagu-arati-karyakrama",
+   "series": "",
+   "eventType": "Recurring"
+  },
+  {
+   "id": "simpleEvent",
+   "title": "ಗುರು ಪೂರ್ಣಿಮೆ",
+   "frequency": "",
+   "start": "2025-07-10T03:30:00.424Z",
+   "slug": "guru-purnime-2025-07-10",
+   "series": "",
+   "eventType": "Simple"
+  },
+  {
+   "id": "sridhara-jayanti-2026",
+   "title": "ಶ್ರೀ ಶ್ರೀಧರ ಸ್ವಾಮಿಗಳ ಜಯಂತಿ",
+   "frequency": "",
+   "start": "2026-12-22T18:30:00.000Z",
+   "slug": "shri-shridhara-svamigala-jayanti-2026-12-23",
+   "series": "",
+   "eventType": "Simple"
+  },
+  {
+   "id": "ynhA1eUw7UZcslwgUfgO",
+   "title": "ಶ್ರೀ ಶ್ರೀಧರ ಸ್ವಾಮಿಗಳ ಜಯಂತಿ",
+   "frequency": "",
+   "start": "2025-12-17T18:30:00.000Z",
+   "slug": "shri-shridhara-svamigala-jayanti-2025-12-18",
+   "series": "",
+   "eventType": "Simple"
+  },
+  {
+   "id": "ಇಂದು ಸಂಜೆ ಗುರುನಿವಾಸದಲ್ಲಿ ವಿಶೇಷ ಅಭಿಷೇಕ ಮತ್ತು ಆರತಿ",
+   "title": "ಇಂದು ಸಂಜೆ ಗುರುನಿವಾಸದಲ್ಲಿ ವಿಶೇಷ ಅಭಿಷೇಕ ಮತ್ತು ಆರತಿ",
+   "frequency": "",
+   "start": "2025-08-20T18:30:00.000Z",
+   "slug": "indu-sanje-gurunivasadalli-vishesha-abhisheka-mattu-arati-2025-08-21",
+   "series": "",
+   "eventType": "Simple"
+  },
+  {
+   "id": "ಗುರು ಪೂರ್ಣಿಮಾ - ಶಿವಮೊಗ್ಗ ",
+   "title": "ಗುರು ಪೂರ್ಣಿಮಾ - ಶಿವಮೊಗ್ಗ",
+   "frequency": "",
+   "start": "2025-07-20T18:30:00.000Z",
+   "slug": "guru-purnima-shivamogga-2025-07-21",
+   "series": "",
+   "eventType": "Simple"
+  },
+  {
+   "id": "ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಕುಂಕುಮಾರ್ಚನೆ (11-10-2026)",
+   "title": "ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಕುಂಕುಮಾರ್ಚನೆ (11-10-2026)",
+   "frequency": "",
+   "start": "2026-10-10T18:30:00.000Z",
+   "slug": "lalita-sahasranama-kunkumarchane-2026-10-11",
+   "series": "ನವರಾತ್ರಿ 2026",
+   "eventType": "Simple"
+  },
+  {
+   "id": "ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಕುಂಕುಮಾರ್ಚನೆ (12-10-2026)",
+   "title": "ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಕುಂಕುಮಾರ್ಚನೆ (12-10-2026)",
+   "frequency": "",
+   "start": "2026-10-11T18:30:00.000Z",
+   "slug": "lalita-sahasranama-kunkumarchane-2026-10-12",
+   "series": "ನವರಾತ್ರಿ 2026",
+   "eventType": "Simple"
+  },
+  {
+   "id": "ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಕುಂಕುಮಾರ್ಚನೆ (13-10-2026)",
+   "title": "ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಕುಂಕುಮಾರ್ಚನೆ (13-10-2026)",
+   "frequency": "",
+   "start": "2026-10-12T18:30:00.000Z",
+   "slug": "lalita-sahasranama-kunkumarchane-2026-10-13",
+   "series": "ನವರಾತ್ರಿ 2026",
+   "eventType": "Simple"
+  },
+  {
+   "id": "ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಕುಂಕುಮಾರ್ಚನೆ (14-10-2026)",
+   "title": "ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಕುಂಕುಮಾರ್ಚನೆ (14-10-2026)",
+   "frequency": "",
+   "start": "2026-10-13T18:30:00.000Z",
+   "slug": "lalita-sahasranama-kunkumarchane-2026-10-14",
+   "series": "ನವರಾತ್ರಿ 2026",
+   "eventType": "Simple"
+  },
+  {
+   "id": "ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಕುಂಕುಮಾರ್ಚನೆ (15-10-2026)",
+   "title": "ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಕುಂಕುಮಾರ್ಚನೆ (15-10-2026)",
+   "frequency": "",
+   "start": "2026-10-14T18:30:00.000Z",
+   "slug": "lalita-sahasranama-kunkumarchane-2026-10-15",
+   "series": "ನವರಾತ್ರಿ 2026",
+   "eventType": "Simple"
+  },
+  {
+   "id": "ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಕುಂಕುಮಾರ್ಚನೆ (16-10-2026)",
+   "title": "ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಕುಂಕುಮಾರ್ಚನೆ (16-10-2026)",
+   "frequency": "",
+   "start": "2026-10-15T18:30:00.000Z",
+   "slug": "lalita-sahasranama-kunkumarchane-2026-10-16",
+   "series": "ನವರಾತ್ರಿ 2026",
+   "eventType": "Simple"
+  },
+  {
+   "id": "ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಕುಂಕುಮಾರ್ಚನೆ (17-10-2026)",
+   "title": "ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಕುಂಕುಮಾರ್ಚನೆ (17-10-2026)",
+   "frequency": "",
+   "start": "2026-10-16T18:30:00.000Z",
+   "slug": "lalita-sahasranama-kunkumarchane-2026-10-17",
+   "series": "ನವರಾತ್ರಿ 2026",
+   "eventType": "Simple"
+  },
+  {
+   "id": "ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಕುಂಕುಮಾರ್ಚನೆ (18-10-2026)",
+   "title": "ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಕುಂಕುಮಾರ್ಚನೆ (18-10-2026)",
+   "frequency": "",
+   "start": "2026-10-17T18:30:00.000Z",
+   "slug": "lalita-sahasranama-kunkumarchane-2026-10-18",
+   "series": "ನವರಾತ್ರಿ 2026",
+   "eventType": "Simple"
+  },
+  {
+   "id": "ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಕುಂಕುಮಾರ್ಚನೆ (19-10-2026)",
+   "title": "ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಕುಂಕುಮಾರ್ಚನೆ (19-10-2026)",
+   "frequency": "",
+   "start": "2026-10-18T18:30:00.000Z",
+   "slug": "lalita-sahasranama-kunkumarchane-2026-10-19",
+   "series": "ನವರಾತ್ರಿ 2026",
+   "eventType": "Simple"
+  },
+  {
+   "id": "ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಕುಂಕುಮಾರ್ಚನೆ (20-10-2026)",
+   "title": "ಲಲಿತಾ ಸಹಸ್ರನಾಮ ಕುಂಕುಮಾರ್ಚನೆ (20-10-2026)",
+   "frequency": "",
+   "start": "2026-10-19T18:30:00.000Z",
+   "slug": "lalita-sahasranama-kunkumarchane-2026-10-20",
+   "series": "ನವರಾತ್ರಿ 2026",
+   "eventType": "Simple"
+  },
+  {
+   "id": "ಶ್ರೀ ಆದಿತ್ಯಾದಿ ನವಗ್ರಹ ಹೋಮ",
+   "title": "ಶ್ರೀ ಆದಿತ್ಯಾದಿ ನವಗ್ರಹ ಹೋಮ",
+   "frequency": "",
+   "start": "2026-10-11T18:30:00.000Z",
+   "slug": "shri-adityadi-navagraha-homa-2026-10-12",
+   "series": "ನವರಾತ್ರಿ 2026",
+   "eventType": "Simple"
+  },
+  {
+   "id": "ಶ್ರೀ ಚಂಡಿಕಾ ಹೋಮ",
+   "title": "ಶ್ರೀ ಚಂಡಿಕಾ ಹೋಮ",
+   "frequency": "",
+   "start": "2026-10-19T18:30:00.000Z",
+   "slug": "shri-chandika-homa-2026-10-20",
+   "series": "ನವರಾತ್ರಿ 2026",
+   "eventType": "Simple"
+  },
+  {
+   "id": "ಶ್ರೀ ದಕ್ಷಿಣಾಮೂರ್ತಿ ಹೋಮ",
+   "title": "ಶ್ರೀ ದಕ್ಷಿಣಾಮೂರ್ತಿ ಹೋಮ",
+   "frequency": "",
+   "start": "2026-10-13T18:30:00.000Z",
+   "slug": "shri-dakshinamurti-homa-2026-10-14",
+   "series": "ನವರಾತ್ರಿ 2026",
+   "eventType": "Simple"
+  },
+  {
+   "id": "ಶ್ರೀ ದುರ್ಗಾ ಹೋಮ",
+   "title": "ಶ್ರೀ ದುರ್ಗಾ ಹೋಮ",
+   "frequency": "",
+   "start": "2026-10-17T18:30:00.000Z",
+   "slug": "shri-durga-homa-2026-10-18",
+   "series": "ನವರಾತ್ರಿ 2026",
+   "eventType": "Simple"
+  },
+  {
+   "id": "ಶ್ರೀ ಮಹಾಗಣಪತಿ ಹೋಮ",
+   "title": "ಶ್ರೀ ಮಹಾಗಣಪತಿ ಹೋಮ",
+   "frequency": "",
+   "start": "2026-10-10T18:30:00.000Z",
+   "slug": "shri-mahaganapati-homa-2026-10-11",
+   "series": "ನವರಾತ್ರಿ 2026",
+   "eventType": "Simple"
+  },
+  {
+   "id": "ಶ್ರೀ ಲಕ್ಷ್ಮೀ ನಾರಾಯಣ ಹೃದಯ ಹೋಮ",
+   "title": "ಶ್ರೀ ಲಕ್ಷ್ಮೀ ನಾರಾಯಣ ಹೃದಯ ಹೋಮ",
+   "frequency": "",
+   "start": "2026-10-12T18:30:00.000Z",
+   "slug": "shri-lakshmi-narayana-hrudaya-homa-2026-10-13",
+   "series": "ನವರಾತ್ರಿ 2026",
+   "eventType": "Simple"
+  },
+  {
+   "id": "ಶ್ರೀ ಲಲಿತಾ ಹೋಮ",
+   "title": "ಶ್ರೀ ಲಲಿತಾ ಹೋಮ",
+   "frequency": "",
+   "start": "2026-10-15T18:30:00.000Z",
+   "slug": "shri-lalita-homa-2026-10-16",
+   "series": "ನವರಾತ್ರಿ 2026",
+   "eventType": "Simple"
+  },
+  {
+   "id": "ಶ್ರೀ ಸರಸ್ವತಿ ಹೋಮ",
+   "title": "ಶ್ರೀ ಸರಸ್ವತಿ ಹೋಮ",
+   "frequency": "",
+   "start": "2026-10-16T18:30:00.000Z",
+   "slug": "shri-sarasvati-homa-2026-10-17",
+   "series": "ನವರಾತ್ರಿ 2026",
+   "eventType": "Simple"
+  },
+  {
+   "id": "ಶ್ರೀ ಸುಬ್ರಮಣ್ಯ ಹೋಮ",
+   "title": "ಶ್ರೀ ಸುಬ್ರಮಣ್ಯ ಹೋಮ",
+   "frequency": "",
+   "start": "2026-10-18T18:30:00.000Z",
+   "slug": "shri-subramanya-homa-2026-10-19",
+   "series": "ನವರಾತ್ರಿ 2026",
+   "eventType": "Simple"
+  },
+  {
+   "id": "ಶ್ರೀಸೂಕ್ತ ಹೋಮ",
+   "title": "ಶ್ರೀಸೂಕ್ತ ಹೋಮ",
+   "frequency": "",
+   "start": "2026-10-14T18:30:00.000Z",
+   "slug": "shrisukta-homa-2026-10-15",
+   "series": "ನವರಾತ್ರಿ 2026",
+   "eventType": "Simple"
+  }
+ ],
+ "series": [
+  {
+   "name": "ನವರಾತ್ರಿ 2026",
+   "slug": "navaratri-2026"
+  },
+  {
+   "name": "ನವರಾತ್ರಿ 2025",
+   "slug": "navaratri-2025"
+  }
+ ],
+ "words": [
+  {
+   "text": "ಶ್ರೀ ಮಹಾಗಣಪತಿ ಹೋಮ",
+   "slug": "shri-mahaganapati-homa"
+  },
+  {
+   "text": "ಮಂಗಳ",
+   "slug": "mangala"
+  },
+  {
+   "text": "ಸಂಪೂರ್ಣ",
+   "slug": "sampurna"
+  },
+  {
+   "text": "ಅರ್ಜುನಂ",
+   "slug": "arjunam"
+  },
+  {
+   "text": "ಋಷಿ ಪಂಚಮಿ",
+   "slug": "rushi-panchami"
+  },
+  {
+   "text": "ನಮಃ ಶಿವಾಯ",
+   "slug": "namah-shivaya"
+  },
+  {
+   "text": "ಜ್ಞಾನ",
+   "slug": "jnana"
+  },
+  {
+   "text": "Guru Purnima 2026",
+   "slug": "guru-purnima-2026"
+  },
+  {
+   "text": "  ",
+   "slug": ""
+  },
+  {
+   "text": "ದತ್ತ ಜಯಂತಿ – ದತ್ತನಾಥ 2026",
+   "slug": "datta-jayanti-dattanatha-2026"
+  }
+ ],
+ "_about": "Made by the website code (src/data/search.js toSlug, src/data/eventSchedule.js withSlugs) from the live events on 16 Dec 2026. The app's web_slugs.dart must give the same answers."
+}

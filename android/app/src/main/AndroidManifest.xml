@@ -50,6 +50,24 @@
                     <action android:name="android.intent.action.MAIN"/>
                     <category android:name="android.intent.category.LAUNCHER"/>
                 </intent-filter>
+                <!-- Website links open in the app (Android App Links), only for the
+                     pages the app has: programmes, audio and announcements. Verified
+                     by https://arjunguruji.vercel.app/.well-known/assetlinks.json. -->
+                <intent-filter android:autoVerify="true">
+                    <action android:name="android.intent.action.VIEW" />
+                    <category android:name="android.intent.category.DEFAULT" />
+                    <category android:name="android.intent.category.BROWSABLE" />
+                    <data android:scheme="https" />
+                    <data android:host="arjunguruji.vercel.app" />
+                    <data android:path="/events" />
+                    <data android:pathPrefix="/events/" />
+                    <data android:path="/audio" />
+                    <data android:pathPrefix="/audio/" />
+                    <data android:path="/notices" />
+                </intent-filter>
+                <!-- Links are handled by the app_links package (DeepLinkService), not
+                     by Flutter's built-in route handling. -->
+                <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
             </activity>
 
             <!-- ADD THIS "SERVICE" element -->

@@ -1,6 +1,7 @@
 import 'package:arjun_guruji/core/widgets/gradient_app_bar.dart';
 import 'package:arjun_guruji/core/widgets/gradient_background.dart';
 import 'package:arjun_guruji/features/Contact/presentation/pages/contact_page.dart';
+import 'package:arjun_guruji/core/links/web_slugs.dart';
 import 'package:arjun_guruji/features/EventManagement/domain/entity/events.dart';
 import 'package:arjun_guruji/features/EventManagement/domain/services/event_format.dart';
 import 'package:arjun_guruji/features/EventManagement/domain/services/event_schedule.dart';
@@ -11,8 +12,6 @@ import 'package:url_launcher/url_launcher.dart';
 
 /// The page on the website for a programme. The site redirects Firestore ids
 /// to its readable address.
-String eventWebLink(EventEntity event) =>
-    'https://arjunguruji.vercel.app/events/${Uri.encodeComponent(event.id)}';
 
 /// Directions for a programme: its map link, a link in the venue field, or a
 /// Google Maps search for the venue line. Empty if there is nothing to search.
@@ -246,7 +245,7 @@ class EventDetailsPage extends StatelessWidget {
                           ],
                           Expanded(
                             child: OutlinedButton.icon(
-                              onPressed: () => Share.share('${event.name}\n${eventWebLink(event)}'),
+                              onPressed: () => Share.share('${event.name}\n${eventWebLink(event, events)}'),
                               style: eventSecondaryButtonStyle,
                               icon: const Icon(Icons.share_outlined),
                               label: const Text('Share'),

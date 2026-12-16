@@ -239,4 +239,44 @@ void main() {
     await settle(tester);
     expect(find.byType(NotificationsPage), findsOneWidget);
   });
+
+  testWidgets('a website link opened in the app waits for Home, then opens the event by link name', (tester) async {
+    await pumpApp(tester);
+    final nav = makeNavigator();
+
+    // The website's link name: title in English letters plus the date in India.
+    await nav.handleIncomingLink(Uri.parse('https://arjunguruji.vercel.app/events/special-homa-2026-12-20'));
+    await settle(tester);
+    expect(find.byType(EventDetailsPage), findsNothing);
+
+    nav.markReady();
+    await settle(tester);
+    expect(find.byType(EventDetailsPage), findsOneWidget);
+    expect(find.text('Special homa'), findsWidgets);
+  });
+
+  testWidgets('website series and notices links open in the app', (tester) async {
+    await pumpApp(tester);
+    final nav = makeNavigator()..markReady();
+
+    await nav.handleIncomingLink(Uri.parse('https://arjunguruji.vercel.app/events/series/navaratri-2026'));
+    await settle(tester);
+    expect(find.byType(SeriesPage), findsOneWidget);
+
+    key.currentState!.pop();
+    await settle(tester);
+    await nav.handleIncomingLink(Uri.parse('https://arjunguruji.vercel.app/notices'));
+    await settle(tester);
+    expect(find.byType(NotificationsPage), findsOneWidget);
+  });
+
+  testWidgets('a website link the app has no screen for is ignored, not sent back to the browser', (tester) async {
+    await pumpApp(tester);
+    final nav = makeNavigator()..markReady();
+
+    await nav.handleIncomingLink(Uri.parse('https://arjunguruji.vercel.app/books'));
+    await settle(tester);
+    expect(launched, isEmpty);
+    expect(find.text('Home'), findsOneWidget);
+  });
 }
