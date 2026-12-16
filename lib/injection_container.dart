@@ -1,4 +1,3 @@
-import 'package:arjun_guruji/features/Admin/domain/usecases/upload_event_image_usecase.dart';
 import 'package:arjun_guruji/features/Astottaras/data/datasource/ast_remote_ds.dart';
 import 'package:arjun_guruji/features/Astottaras/data/datasource/ast_local_ds.dart';
 import 'package:arjun_guruji/features/Astottaras/data/model/astottara_model.dart';
@@ -43,20 +42,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:firebase_storage/firebase_storage.dart';
-import 'features/Admin/data/datasource/event_remote_datasource.dart';
-import 'features/Admin/data/repository/event_repository_impl.dart';
-import 'features/Admin/domain/repository/event_repository.dart';
-import 'features/Admin/domain/usecases/create_event_usecase.dart';
-import 'features/Admin/domain/usecases/get_events_usecase.dart';
-import 'features/Admin/domain/usecases/update_event_usecase.dart';
-import 'features/Admin/domain/usecases/delete_event_usecase.dart';
-import 'features/Admin/presentation/bloc/event_bloc.dart';
-import 'features/Admin/data/datasource/notification_remote_datasource.dart';
-import 'features/Admin/data/repository/notification_repository_impl.dart';
-import 'features/Admin/domain/repository/notification_repository.dart';
-import 'features/Admin/domain/usecases/get_notifications_usecase.dart';
-import 'features/Admin/domain/usecases/create_notification_usecase.dart';
 
 import 'package:arjun_guruji/features/EventManagement/data/datasource/events_remote_datastructure.dart' as em_remote;
 import 'package:arjun_guruji/features/EventManagement/data/datasource/events_local_ds.dart' as em_local;
@@ -64,10 +49,6 @@ import 'package:arjun_guruji/features/EventManagement/data/model/events_model.da
 import 'package:arjun_guruji/features/EventManagement/data/repository/events_repository_impl.dart' as em_repo_impl;
 import 'package:arjun_guruji/features/EventManagement/domain/repository/events_repository.dart' as em_repo;
 import 'package:arjun_guruji/features/EventManagement/presentation/bloc/event_bloc.dart' as em_bloc;
-import 'features/Admin/domain/usecases/update_notification_usecase.dart';
-import 'features/Admin/domain/usecases/delete_notification_usecase.dart';
-import 'features/Admin/domain/usecases/upload_notification_image_usecase.dart';
-import 'features/Admin/presentation/bloc/notification_bloc.dart';
 
 final GetIt sl = GetIt.instance;
 
@@ -77,14 +58,11 @@ void setupLocator() {
 
   //Firebase
   sl.registerLazySingleton(() => FirebaseFirestore.instance);
-  sl.registerLazySingleton(() => FirebaseStorage.instance);
 
   books();
   astottaras();
   audio();
   lyrics();
-  adminEvents();
-  adminNotifications();
   eventManagement();
   notifications();
   settings();
@@ -190,55 +168,6 @@ void lyrics() async {
 
   sl.registerFactory(() => LyricsBloc(
       fetchLyricsUseCase: sl(), connectivity: sl()));
-}
-
-void adminEvents() {
-  sl.registerLazySingleton<EventRemoteDataSource>(
-    () => EventRemoteDataSourceImpl(
-        sl<FirebaseFirestore>(), sl<FirebaseStorage>()),
-  );
-  sl.registerLazySingleton<EventRepository>(
-    () => EventRepositoryImpl(sl<EventRemoteDataSource>()),
-  );
-  sl.registerFactory(() => CreateEventUseCase(sl<EventRepository>()));
-  sl.registerFactory(() => GetEventsUseCase(sl<EventRepository>()));
-  sl.registerFactory(() => UpdateEventUseCase(sl<EventRepository>()));
-  sl.registerFactory(() => DeleteEventUseCase(sl<EventRepository>()));
-  sl.registerFactory(() => UploadEventImageUseCase(sl<EventRepository>()));
-  sl.registerFactory(() => EventBloc(
-        getEvents: sl<GetEventsUseCase>(),
-        createEvent: sl<CreateEventUseCase>(),
-        updateEvent: sl<UpdateEventUseCase>(),
-        deleteEvent: sl<DeleteEventUseCase>(),
-        uploadEventImage: sl<UploadEventImageUseCase>(),
-      ));
-}
-
-void adminNotifications() {
-  sl.registerLazySingleton<NotificationRemoteDataSource>(
-    () => NotificationRemoteDataSourceImpl(
-        sl<FirebaseFirestore>(), sl<FirebaseStorage>()),
-  );
-  sl.registerLazySingleton<NotificationRepository>(
-    () => NotificationRepositoryImpl(sl<NotificationRemoteDataSource>()),
-  );
-  sl.registerFactory(
-      () => GetNotificationsUseCase(sl<NotificationRepository>()));
-  sl.registerFactory(
-      () => CreateNotificationUseCase(sl<NotificationRepository>()));
-  sl.registerFactory(
-      () => UpdateNotificationUseCase(sl<NotificationRepository>()));
-  sl.registerFactory(
-      () => DeleteNotificationUseCase(sl<NotificationRepository>()));
-  sl.registerFactory(
-      () => UploadNotificationImageUseCase(sl<NotificationRepository>()));
-  sl.registerFactory(() => NotificationBloc(
-        getNotifications: sl<GetNotificationsUseCase>(),
-        createNotification: sl<CreateNotificationUseCase>(),
-        updateNotification: sl<UpdateNotificationUseCase>(),
-        deleteNotification: sl<DeleteNotificationUseCase>(),
-        uploadNotificationImage: sl<UploadNotificationImageUseCase>(),
-      ));
 }
 
 void eventManagement() async {

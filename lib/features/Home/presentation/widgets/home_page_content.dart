@@ -1,5 +1,4 @@
 import 'package:arjun_guruji/core/widgets/gradient_background.dart';
-import 'package:arjun_guruji/features/Admin/presentation/pages/admin_login_page.dart';
 import 'package:arjun_guruji/features/Astottaras/presentation/pages/all_astottara_page.dart';
 import 'package:arjun_guruji/features/AudioPlayer/presentation/pages/audio_categories_page.dart';
 import 'package:arjun_guruji/features/Books/presentation/pages/all_books_page.dart';
@@ -64,19 +63,11 @@ class HomePageContent extends StatelessWidget {
           children: [
             const SizedBox(height: 20),
             Center(
-              child: GestureDetector(
-                onDoubleTapDown: (details) {
-                  Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const AdminLoginPage()));
-                },
-                child: Image.asset(
-                  "assets/mainimg.png",
-                  height: screenHeight / 3.4,
-                  width: screenWidth / 1.4,
-                  fit: BoxFit.contain,
-                ),
+              child: Image.asset(
+                "assets/mainimg.png",
+                height: screenHeight / 3.4,
+                width: screenWidth / 1.4,
+                fit: BoxFit.contain,
               ),
             ),
             const SizedBox(height: 30),
