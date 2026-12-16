@@ -1,0 +1,17 @@
+{
+  "name": "arjun-guruji-functions",
+  "private": true,
+  "description": "Sends a push message when an announcement is added to the Notifications collection.",
+  "main": "index.js",
+  "engines": {
+    "node": "20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "deploy": "firebase deploy --only functions"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.7.0",
+    "firebase-functions": "^6.1.0"
+  }
+}

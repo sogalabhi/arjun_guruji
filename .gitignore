@@ -66,3 +66,7 @@ key.properties
 service-account.json
 *service-account*.json
 upload_certificate.pem
+
+# Cloud Functions
+functions/node_modules/
+functions/*.log
