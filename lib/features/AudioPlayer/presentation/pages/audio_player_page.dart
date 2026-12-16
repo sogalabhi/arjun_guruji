@@ -1,8 +1,8 @@
+import 'dart:math';
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:just_audio/just_audio.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:arjun_guruji/core/motion/motion.dart';
 import 'package:arjun_guruji/core/widgets/gradient_app_bar.dart';
 import 'package:arjun_guruji/features/AudioPlayer/domain/entity/audio.dart';
@@ -10,417 +10,530 @@ import 'package:arjun_guruji/features/AudioPlayer/domain/entity/category.dart';
 import 'package:arjun_guruji/features/AudioPlayer/presentation/bloc/global_audio_player_bloc.dart';
 import 'package:arjun_guruji/features/AudioPlayer/presentation/bloc/global_audio_player_event.dart';
 import 'package:arjun_guruji/features/AudioPlayer/presentation/bloc/global_audio_player_state.dart';
-import 'package:arjun_guruji/injection_container.dart' as import_container;
+import 'package:arjun_guruji/features/AudioPlayer/presentation/widgets/audio_widgets.dart';
+import 'package:arjun_guruji/features/AudioPlayer/presentation/widgets/player_controls.dart';
+import 'package:arjun_guruji/features/Settings/presentation/bloc/settings_bloc.dart';
 
+/// The three things the main panel can show.
+enum PlayerView { image, lyrics, upNext }
+
+const String errorMessage =
+    "Couldn't play this track. Check your internet and try again.";
+const String noLyricsMessage = 'No lyrics for this track';
+
+/// Full player. Leaving it just keeps the audio playing: there is no dialog.
 class AudioPlayerPage extends StatefulWidget {
-  final AudioEntity? audio; // Can be null if opening from snackbar
   final CategoryEntity category;
   final int index;
 
   const AudioPlayerPage({
     super.key,
-    this.audio,
     required this.category,
     required this.index,
   });
 
   @override
-  AudioPlayerPageState createState() => AudioPlayerPageState();
+  State<AudioPlayerPage> createState() => AudioPlayerPageState();
 }
 
-class AudioPlayerPageState extends State<AudioPlayerPage>
-    with SingleTickerProviderStateMixin {
-  bool _isLyricsVisible = false;
-  bool _isPlaylistVisible = false;
-  late AnimationController _animationController;
-  bool _hasStartedInitialPlay = false;
+class AudioPlayerPageState extends State<AudioPlayerPage> {
+  PlayerView _view = PlayerView.image;
+  late final GlobalAudioPlayerBloc _bloc;
 
   @override
   void initState() {
     super.initState();
-    _animationController = AnimationController(
-      vsync: this,
-      duration: Motion.standard,
-      // Start on "pause" if audio is already playing (e.g. reopening the player).
-      value: context.read<GlobalAudioPlayerBloc>().state.isPlaying ? 1.0 : 0.0,
-    );
-
-    // Notify the global bloc that the player page is now visible (hides the snackbar)
+    _bloc = context.read<GlobalAudioPlayerBloc>();
+    // Tells the bloc the full player is showing, which hides the mini player.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        context.read<GlobalAudioPlayerBloc>().add(const SetPlayerPageOpen(true));
-      }
+      if (mounted) _bloc.add(const SetPlayerPageOpen(true));
     });
   }
 
   @override
   void dispose() {
-    _animationController.dispose();
-    
-    // Notify the global bloc that the player page is closed (shows the snackbar)
-    // We can't safely access context.read in dispose sometimes, but usually it works if it's above us.
-    // However, it's safer to use the injection container if we have issues.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      // Use the global context or the injected bloc to avoid context errors on pop
-      import_container.sl<GlobalAudioPlayerBloc>().add(const SetPlayerPageOpen(false));
-    });
+    // The bloc outlives this page: leaving brings the mini player back.
+    if (!_bloc.isClosed) _bloc.add(const SetPlayerPageOpen(false));
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<GlobalAudioPlayerBloc, GlobalAudioPlayerState>(
-      listener: (context, state) {
-        final target = state.isPlaying ? 1.0 : 0.0;
-        if (Motion.reduced(context)) {
-          _animationController.value = target;
-        } else if (state.isPlaying) {
-          _animationController.forward();
-        } else {
-          _animationController.reverse();
-        }
-      },
+    return BlocBuilder<GlobalAudioPlayerBloc, GlobalAudioPlayerState>(
+      buildWhen: (a, b) =>
+          a.currentCategory != b.currentCategory ||
+          a.currentIndex != b.currentIndex ||
+          a.isPlaying != b.isPlaying ||
+          a.isLoading != b.isLoading ||
+          a.hasError != b.hasError,
       builder: (context, state) {
-        // Trigger initial play if we are coming from a category list and not just reopening the player
-        // We only trigger this once per page load if the currently playing category/index doesn't match
-        if (!_hasStartedInitialPlay &&
-            (state.currentCategory?.id != widget.category.id ||
-                state.currentIndex != widget.index)) {
-          _hasStartedInitialPlay = true;
-          // Defer the event to avoid state updates during build
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            context.read<GlobalAudioPlayerBloc>().add(
-                  PlayAudio(category: widget.category, index: widget.index),
-                );
-          });
-        }
+        // Until the bloc has this category loaded, show the track that was tapped.
+        final loaded = state.currentCategory?.id == widget.category.id;
+        final category = loaded ? state.currentCategory! : widget.category;
+        final index = loaded ? state.currentIndex : widget.index;
+        final audio =
+            category.audios[index.clamp(0, category.audios.length - 1)];
+        final playing = loaded && state.isPlaying && !state.hasError;
 
-        final audio = state.currentAudio ?? (widget.audio ?? widget.category.audios[widget.index]);
-
-        return PopScope(
-          canPop: false,
-          onPopInvokedWithResult: (didPop, result) async {
-            if (didPop) return;
-
-            final bloc = context.read<GlobalAudioPlayerBloc>();
-            if (bloc.state.isPlaying || bloc.state.currentPosition > Duration.zero) {
-              final action = await _showExitDialog(context);
-              if (action == 'stop') {
-                bloc.add(StopAudio());
-                if (context.mounted) Navigator.of(context).pop();
-              } else if (action == 'keep') {
-                if (context.mounted) Navigator.of(context).pop();
-              }
-            } else {
-              Navigator.of(context).pop();
-            }
-          },
-          child: Scaffold(
-            appBar: const GradientAppBar(
-              title: 'Audio Player',
-            ),
-            backgroundColor: Colors.black,
-            body: Stack(
-              children: [
-                // Blurred Background Image
-                Positioned.fill(
-                  child: CachedNetworkImage(
-                    imageUrl: audio.imageUrl,
-                    fit: BoxFit.cover,
-                    placeholder: (context, url) => const Center(child: CircularProgressIndicator()),
-                    errorWidget: (context, url, error) => const Center(child: Icon(Icons.error)),
-                  ),
-                ),
-                Positioned.fill(
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                    child: Container(color: Colors.black.withAlpha((0.5 * 255).toInt())),
-                  ),
-                ),
-                Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    // AnimatedSwitcher for Image, Lyrics, or Playlist
-                    Expanded(
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 300),
-                        child: _isLyricsVisible
-                            ? _buildLyrics(audio)
-                            : _isPlaylistVisible
-                                ? _buildPlaylist(state)
-                                : _buildImageAndTitle(audio),
-                      ),
-                    ),
-                    // Progress Bar
-                    Slider(
-                      activeColor: Colors.white,
-                      inactiveColor: Colors.grey,
-                      min: 0,
-                      max: state.totalDuration.inMilliseconds > 0
-                          ? state.totalDuration.inMilliseconds.toDouble()
-                          : 1.0,
-                      value: state.currentPosition.inMilliseconds.toDouble().clamp(
-                            0,
-                            state.totalDuration.inMilliseconds > 0
-                                ? state.totalDuration.inMilliseconds.toDouble()
-                                : 1.0,
-                          ),
-                      onChanged: (value) {
-                        context
-                            .read<GlobalAudioPlayerBloc>()
-                            .add(SeekAudio(Duration(milliseconds: value.toInt())));
-                      },
-                    ),
-                    // Current Time and Total Time
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            _formatDuration(state.currentPosition),
-                            style: const TextStyle(color: Colors.white),
-                          ),
-                          Text(
-                            _formatDuration(state.totalDuration),
-                            style: const TextStyle(color: Colors.white),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    // Player Controls
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        return Scaffold(
+          appBar: const GradientAppBar(title: 'Audio Player'),
+          backgroundColor: Colors.black,
+          body: Stack(
+            children: [
+              Positioned.fill(child: _BlurredBackdrop(url: audio.imageUrl)),
+              SafeArea(
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final scale = MediaQuery.textScalerOf(context).scale(1.0);
+                    // About this much height is taken by the rows around the panel.
+                    final fixed = 400 * max(1.0, min(scale, 1.6));
+                    final panelHeight = box.maxHeight - fixed;
+                    final scrolls = panelHeight < 240;
+                    final panel = _Panel(
+                      view: _view,
+                      audio: audio,
+                      category: category,
+                      index: index,
+                      playing: playing,
+                      state: state,
+                    );
+                    final body = Column(
                       children: [
-                        // Shuffle Button
-                        IconButton(
-                          icon: Icon(
-                            Icons.shuffle,
-                            color: state.isShuffleEnabled ? Colors.blue : Colors.white,
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                          child: ViewSwitch(
+                            view: _view,
+                            onChanged: (v) => setState(() => _view = v),
                           ),
-                          onPressed: () => context
-                              .read<GlobalAudioPlayerBloc>()
-                              .add(ToggleShuffleMode()),
                         ),
-                        IconButton(
-                          icon: const Icon(Icons.skip_previous, color: Colors.white, size: 40),
-                          onPressed: () => context
-                              .read<GlobalAudioPlayerBloc>()
-                              .add(PlayPreviousAudio()),
+                        if (scrolls)
+                          SizedBox(height: 300, child: panel)
+                        else
+                          Expanded(child: panel),
+                        if (state.hasError && loaded) const _ErrorBanner(),
+                        const Padding(
+                          padding: EdgeInsets.only(top: 4),
+                          child: PlayerSeekBar(),
                         ),
-                        AnimatedSwitcher(
-                          duration: Motion.duration(context, Motion.standard),
-                          child: state.isLoading
-                              ? const SizedBox(
-                                  key: ValueKey('loading'),
-                                  width: 60,
-                                  height: 60,
-                                  child: Padding(
-                                    padding: EdgeInsets.all(12),
-                                    child: CircularProgressIndicator(
-                                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                                    ),
-                                  ),
-                                )
-                              : Semantics(
-                                  key: const ValueKey('play-pause'),
-                                  button: true,
-                                  label: state.isPlaying ? 'Pause' : 'Play',
-                                  child: Material(
-                                    color: Colors.white,
-                                    shape: const CircleBorder(),
-                                    child: InkWell(
-                                      customBorder: const CircleBorder(),
-                                      onTap: () {
-                                        Haptics.tap();
-                                        if (state.isPlaying) {
-                                          context.read<GlobalAudioPlayerBloc>().add(PauseAudio());
-                                        } else {
-                                          context.read<GlobalAudioPlayerBloc>().add(ResumeAudio());
-                                        }
-                                      },
-                                      child: SizedBox(
-                                        width: 60,
-                                        height: 60,
-                                        child: Center(
-                                          child: AnimatedIcon(
-                                            icon: AnimatedIcons.play_pause,
-                                            progress: _animationController,
-                                            color: Colors.black87,
-                                            size: 36,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.skip_next, color: Colors.white, size: 40),
-                          onPressed: () => context
-                              .read<GlobalAudioPlayerBloc>()
-                              .add(PlayNextAudio()),
-                        ),
-                        // Loop Button
-                        IconButton(
-                          icon: Icon(
-                            state.loopMode == LoopMode.one
-                                ? Icons.repeat_one
-                                : Icons.repeat,
-                            color: state.loopMode != LoopMode.off ? Colors.blue : Colors.white,
-                          ),
-                          onPressed: () => context
-                              .read<GlobalAudioPlayerBloc>()
-                              .add(ToggleLoopMode()),
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(16, 4, 16, 12),
+                          child: PlayerControls(),
                         ),
                       ],
-                    ),
-                    // Toggle Lyrics & Playlist Buttons
-                    Padding(
-                      padding: const EdgeInsets.all(20.0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          IconButton(
-                            icon: Icon(
-                              Icons.lyrics,
-                              size: 50,
-                              color: _isLyricsVisible ? Colors.blue : Colors.white,
-                            ),
-                            onPressed: () => setState(() {
-                              _isLyricsVisible = !_isLyricsVisible;
-                              _isPlaylistVisible = false;
-                            }),
-                          ),
-                          IconButton(
-                            icon: Icon(
-                              Icons.queue_music,
-                              size: 50,
-                              color: _isPlaylistVisible ? Colors.blue : Colors.white,
-                            ),
-                            onPressed: () => setState(() {
-                              _isPlaylistVisible = !_isPlaylistVisible;
-                              _isLyricsVisible = false;
-                            }),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                    );
+                    return scrolls ? SingleChildScrollView(child: body) : body;
+                  },
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         );
       },
     );
   }
+}
 
-  Future<String?> _showExitDialog(BuildContext context) async {
-    return showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Audio is Playing'),
-        content: const Text('Bhajan is still playing. What would you like to do?'),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop('stop'),
-            child: const Text('Stop & Leave', style: TextStyle(color: Colors.red)),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.of(ctx).pop('keep'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.blue,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+class _BlurredBackdrop extends StatelessWidget {
+  final String url;
+  const _BlurredBackdrop({required this.url});
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (url.trim().isNotEmpty) ArtworkImage(url: url),
+        BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: Container(color: Colors.black.withAlpha(150)),
+        ),
+      ],
+    );
+  }
+}
+
+/// Image / Lyrics / Up next, with a pill that slides under the chosen one.
+class ViewSwitch extends StatelessWidget {
+  final PlayerView view;
+  final ValueChanged<PlayerView> onChanged;
+
+  const ViewSwitch({super.key, required this.view, required this.onChanged});
+
+  static const _labels = {
+    PlayerView.image: 'Image',
+    PlayerView.lyrics: 'Lyrics',
+    PlayerView.upNext: 'Up next',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    const views = PlayerView.values;
+    return Semantics(
+      container: true,
+      label: 'Show',
+      child: Container(
+        height: 52,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(color: Colors.white38),
+        ),
+        child: Stack(
+          children: [
+            AnimatedAlign(
+              duration: Motion.duration(context, Motion.standard),
+              curve: MotionCurves.standard,
+              alignment: Alignment(-1.0 + view.index, 0),
+              child: FractionallySizedBox(
+                widthFactor: 1 / views.length,
+                heightFactor: 1,
+                child: Container(
+                  key: const ValueKey('view-pill'),
+                  decoration: BoxDecoration(
+                    color: audioAccent,
+                    borderRadius: BorderRadius.circular(26),
+                  ),
+                ),
+              ),
             ),
-            child: const Text('Keep Playing', style: TextStyle(color: Colors.white)),
-          ),
-        ],
+            Row(
+              children: [
+                for (final v in views)
+                  Expanded(
+                    child: Semantics(
+                      button: true,
+                      selected: v == view,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(26),
+                        onTap: () {
+                          if (v != view) Haptics.select();
+                          onChanged(v);
+                        },
+                        child: Center(
+                          child: Text(
+                            _labels[v]!,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: v == view
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                              color: v == view
+                                  ? const Color.fromARGB(255, 1, 0, 54)
+                                  : Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
+}
 
-  // Widget for Image and Title
-  Widget _buildImageAndTitle(AudioEntity audio) {
+class _Panel extends StatelessWidget {
+  final PlayerView view;
+  final AudioEntity audio;
+  final CategoryEntity category;
+  final int index;
+  final bool playing;
+  final GlobalAudioPlayerState state;
+
+  const _Panel({
+    required this.view,
+    required this.audio,
+    required this.category,
+    required this.index,
+    required this.playing,
+    required this.state,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final child = switch (view) {
+      PlayerView.image => _ImagePanel(
+          key: const ValueKey('image'),
+          audio: audio,
+          category: category,
+          playing: playing),
+      PlayerView.lyrics =>
+        LyricsPanel(key: const ValueKey('lyrics'), audio: audio),
+      PlayerView.upNext => QueuePanel(
+          key: const ValueKey('queue'),
+          category: category,
+          currentIndex: index),
+    };
+    return AnimatedSwitcher(
+      duration: Motion.duration(context, Motion.standard),
+      child: child,
+    );
+  }
+}
+
+class _ImagePanel extends StatelessWidget {
+  final AudioEntity audio;
+  final CategoryEntity category;
+  final bool playing;
+
+  const _ImagePanel(
+      {super.key,
+      required this.audio,
+      required this.category,
+      required this.playing});
+
+  @override
+  Widget build(BuildContext context) {
     return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Hero(
-          tag: 'category-image-${widget.category.id}',
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: CachedNetworkImage(
-              imageUrl: audio.imageUrl,
-              height: 250,
-              width: 250,
-              fit: BoxFit.cover,
-              placeholder: (context, url) => const CircularProgressIndicator(),
-              errorWidget: (context, url, error) => const Icon(Icons.error),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+            child: Center(
+              child: AspectRatio(
+                aspectRatio: 1,
+                // A little smaller while paused, as on the website.
+                child: AnimatedScale(
+                  scale: playing ? 1.0 : 0.92,
+                  duration: Motion.duration(context, Motion.emphasis),
+                  curve: MotionCurves.standard,
+                  child: Hero(
+                    tag: 'category-image-${category.id}',
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      child: ArtworkImage(url: audio.imageUrl),
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ),
-        const SizedBox(height: 20),
-        Text(
-          audio.title,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Text(
+            audio.displayTitle,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+                color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold),
           ),
         ),
-        Text(
-          audio.category,
-          style: const TextStyle(
-            color: Colors.white70,
-            fontSize: 16,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 2, 24, 4),
+          child: Text(
+            audio.category,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: Colors.white, fontSize: 16),
           ),
         ),
       ],
     );
   }
+}
 
-  // Widget for Lyrics
-  Widget _buildLyrics(AudioEntity audio) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
-      child: Text(
-        audio.lyrics.isNotEmpty ? audio.lyrics : "No lyrics available",
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 18,
-        ),
-      ),
-    );
+/// Lyrics at the reader's saved text size.
+class LyricsPanel extends StatelessWidget {
+  final AudioEntity audio;
+
+  const LyricsPanel({super.key, required this.audio});
+
+  static double _readerFontSize(BuildContext context) {
+    try {
+      return context
+          .select<SettingsBloc, double>((b) => b.state.settings.fontSize);
+    } catch (_) {
+      return 20; // no settings available: the reader's default
+    }
   }
 
-  // Widget for Playlist
-  Widget _buildPlaylist(GlobalAudioPlayerState state) {
-    return ListView.builder(
-      padding: const EdgeInsets.all(20),
-      itemCount: widget.category.audios.length,
-      itemBuilder: (context, index) => ListTile(
-        title: Text(
-          widget.category.audios[index].title,
-          style: TextStyle(
-            color: index == state.currentIndex ? Colors.blue : Colors.white,
+  @override
+  Widget build(BuildContext context) {
+    if (!audio.hasLyrics) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: Text(
+            noLyricsMessage,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Colors.white, fontSize: 18),
           ),
         ),
-        onTap: () {
-          context.read<GlobalAudioPlayerBloc>().add(
-                PlayAudio(category: widget.category, index: index),
-              );
-        },
+      );
+    }
+    return Semantics(
+      container: true,
+      label: 'Lyrics',
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+        child: SizedBox(
+          width: double.infinity,
+          child: Text(
+            audio.lyrics.trim(),
+            style: TextStyle(
+                color: Colors.white,
+                fontSize: _readerFontSize(context),
+                height: 1.8),
+          ),
+        ),
       ),
     );
   }
+}
 
-  // Format Duration to mm:ss
-  String _formatDuration(Duration duration) {
-    String twoDigits(int n) => n.toString().padLeft(2, '0');
-    final minutes = twoDigits(duration.inMinutes.remainder(60));
-    final seconds = twoDigits(duration.inSeconds.remainder(60));
-    return '$minutes:$seconds';
+/// The queue: the category's tracks with the current one highlighted. Tap plays it.
+class QueuePanel extends StatefulWidget {
+  final CategoryEntity category;
+  final int currentIndex;
+
+  const QueuePanel(
+      {super.key, required this.category, required this.currentIndex});
+
+  @override
+  State<QueuePanel> createState() => _QueuePanelState();
+}
+
+class _QueuePanelState extends State<QueuePanel> {
+  static const double _rowHeight = 64;
+  // Opens with the current track near the middle.
+  late final ScrollController _controller = ScrollController(
+      initialScrollOffset:
+          max(0, widget.currentIndex * _rowHeight - 2 * _rowHeight));
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bloc = context.read<GlobalAudioPlayerBloc>();
+    final audios = widget.category.audios;
+    return BlocBuilder<GlobalAudioPlayerBloc, GlobalAudioPlayerState>(
+      buildWhen: (a, b) =>
+          a.isPlaying != b.isPlaying ||
+          a.isLoading != b.isLoading ||
+          a.hasError != b.hasError,
+      builder: (context, state) {
+        return Semantics(
+          label: 'Up next',
+          container: true,
+          child: ListView.builder(
+            controller: _controller,
+            itemCount: audios.length,
+            itemBuilder: (context, i) {
+              final isCurrent = i == widget.currentIndex;
+              final color = isCurrent ? audioAccent : Colors.white;
+              return Container(
+                decoration: const BoxDecoration(
+                  border: Border(bottom: BorderSide(color: Colors.white24)),
+                ),
+                child: InkWell(
+                  onTap: () =>
+                      bloc.add(PlayAudio(category: widget.category, index: i)),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: _rowHeight),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 8),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 28,
+                            child: Text('${i + 1}',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(color: color, fontSize: 16)),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              audios[i].displayTitle,
+                              style: TextStyle(
+                                  color: color,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                          if (isCurrent) ...[
+                            const SizedBox(width: 8),
+                            Equalizer(
+                                playing: state.isPlaying && !state.hasError),
+                            const SizedBox(width: 6),
+                            Text(
+                              nowPlayingLabel(
+                                isPlaying: state.isPlaying,
+                                isLoading: state.isLoading,
+                                hasError: state.hasError,
+                              ),
+                              style: TextStyle(
+                                  color: color,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ErrorBanner extends StatelessWidget {
+  const _ErrorBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.black54,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white70, width: 2),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: const Text(
+              errorMessage,
+              style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600),
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 56,
+            child: FilledButton(
+              onPressed: () =>
+                  context.read<GlobalAudioPlayerBloc>().add(RetryAudio()),
+              style: FilledButton.styleFrom(
+                backgroundColor: audioAccent,
+                foregroundColor: const Color.fromARGB(255, 1, 0, 54),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+              ),
+              child: const Text('Try again',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

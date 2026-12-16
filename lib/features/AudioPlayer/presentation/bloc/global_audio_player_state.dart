@@ -1,59 +1,74 @@
 import 'package:equatable/equatable.dart';
 import 'package:arjun_guruji/features/AudioPlayer/domain/entity/audio.dart';
 import 'package:arjun_guruji/features/AudioPlayer/domain/entity/category.dart';
-import 'package:just_audio/just_audio.dart';
+import 'package:arjun_guruji/features/AudioPlayer/domain/queue_rules.dart';
 
 class GlobalAudioPlayerState extends Equatable {
+  /// Playback is wanted: playing, or loading a track that will play.
   final bool isPlaying;
   final bool isLoading;
+
+  /// The current track could not be played; Try again resumes at [currentPosition].
+  final bool hasError;
   final Duration currentPosition;
   final Duration totalDuration;
   final CategoryEntity? currentCategory;
   final int currentIndex;
-  final LoopMode loopMode;
+  final AudioRepeat repeatMode;
   final bool isShuffleEnabled;
   final bool isPlayerPageOpen;
 
   const GlobalAudioPlayerState({
     this.isPlaying = false,
     this.isLoading = false,
+    this.hasError = false,
     this.currentPosition = Duration.zero,
     this.totalDuration = Duration.zero,
     this.currentCategory,
     this.currentIndex = 0,
-    this.loopMode = LoopMode.off,
+    this.repeatMode = AudioRepeat.off,
     this.isShuffleEnabled = false,
     this.isPlayerPageOpen = false,
   });
 
   AudioEntity? get currentAudio {
-    if (currentCategory != null && currentIndex >= 0 && currentIndex < currentCategory!.audios.length) {
+    if (currentCategory != null &&
+        currentIndex >= 0 &&
+        currentIndex < currentCategory!.audios.length) {
       return currentCategory!.audios[currentIndex];
     }
     return null;
   }
 
+  /// True when [index] of [category] is the loaded track.
+  bool isCurrent(CategoryEntity category, int index) =>
+      currentCategory?.id == category.id && currentIndex == index;
+
   GlobalAudioPlayerState copyWith({
     bool? isPlaying,
     bool? isLoading,
+    bool? hasError,
     Duration? currentPosition,
     Duration? totalDuration,
     CategoryEntity? currentCategory,
     bool clearCurrentCategory = false,
     int? currentIndex,
-    LoopMode? loopMode,
+    AudioRepeat? repeatMode,
     bool? isShuffleEnabled,
     bool? isPlayerPageOpen,
   }) {
     return GlobalAudioPlayerState(
       isPlaying: isPlaying ?? this.isPlaying,
       isLoading: isLoading ?? this.isLoading,
+      hasError: hasError ?? this.hasError,
       currentPosition: currentPosition ?? this.currentPosition,
       totalDuration: totalDuration ?? this.totalDuration,
       // Passing null alone keeps the current category; clearCurrentCategory is needed to remove it.
-      currentCategory: clearCurrentCategory ? null : (currentCategory ?? this.currentCategory),
+      currentCategory: clearCurrentCategory
+          ? null
+          : (currentCategory ?? this.currentCategory),
       currentIndex: currentIndex ?? this.currentIndex,
-      loopMode: loopMode ?? this.loopMode,
+      repeatMode: repeatMode ?? this.repeatMode,
       isShuffleEnabled: isShuffleEnabled ?? this.isShuffleEnabled,
       isPlayerPageOpen: isPlayerPageOpen ?? this.isPlayerPageOpen,
     );
@@ -63,11 +78,12 @@ class GlobalAudioPlayerState extends Equatable {
   List<Object?> get props => [
         isPlaying,
         isLoading,
+        hasError,
         currentPosition,
         totalDuration,
         currentCategory,
         currentIndex,
-        loopMode,
+        repeatMode,
         isShuffleEnabled,
         isPlayerPageOpen,
       ];

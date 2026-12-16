@@ -7,6 +7,8 @@ import 'package:arjun_guruji/features/AudioPlayer/presentation/bloc/global_audio
 import 'package:arjun_guruji/features/AudioPlayer/presentation/bloc/global_audio_player_state.dart';
 import 'package:arjun_guruji/features/AudioPlayer/presentation/pages/audio_player_page.dart';
 import 'package:arjun_guruji/core/services/connectivity_service.dart';
+import 'package:arjun_guruji/features/AudioPlayer/domain/entity/audio.dart';
+import 'package:arjun_guruji/features/AudioPlayer/presentation/widgets/audio_widgets.dart';
 
 const Color _barColor = Color(0xFF212121);
 
@@ -16,7 +18,8 @@ class GlobalNowPlayingOverlay extends StatefulWidget {
   const GlobalNowPlayingOverlay({super.key});
 
   @override
-  State<GlobalNowPlayingOverlay> createState() => _GlobalNowPlayingOverlayState();
+  State<GlobalNowPlayingOverlay> createState() =>
+      _GlobalNowPlayingOverlayState();
 }
 
 class _GlobalNowPlayingOverlayState extends State<GlobalNowPlayingOverlay> {
@@ -34,32 +37,39 @@ class _GlobalNowPlayingOverlayState extends State<GlobalNowPlayingOverlay> {
       index: state.currentIndex,
     );
     final box = _barKey.currentContext?.findRenderObject() as RenderBox?;
-    final Route<void> route = box == null || !box.hasSize || Motion.reduced(context)
-        ? MaterialPageRoute(builder: (_) => page)
-        : ExpandRoute(
-            builder: (_) => page,
-            sourceRect: box.localToGlobal(Offset.zero) & box.size,
-            sourceColor: _barColor,
-          );
+    final Route<void> route =
+        box == null || !box.hasSize || Motion.reduced(context)
+            ? MaterialPageRoute(builder: (_) => page)
+            : ExpandRoute(
+                builder: (_) => page,
+                sourceRect: box.localToGlobal(Offset.zero) & box.size,
+                sourceColor: _barColor,
+              );
     Navigator.of(navContext, rootNavigator: true).push(route);
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<GlobalAudioPlayerBloc, GlobalAudioPlayerState>(
+      // The position changes several times a second; only the progress line follows it.
+      buildWhen: (a, b) =>
+          a.copyWith(
+              currentPosition: Duration.zero, totalDuration: Duration.zero) !=
+          b.copyWith(
+              currentPosition: Duration.zero, totalDuration: Duration.zero),
       builder: (context, state) {
         if (state.currentCategory != null) _lastWithTrack = state;
         final shown = _lastWithTrack;
         if (shown == null) return const SizedBox.shrink();
 
-        final visible = state.currentCategory != null && !state.isPlayerPageOpen;
+        final visible =
+            state.currentCategory != null && !state.isPlayerPageOpen;
         // Hiding for, or returning from, the full player is instant: the
         // expanding page covers the bar, so a slide would show it twice.
         final instant = state.isPlayerPageOpen || _wasPlayerPageOpen;
         _wasPlayerPageOpen = state.isPlayerPageOpen;
-        final duration = instant
-            ? Duration.zero
-            : Motion.duration(context, Motion.standard);
+        final duration =
+            instant ? Duration.zero : Motion.duration(context, Motion.standard);
 
         return Positioned(
           left: 0,
@@ -82,47 +92,65 @@ class _GlobalNowPlayingOverlayState extends State<GlobalNowPlayingOverlay> {
                       onTap: () => _openPlayer(state),
                       child: Container(
                         key: _barKey,
-                        margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                        margin: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 8),
                         decoration: BoxDecoration(
                           color: _barColor,
                           borderRadius: BorderRadius.circular(12),
                           boxShadow: const [
-                            BoxShadow(color: Colors.black45, blurRadius: 10, offset: Offset(0, 4))
+                            BoxShadow(
+                                color: Colors.black45,
+                                blurRadius: 10,
+                                offset: Offset(0, 4))
                           ],
                         ),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        child: Row(
-                          children: [
-                            Expanded(child: _TrackInfo(state: shown)),
-
-                            // Play/Pause
-                            IconButton(
-                              icon: AnimatedSwitcher(
-                                duration: Motion.duration(context, Motion.quick),
-                                child: Icon(
-                                  shown.isPlaying ? Icons.pause : Icons.play_arrow,
-                                  key: ValueKey(shown.isPlaying),
-                                  color: Colors.white,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Stack(
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(12, 8, 4, 4),
+                                child: Row(
+                                  children: [
+                                    Expanded(child: _TrackInfo(state: shown)),
+                                    _MiniButton(
+                                      icon: shown.isPlaying && !shown.hasError
+                                          ? Icons.pause_rounded
+                                          : Icons.play_arrow_rounded,
+                                      label: shown.hasError
+                                          ? 'Try again'
+                                          : (shown.isPlaying
+                                              ? 'Pause'
+                                              : 'Play'),
+                                      onPressed: () {
+                                        Haptics.tap();
+                                        final bloc = context
+                                            .read<GlobalAudioPlayerBloc>();
+                                        if (state.isPlaying &&
+                                            !state.hasError) {
+                                          bloc.add(PauseAudio());
+                                        } else {
+                                          bloc.add(ResumeAudio());
+                                        }
+                                      },
+                                    ),
+                                    _MiniButton(
+                                      icon: Icons.close_rounded,
+                                      label: 'Close',
+                                      onPressed: () => context
+                                          .read<GlobalAudioPlayerBloc>()
+                                          .add(StopAudio()),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              onPressed: () {
-                                Haptics.tap();
-                                if (state.isPlaying) {
-                                  context.read<GlobalAudioPlayerBloc>().add(PauseAudio());
-                                } else {
-                                  context.read<GlobalAudioPlayerBloc>().add(ResumeAudio());
-                                }
-                              },
-                            ),
-
-                            // Close/Stop
-                            IconButton(
-                              icon: const Icon(Icons.close, color: Colors.grey),
-                              onPressed: () {
-                                context.read<GlobalAudioPlayerBloc>().add(StopAudio());
-                              },
-                            ),
-                          ],
+                              const Positioned(
+                                  top: 0,
+                                  left: 0,
+                                  right: 0,
+                                  child: _MiniProgress()),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -133,6 +161,84 @@ class _GlobalNowPlayingOverlayState extends State<GlobalNowPlayingOverlay> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Status in words, then the category: "Playing · Arati".
+String _statusLine(GlobalAudioPlayerState state, AudioEntity? audio) {
+  if (state.hasError) return "Couldn't play. Tap Try again.";
+  if (state.isLoading) return 'Loading…';
+  final status = state.isPlaying ? 'Playing' : 'Paused';
+  final category = audio?.category ?? '';
+  return category.isEmpty ? status : '$status · $category';
+}
+
+/// Thin line along the top edge showing how far the track has played.
+class _MiniProgress extends StatelessWidget {
+  const _MiniProgress();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocSelector<GlobalAudioPlayerBloc, GlobalAudioPlayerState, double>(
+      selector: (s) {
+        final total = s.totalDuration.inMilliseconds;
+        if (total <= 0) return 0;
+        return (s.currentPosition.inMilliseconds / total).clamp(0.0, 1.0);
+      },
+      builder: (context, fraction) => ExcludeSemantics(
+        child: SizedBox(
+          height: 3,
+          child: Stack(
+            children: [
+              const Positioned.fill(child: ColoredBox(color: Colors.white24)),
+              Positioned.fill(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: FractionallySizedBox(
+                    widthFactor: fraction,
+                    child: const ColoredBox(
+                        color: audioAccent, child: SizedBox.expand()),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Icon over a text label, at least 56 dp tall.
+class _MiniButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+
+  const _MiniButton(
+      {required this.icon, required this.label, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onPressed,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 64, minHeight: 56),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: Colors.white, size: 28),
+              Text(label,
+                  style: const TextStyle(color: Colors.white, fontSize: 14)),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -156,20 +262,10 @@ class _TrackInfo extends StatelessWidget {
         key: ValueKey('${state.currentCategory?.id}/${state.currentIndex}'),
         children: [
           // Thumbnail
-          if (audio?.imageUrl != null)
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: Image.network(
-                audio!.imageUrl,
-                width: 40,
-                height: 40,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) =>
-                    const Icon(Icons.music_note, color: Colors.white),
-              ),
-            )
-          else
-            const Icon(Icons.music_note, color: Colors.white),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: ArtworkImage(url: audio?.imageUrl ?? '', size: 44),
+          ),
 
           const SizedBox(width: 12),
 
@@ -180,16 +276,21 @@ class _TrackInfo extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  audio?.title ?? 'Unknown Track',
+                  audio?.displayTitle ?? untitledTrack,
                   style: const TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Tap to return',
-                  style: TextStyle(color: Colors.grey.shade400, fontSize: 12),
+                  _statusLine(state, audio),
+                  style:
+                      const TextStyle(color: Color(0xFFE0E0E0), fontSize: 14),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
