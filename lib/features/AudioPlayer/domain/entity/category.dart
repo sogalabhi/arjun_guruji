@@ -16,5 +16,8 @@ class CategoryEntity {
     required this.audios,
   });
 
+  /// An audiobook's chapters (see Audiobooks), not a music category.
+  bool get isAudiobook => id.startsWith('audiobook:');
+
   String get trackCountLabel => tracksLabel(audios.length);
 }

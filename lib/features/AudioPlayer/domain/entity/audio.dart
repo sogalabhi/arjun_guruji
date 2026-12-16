@@ -1,6 +1,10 @@
 /// Shown where a track has no title (one live track has an empty title).
 const String untitledTrack = 'Untitled track';
 
+/// Music tracks shuffle, repeat and play at normal speed; audiobook chapters
+/// play in order, never shuffle or repeat, and use the audiobook speed.
+enum AudioKind { music, audiobook }
+
 class AudioEntity {
   final String id;
   final String title;
@@ -9,6 +13,12 @@ class AudioEntity {
   final String lyrics;
   final String category;
 
+  /// Audiobook chapters only: the kind, the chapter number (0 is the preface) and the
+  /// length from the book's index, so the bar shows it before the file has loaded.
+  final AudioKind kind;
+  final int? chapter;
+  final Duration? knownDuration;
+
   AudioEntity({
     required this.id,
     required this.title,
@@ -16,7 +26,12 @@ class AudioEntity {
     required this.imageUrl,
     required this.lyrics,
     required this.category,
+    this.kind = AudioKind.music,
+    this.chapter,
+    this.knownDuration,
   });
+
+  bool get isAudiobook => kind == AudioKind.audiobook;
 
   /// The title to show and to put on the lock screen: never empty.
   String get displayTitle =>
