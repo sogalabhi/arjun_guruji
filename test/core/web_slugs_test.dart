@@ -76,4 +76,21 @@ void main() {
     expect(resolveLink('https://arjunguruji.vercel.app/events?view=calendar'), const EventsTarget());
     expect(resolveLink('https://arjunguruji.vercel.app/notices'), const NotificationsTarget());
   });
+
+  test("a record's own slug field fixes its link, whatever the title (as on the website)", () {
+    final thursday = EventEntity(
+      id: 'recurringEvent1',
+      title: 'ಶ್ರೀ ಗುರುನಿವಾಸದಲ್ಲಿ ಗುರುವಾರದ ಭಜನೆ',
+      eventType: 'Recurring',
+      startDate: DateTime.parse('2025-04-12T18:30:00Z'),
+      endDate: DateTime.parse('2030-12-30T18:30:00Z'),
+      venue: '', city: '', place: '', frequency: 'weekly', description: '',
+      interestedCount: 0, galleryLinks: const [], status: 'Upcoming',
+      linkName: ' Sai Baba Arti ',
+    );
+    final all = [...events.where((e) => e.id != 'recurringEvent1'), thursday];
+    expect(eventSlugs(all)['recurringEvent1'], 'sai-baba-arti');
+    expect(findEventByLink(all, 'sai-baba-arti')?.id, 'recurringEvent1');
+    expect(eventWebLink(thursday, all), 'https://arjunguruji.vercel.app/events/sai-baba-arti');
+  });
 }

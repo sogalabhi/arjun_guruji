@@ -33,6 +33,10 @@ class EventEntity {
   /// Link to the venue in a maps app. Empty when not set.
   final String mapUrl;
 
+  /// A fixed website link name from the record's "slug" field ("sai-baba-arti"),
+  /// used instead of the one made from the title. Empty when not set.
+  final String linkName;
+
   EventEntity({
     required this.id,
     required this.title,
@@ -57,5 +61,6 @@ class EventEntity {
     this.series = '',
     this.imageUrl = '',
     this.mapUrl = '',
+    this.linkName = '',
   });
 }

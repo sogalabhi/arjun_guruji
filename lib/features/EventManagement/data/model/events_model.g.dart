@@ -39,13 +39,14 @@ class EventModelAdapter extends TypeAdapter<EventModel> {
       series: fields[21] as String?,
       imageUrl: fields[22] as String?,
       mapUrl: fields[23] as String?,
+      slug: fields[24] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, EventModel obj) {
     writer
-      ..writeByte(22)
+      ..writeByte(23)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -89,7 +90,9 @@ class EventModelAdapter extends TypeAdapter<EventModel> {
       ..writeByte(22)
       ..write(obj.imageUrl)
       ..writeByte(23)
-      ..write(obj.mapUrl);
+      ..write(obj.mapUrl)
+      ..writeByte(24)
+      ..write(obj.slug);
   }
 
   @override

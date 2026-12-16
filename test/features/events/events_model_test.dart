@@ -81,4 +81,20 @@ void main() {
     expect(old.imageUrl, isNull);
     expect(EventModel.toEntity(old).series, '');
   });
+
+  test('the slug field round-trips through Firestore mapping and the Hive cache', () {
+    final model = EventModel.tryFromFirestore('recurringEvent1', {
+      'title': 'ಗುರುವಾರದ ಭಜನೆ', 'startDate': start, 'slug': ' sai-baba-arti ',
+    })!;
+    expect(EventModel.toEntity(model).linkName, 'sai-baba-arti');
+    expect(EventModel.fromFirestore('b', {'title': 'x', 'startDate': start, 'endDate': start}).slug, '');
+
+    final registry = Hive as TypeRegistry;
+    final writer = BinaryWriterImpl(registry);
+    EventModelAdapter().write(writer, model);
+    final back = EventModelAdapter().read(BinaryReaderImpl(writer.toBytes(), registry));
+    expect(back.slug, 'sai-baba-arti');
+    expect(back.mapUrl, model.mapUrl);
+    expect(EventModel.toEntity(back).linkName, 'sai-baba-arti');
+  });
 }

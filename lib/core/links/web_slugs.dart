@@ -83,7 +83,8 @@ String _istDate(DateTime start) {
 
 /// Each programme's link name, as the website gives it: the title plus the start
 /// date in India ("shri-mahaganapati-homa-2025-09-22"), or the title alone for
-/// weekly programmes. Repeats get -2, -3 in id order. Keyed by event id.
+/// weekly programmes, or the record's own fixed link name (its "slug" field).
+/// Repeats get -2, -3 in id order. Keyed by event id.
 Map<String, String> eventSlugs(Iterable<EventEntity> events) {
   final sorted = events.toList()..sort((a, b) => a.id.compareTo(b.id));
   final taken = <String, int>{};
@@ -91,7 +92,10 @@ Map<String, String> eventSlugs(Iterable<EventEntity> events) {
   for (final event in sorted) {
     final name = toSlug(event.title.trim().replaceAll(_digits, ' '));
     final frequency = (event.frequency ?? '').trim().toLowerCase();
-    final base = name.isEmpty
+    final fixed = toSlug(event.linkName.trim());
+    final base = fixed.isNotEmpty
+        ? fixed
+        : name.isEmpty
         ? (toSlug(event.id).isEmpty ? 'event' : toSlug(event.id))
         : frequency == 'weekly'
             ? name

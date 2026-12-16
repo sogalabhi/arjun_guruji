@@ -76,6 +76,10 @@ class EventModel extends HiveObject {
   @HiveField(23)
   final String? mapUrl;
 
+  /// The record's "slug" field: a fixed website link name.
+  @HiveField(24)
+  final String? slug;
+
   EventModel({
     required this.id,
     required this.title,
@@ -99,6 +103,7 @@ class EventModel extends HiveObject {
     this.series,
     this.imageUrl,
     this.mapUrl,
+    this.slug,
   });
 
   /// Like [fromFirestore], but returns null for a malformed record (no usable
@@ -148,6 +153,7 @@ class EventModel extends HiveObject {
         series: str(doc['series']),
         imageUrl: str(doc['imageUrl']),
         mapUrl: str(doc['mapUrl']),
+        slug: str(doc['slug']),
       );
     } catch (_) {
       return null;
@@ -191,6 +197,7 @@ class EventModel extends HiveObject {
       series: (doc['series'] as String?)?.trim() ?? '',
       imageUrl: (doc['imageUrl'] as String?)?.trim() ?? '',
       mapUrl: (doc['mapUrl'] as String?)?.trim() ?? '',
+      slug: doc['slug'] is String ? (doc['slug'] as String).trim() : '',
     );
   }
 
@@ -218,6 +225,7 @@ class EventModel extends HiveObject {
       'series': series ?? '',
       'imageUrl': imageUrl ?? '',
       'mapUrl': mapUrl ?? '',
+      'slug': slug ?? '',
     };
   }
 
@@ -245,6 +253,7 @@ class EventModel extends HiveObject {
       series: entity.series,
       imageUrl: entity.imageUrl,
       mapUrl: entity.mapUrl,
+      slug: entity.linkName,
     );
   }
 
@@ -272,6 +281,7 @@ class EventModel extends HiveObject {
       series: model.series ?? '',
       imageUrl: model.imageUrl ?? '',
       mapUrl: model.mapUrl ?? '',
+      linkName: model.slug ?? '',
     );
   }
 }
