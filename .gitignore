@@ -58,3 +58,11 @@ assets/arjun-guruji-app-firebase-adminsdk-cas8x-35276622b4.json
 arjun_guruji_credentials_backup.zip
 
 .claude/
+# Signing keys and credentials
+*.jks
+*.keystore
+keystore.txt
+key.properties
+service-account.json
+*service-account*.json
+upload_certificate.pem
