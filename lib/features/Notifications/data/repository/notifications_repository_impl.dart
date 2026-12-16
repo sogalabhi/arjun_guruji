@@ -3,6 +3,10 @@ import '../../domain/notification.dart';
 import '../../domain/repository/notifications_repository.dart';
 import '../datasource/notifications_remote_ds.dart';
 
+/// What the screens show when announcements cannot be loaded.
+const String notificationsLoadError =
+    "Couldn't load announcements. Check your internet and try again.";
+
 class NotificationsRepositoryImpl implements NotificationsRepository {
   final NotificationsRemoteDataSource remoteDataSource;
 
@@ -12,21 +16,10 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
   Future<Either<String, List<NotificationEntity>>> fetchNotifications() async {
     try {
       final models = await remoteDataSource.fetchNotifications();
-      final entities = models.map((model) => model.toEntity()).toList();
-      return Right(entities);
-    } catch (e) {
-      return Left('Failed to fetch notifications: ${e.toString()}');
-    }
-  }
-
-  @override
-  Future<Either<String, NotificationEntity?>> fetchLatestNotification() async {
-    try {
-      final model = await remoteDataSource.fetchLatestNotification();
-      if (model == null) return const Right(null);
-      return Right(model.toEntity());
-    } catch (e) {
-      return Left('Failed to fetch latest notification: ${e.toString()}');
+      return Right(models.map((model) => model.toEntity()).toList());
+    } catch (_) {
+      // The details are of no use to the reader.
+      return const Left(notificationsLoadError);
     }
   }
 }

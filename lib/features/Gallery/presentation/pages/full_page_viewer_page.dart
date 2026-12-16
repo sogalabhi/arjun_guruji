@@ -20,6 +20,17 @@ class FullScreenImageViewer extends StatefulWidget {
 class FullScreenImageViewerState extends State<FullScreenImageViewer> {
   bool _showControls = true; // ✅ Controls Visibility Toggle
 
+  // Created once here. A controller made inside build() starts again at the
+  // first photo on every rebuild (for example when tapping to hide controls).
+  late final PageController _pageController =
+      PageController(initialPage: widget.initialIndex);
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -32,7 +43,7 @@ class FullScreenImageViewerState extends State<FullScreenImageViewer> {
                 _showControls = !_showControls), // 👆 Tap to Hide/Show Controls
             child: PhotoViewGallery.builder(
               itemCount: widget.imageUrls.length,
-              pageController: PageController(initialPage: widget.initialIndex),
+              pageController: _pageController,
               builder: (context, index) {
                 return PhotoViewGalleryPageOptions(
                   imageProvider:
@@ -51,6 +62,8 @@ class FullScreenImageViewerState extends State<FullScreenImageViewer> {
               top: 40,
               right: 20,
               child: IconButton(
+                tooltip: 'Close photo',
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 icon: const Icon(Icons.close, color: Colors.white, size: 30),
                 onPressed: () => Navigator.pop(context),
               ),

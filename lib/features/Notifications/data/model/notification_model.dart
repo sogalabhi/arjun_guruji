@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../domain/notification.dart';
 
 class NotificationModel {
@@ -17,24 +18,34 @@ class NotificationModel {
     this.onTapLink,
   });
 
-  factory NotificationModel.fromJson(Map<String, dynamic> json, String documentId) {
+  /// From a document in `Notifications`. Returns null for a document without
+  /// a usable date, so one bad entry never hides the rest. Blank `image` and
+  /// `onTapLink` values count as missing.
+  static NotificationModel? fromFirestore(String id, Map<String, dynamic> data) {
+    final raw = data['dateTime'];
+    DateTime? when;
+    if (raw is Timestamp) {
+      when = raw.toDate();
+    } else if (raw is String) {
+      when = DateTime.tryParse(raw);
+    }
+    if (when == null) return null;
+
+    String? clean(dynamic v) {
+      if (v is! String) return null;
+      final t = v.trim();
+      return t.isEmpty ? null : t;
+    }
+
     return NotificationModel(
-      id: documentId,
-      title: json['title'] ?? '',
-      description: json['description'] ?? '',
-      dateTime: DateTime.parse(json['dateTime']),
-      image: json['image'],
-      onTapLink: json['onTapLink'],
+      id: id,
+      title: (data['title'] as String?)?.trim() ?? '',
+      description: (data['description'] as String?)?.trim() ?? '',
+      dateTime: when,
+      image: clean(data['image']),
+      onTapLink: clean(data['onTapLink']),
     );
   }
-
-  Map<String, dynamic> toJson() => {
-        'title': title,
-        'description': description,
-        'dateTime': dateTime.toIso8601String(),
-        'image': image,
-        'onTapLink': onTapLink,
-      };
 
   NotificationEntity toEntity() {
     return NotificationEntity(

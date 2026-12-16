@@ -30,7 +30,11 @@ import 'package:arjun_guruji/features/Notifications/data/datasource/notification
 import 'package:arjun_guruji/features/Notifications/domain/repository/notifications_repository.dart';
 import 'package:arjun_guruji/features/Notifications/data/repository/notifications_repository_impl.dart';
 import 'package:arjun_guruji/features/Notifications/domain/usecases/fetch_notifications_usecase.dart';
-import 'package:arjun_guruji/features/Notifications/domain/usecases/fetch_latest_notification_usecase.dart';
+import 'package:arjun_guruji/core/links/app_link_navigator.dart';
+import 'package:arjun_guruji/core/notifications/push_permission.dart';
+import 'package:arjun_guruji/core/notifications/push_service.dart';
+import 'package:arjun_guruji/features/Notifications/data/notification_seen_store.dart';
+import 'package:arjun_guruji/features/Notifications/presentation/bloc/notification_badge_cubit.dart';
 import 'package:arjun_guruji/features/Notifications/presentation/bloc/notification_bloc.dart' as user_notification;
 import 'package:arjun_guruji/features/Settings/data/datasource/settings_local_ds.dart';
 import 'package:arjun_guruji/features/Settings/data/repository/settings_repository_impl.dart';
@@ -208,8 +212,12 @@ void notifications() {
     () => NotificationsRepositoryImpl(sl()),
   );
   sl.registerLazySingleton(() => FetchNotificationsUseCase(sl()));
-  sl.registerLazySingleton(() => FetchLatestNotificationUseCase(sl()));
   sl.registerFactory(() => user_notification.NotificationBloc(sl()));
+  sl.registerLazySingleton(() => NotificationSeenStore());
+  sl.registerFactory(() => NotificationBadgeCubit(sl(), sl()));
+  sl.registerLazySingleton(() => AppLinkNavigator());
+  sl.registerLazySingleton(() => PushPermissionService());
+  sl.registerLazySingleton(() => PushService(sl()));
 }
 
 void settings() {

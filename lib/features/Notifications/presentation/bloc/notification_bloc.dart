@@ -10,12 +10,24 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
   NotificationBloc(this.fetchNotificationsUseCase)
       : super(NotificationInitial()) {
     on<FetchNotifications>((event, emit) async {
-      emit(NotificationLoading());
-      final result = await fetchNotificationsUseCase(NoParams());
-      result.fold(
-        (failure) => emit(NotificationError(failure)),
-        (notifications) => emit(NotificationLoaded(notifications)),
-      );
+      final previous = state;
+      final keepList = event.refresh && previous is NotificationLoaded;
+      if (!keepList) emit(NotificationLoading());
+      try {
+        final result = await fetchNotificationsUseCase(NoParams());
+        result.fold(
+          (failure) => emit(keepList
+              ? NotificationLoaded(previous.notifications, refreshFailed: true)
+              : NotificationError(failure)),
+          (notifications) => emit(NotificationLoaded(notifications)),
+        );
+      } catch (e) {
+        emit(keepList
+            ? NotificationLoaded(previous.notifications, refreshFailed: true)
+            : NotificationError('$e'));
+      } finally {
+        if (!(event.done?.isCompleted ?? true)) event.done!.complete();
+      }
     });
   }
 }

@@ -14,13 +14,18 @@ class NotificationLoading extends NotificationState {}
 
 class NotificationLoaded extends NotificationState {
   final List<NotificationEntity> notifications;
-  const NotificationLoaded(this.notifications);
+
+  /// A refresh failed and [notifications] is the older list.
+  final bool refreshFailed;
+
+  const NotificationLoaded(this.notifications, {this.refreshFailed = false});
 
   @override
-  List<Object?> get props => [notifications];
+  List<Object?> get props => [notifications, refreshFailed];
 }
 
 class NotificationError extends NotificationState {
+  /// For logs only: screens show their own friendly text.
   final String message;
   const NotificationError(this.message);
 

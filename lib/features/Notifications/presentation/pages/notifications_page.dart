@@ -1,145 +1,483 @@
+import 'dart:async';
+
+import 'package:arjun_guruji/core/links/app_link_navigator.dart';
+import 'package:arjun_guruji/core/motion/motion.dart';
+import 'package:arjun_guruji/core/widgets/brand_colors.dart';
+import 'package:arjun_guruji/core/widgets/gradient_app_bar.dart';
+import 'package:arjun_guruji/core/widgets/gradient_background.dart';
+import 'package:arjun_guruji/features/Gallery/presentation/pages/full_page_viewer_page.dart';
+import 'package:arjun_guruji/features/Notifications/data/notification_seen_store.dart';
+import 'package:arjun_guruji/features/Notifications/domain/notification.dart';
+import 'package:arjun_guruji/features/Notifications/domain/notification_logic.dart';
+import 'package:arjun_guruji/injection_container.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shimmer/shimmer.dart';
+
 import '../bloc/notification_bloc.dart';
 import '../bloc/notification_event.dart';
 import '../bloc/notification_state.dart';
-import 'package:arjun_guruji/core/widgets/gradient_background.dart';
-import 'package:arjun_guruji/core/widgets/gradient_app_bar.dart';
-import 'package:shimmer/shimmer.dart';
-import 'package:arjun_guruji/injection_container.dart';
 
-class NotificationsPage extends StatelessWidget {
-  const NotificationsPage({super.key});
+const String emptyTitle = 'No announcements yet';
+const String emptyHint = 'New programmes and notices will appear here.';
+const String errorText =
+    "Couldn't load announcements. Check your internet and try again.";
+
+/// Announcements, newest first, grouped Today / This week / Earlier.
+/// Opening the page marks them all as read.
+///
+/// [bloc], [store], [openLink] and [clock] can be given (tests do); otherwise
+/// the app's own are used.
+class NotificationsPage extends StatefulWidget {
+  final NotificationBloc? bloc;
+  final NotificationSeenStore? store;
+  final Future<void> Function(String link)? openLink;
+  final DateTime Function()? clock;
+
+  const NotificationsPage({
+    super.key,
+    this.bloc,
+    this.store,
+    this.openLink,
+    this.clock,
+  });
+
+  @override
+  State<NotificationsPage> createState() => _NotificationsPageState();
+}
+
+class _NotificationsPageState extends State<NotificationsPage> {
+  late final NotificationBloc _bloc = widget.bloc ?? sl<NotificationBloc>();
+  late final NotificationSeenStore _store = widget.store ?? sl<NotificationSeenStore>();
+
+  /// Announcements that were new when the page opened: they keep their
+  /// "New" mark while the page stays open.
+  final Set<String> _newIds = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _bloc.add(const FetchNotifications());
+  }
+
+  @override
+  void dispose() {
+    if (widget.bloc == null) _bloc.close();
+    super.dispose();
+  }
+
+  DateTime _now() => (widget.clock ?? DateTime.now)();
+
+  Future<void> _onLoaded(List<NotificationEntity> list) async {
+    final seen = await _store.load();
+    if (!mounted) return;
+    setState(() => _newIds.addAll(unreadOf(list, seen).map((n) => n.id)));
+    await _store.markAllRead(list);
+  }
+
+  Future<void> _refresh() {
+    final done = Completer<void>();
+    _bloc.add(FetchNotifications(refresh: true, done: done));
+    return done.future.timeout(const Duration(seconds: 15), onTimeout: () {});
+  }
+
+  void _retry() => _bloc.add(const FetchNotifications());
+
+  Future<void> _open(NotificationEntity n) async {
+    final link = n.onTapLink;
+    if (link == null) return;
+    final open = widget.openLink ?? sl<AppLinkNavigator>().openLink;
+    await open(link);
+  }
+
+  void _enlarge(String url) {
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => FullScreenImageViewer(imageUrls: [url], initialIndex: 0),
+    ));
+  }
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => sl<NotificationBloc>()..add(FetchNotifications()),
+    return BlocProvider.value(
+      value: _bloc,
       child: Scaffold(
-        appBar: GradientAppBar(
-          title: 'Notifications',
-        ),
+        appBar: const GradientAppBar(title: 'Announcements'),
         body: GradientBackground(
-          child: BlocBuilder<NotificationBloc, NotificationState>(
-            builder: (context, state) {
-              if (state is NotificationLoading) {
-                return Center(
-                  child: Shimmer.fromColors(
-                    baseColor: Colors.grey[300]!,
-                    highlightColor: Colors.grey[100]!,
-                    child: Container(
-                      width: double.infinity,
-                      height: 80,
-                      margin: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                  ),
-                );
-              } else if (state is NotificationLoaded) {
-                final notifications = state.notifications;
-                if (notifications.isEmpty) {
-                  return const Center(child: Text('No notifications'));
+          child: BlocConsumer<NotificationBloc, NotificationState>(
+            listener: (context, state) {
+              if (state is NotificationLoaded) {
+                _onLoaded(state.notifications);
+                if (state.refreshFailed) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                    content: Text("Couldn't refresh. Showing the last list.",
+                        style: TextStyle(fontSize: 16)),
+                  ));
                 }
-                return ListView.builder(
-                  itemCount: notifications.length,
-                  itemBuilder: (context, index) {
-                    final notification = notifications[index];
-                    return Card(
-                      margin: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 8),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (notification.image != null)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 8.0),
-                                child: Image.network(notification.image!),
-                              ),
-                            Text(
-                              notification.title,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              notification.description,
-                              style: const TextStyle(fontSize: 14),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              "${notification.dateTime.toLocal()}"
-                                  .split(' ')[0],
-                              style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey,
-                                  fontWeight: FontWeight.bold),
-                            ),
-                            if (notification.onTapLink != null)
-                              Align(
-                                alignment: Alignment.centerRight,
-                                child: TextButton(
-                                  onPressed: () async {
-                                    try {
-                                      final url = notification.onTapLink!;
-                                      final uri = Uri.parse(url);
-
-                                      // Try to launch URL with external application mode
-                                      if (await canLaunchUrl(uri)) {
-                                        final result = await launchUrl(
-                                          uri,
-                                          mode: LaunchMode.externalApplication,
-                                        );
-                                        if (!result) {
-                                          throw Exception(
-                                              'Failed to launch URL');
-                                        }
-                                      } else {
-                                        // If canLaunchUrl returns false, try with platform default mode
-                                        final result = await launchUrl(
-                                          uri,
-                                          mode: LaunchMode.platformDefault,
-                                        );
-                                        if (!result) {
-                                          throw Exception(
-                                              'No app found to handle this URL');
-                                        }
-                                      }
-                                    } catch (e) {
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                              "Could not open the link: ${e.toString()}"),
-                                          duration: const Duration(seconds: 3),
-                                        ),
-                                      );
-                                    }
-                                  },
-                                  child: const Text("View Details"),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                );
-              } else if (state is NotificationError) {
-                return Center(child: Text(state.message));
               }
-              return const SizedBox.shrink();
+            },
+            builder: (context, state) {
+              if (state is NotificationLoaded) {
+                if (state.notifications.isEmpty) {
+                  return _Centered(onRefresh: _refresh, child: const _EmptyState());
+                }
+                return _list(state.notifications);
+              }
+              if (state is NotificationError) {
+                return _Centered(
+                  onRefresh: _refresh,
+                  child: _ErrorState(onRetry: _retry),
+                );
+              }
+              return const _LoadingSkeleton();
             },
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _list(List<NotificationEntity> notifications) {
+    final now = _now();
+    final groups = groupNotifications(notifications, now);
+    return RefreshIndicator(
+      onRefresh: _refresh,
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            children: [
+              for (final group in groups) ...[
+                _GroupHeader(group.label),
+                for (final n in group.items)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: _NoticeCard(
+                      notification: n,
+                      isNew: _newIds.contains(n.id),
+                      when: relativeTime(n.dateTime, now),
+                      onOpen: n.onTapLink == null ? null : () => _open(n),
+                      onEnlarge: n.image == null ? null : () => _enlarge(n.image!),
+                    ),
+                  ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GroupHeader extends StatelessWidget {
+  final String label;
+  const _GroupHeader(this.label);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 16, bottom: 8, left: 4),
+      child: Semantics(
+        header: true,
+        child: Text(
+          label,
+          style: const TextStyle(
+            color: Brand.yellow,
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NoticeCard extends StatelessWidget {
+  final NotificationEntity notification;
+  final bool isNew;
+  final String when;
+  final VoidCallback? onOpen;
+  final VoidCallback? onEnlarge;
+
+  const _NoticeCard({
+    required this.notification,
+    required this.isNew,
+    required this.when,
+    required this.onOpen,
+    required this.onEnlarge,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final image = notification.image;
+    return Card(
+      margin: EdgeInsets.zero,
+      color: Colors.white,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: InkWell(
+        onTap: onOpen,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  if (isNew) ...[
+                    Container(
+                      key: const ValueKey('unread-dot'),
+                      width: 12,
+                      height: 12,
+                      decoration: const BoxDecoration(
+                        color: Brand.royal,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    const Text(
+                      'New',
+                      style: TextStyle(
+                        color: Brand.royal,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                  ],
+                  Expanded(
+                    child: Text(
+                      when,
+                      style: const TextStyle(
+                        color: Color(0xFF4A4A5A),
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              if (image != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _Photo(url: image, onTap: onEnlarge!),
+                ),
+              Text(
+                notification.title,
+                style: const TextStyle(
+                  color: Brand.navy,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  height: 1.3,
+                ),
+              ),
+              if (notification.description.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(
+                  notification.description,
+                  style: const TextStyle(
+                    color: Color(0xFF1F1F2E),
+                    fontSize: 16,
+                    height: 1.45,
+                  ),
+                ),
+              ],
+              if (onOpen != null) ...[
+                const SizedBox(height: 12),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: FilledButton.icon(
+                    onPressed: onOpen,
+                    icon: const Icon(Icons.open_in_new),
+                    label: const Text('Open'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Brand.royal,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(120, 48),
+                      textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Photo extends StatelessWidget {
+  final String url;
+  final VoidCallback onTap;
+  const _Photo({required this.url, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Photo. Double tap to see it full screen',
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48, maxHeight: 260),
+            child: Stack(
+              alignment: Alignment.bottomRight,
+              children: [
+                Image.network(
+                  url,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Container(
+                    height: 120,
+                    color: const Color(0xFFE8E8F2),
+                    alignment: Alignment.center,
+                    child: const Icon(Icons.image_not_supported_outlined,
+                        color: Color(0xFF4A4A5A)),
+                  ),
+                ),
+                Container(
+                  margin: const EdgeInsets.all(8),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Brand.navy.withAlpha(200),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.zoom_in, color: Colors.white, size: 20),
+                      SizedBox(width: 4),
+                      Text('Enlarge',
+                          style: TextStyle(color: Colors.white, fontSize: 14)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Centres a message but keeps it pull-to-refresh friendly.
+class _Centered extends StatelessWidget {
+  final Future<void> Function() onRefresh;
+  final Widget child;
+  const _Centered({required this.onRefresh, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: child,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.notifications_none, color: Brand.yellow, size: 64),
+        SizedBox(height: 16),
+        Text(
+          emptyTitle,
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
+        ),
+        SizedBox(height: 8),
+        Text(
+          emptyHint,
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Colors.white70, fontSize: 16, height: 1.4),
+        ),
+      ],
+    );
+  }
+}
+
+class _ErrorState extends StatelessWidget {
+  final VoidCallback onRetry;
+  const _ErrorState({required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.cloud_off, color: Brand.yellow, size: 64),
+        const SizedBox(height: 16),
+        const Text(
+          errorText,
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Colors.white, fontSize: 18, height: 1.4),
+        ),
+        const SizedBox(height: 20),
+        FilledButton.icon(
+          onPressed: onRetry,
+          icon: const Icon(Icons.refresh),
+          label: const Text('Try again'),
+          style: FilledButton.styleFrom(
+            backgroundColor: Brand.yellow,
+            foregroundColor: Brand.navy,
+            minimumSize: const Size(160, 52),
+            textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _LoadingSkeleton extends StatelessWidget {
+  const _LoadingSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget card() => Container(
+          height: 120,
+          margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+          ),
+        );
+    final cards = Column(children: [card(), card(), card()]);
+    return Semantics(
+      label: 'Loading announcements',
+      child: ExcludeSemantics(
+        child: Motion.reduced(context)
+            ? Opacity(opacity: 0.4, child: cards)
+            : Shimmer.fromColors(
+                baseColor: Colors.white24,
+                highlightColor: Colors.white60,
+                child: cards,
+              ),
       ),
     );
   }
