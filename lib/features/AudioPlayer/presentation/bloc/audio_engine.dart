@@ -43,6 +43,12 @@ abstract class AudioEngine {
 
   /// Native single-track loop: it keeps working with the screen locked.
   Future<void> setRepeatOne(bool on);
+
+  /// Playback speed (audiobooks); 1.0 for music.
+  Future<void> setSpeed(double speed);
+
+  /// Volume from 0 to 1 (the audiobook sleep timer fades it out).
+  Future<void> setVolume(double volume);
   Future<void> dispose();
 }
 
@@ -120,6 +126,12 @@ class JustAudioEngine implements AudioEngine {
   @override
   Future<void> setRepeatOne(bool on) =>
       _player.setLoopMode(on ? LoopMode.one : LoopMode.off);
+
+  @override
+  Future<void> setSpeed(double speed) => _player.setSpeed(speed);
+
+  @override
+  Future<void> setVolume(double volume) => _player.setVolume(volume);
 
   @override
   Future<void> dispose() => _player.dispose();

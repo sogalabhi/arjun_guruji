@@ -12,6 +12,8 @@ import 'package:arjun_guruji/features/AudioPlayer/domain/repository/audio_reposi
 import 'package:arjun_guruji/features/AudioPlayer/domain/usecases/audio_usecase.dart';
 import 'package:arjun_guruji/features/AudioPlayer/presentation/bloc/audio_bloc.dart';
 import 'package:arjun_guruji/features/AudioPlayer/presentation/bloc/global_audio_player_bloc.dart';
+import 'package:arjun_guruji/features/Audiobooks/data/audiobook_progress_recorder.dart';
+import 'package:arjun_guruji/features/Audiobooks/domain/audiobook_progress.dart';
 import 'package:arjun_guruji/features/Books/data/datasource/books_remote_ds.dart';
 import 'package:arjun_guruji/features/Books/data/datasource/books_local_ds.dart';
 import 'package:arjun_guruji/features/Books/data/model/book_model.dart';
@@ -67,6 +69,7 @@ void setupLocator() {
   books();
   astottaras();
   audio();
+  audiobooks();
   lyrics();
   eventManagement();
   notifications();
@@ -150,8 +153,18 @@ void audio() async {
   sl.registerFactory(
       () => AudioBloc(fetchAudioUseCase: sl()));
 
+  sl.registerLazySingleton(() {
+    final bloc =
+        GlobalAudioPlayerBloc(settingsBox: sl(instanceName: 'settingsBox'));
+    // Audiobook places are saved wherever the chapter plays (see Audiobooks).
+    AudiobookProgressRecorder(sl()).attach(bloc);
+    return bloc;
+  });
+}
+
+void audiobooks() {
   sl.registerLazySingleton(
-      () => GlobalAudioPlayerBloc(settingsBox: sl(instanceName: 'settingsBox')));
+      () => AudiobookProgressStore(sl(instanceName: 'settingsBox')));
 }
 
 void lyrics() async {

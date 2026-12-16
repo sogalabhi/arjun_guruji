@@ -6,7 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('the bundled index lists all 38 chapters with lengths and files', () async {
+  test('the bundled index lists all 38 chapters with lengths and files',
+      () async {
     final books = await AudiobookCatalog().books();
     expect(books.length, 1);
     final book = books.single;
@@ -20,7 +21,8 @@ void main() {
     expect(lengthLabel(book.totalLength), matches(RegExp(r'^\d+ h \d+ min$')));
   });
 
-  test('the player queue has one chapter track per chapter, with the Storage address',
+  test(
+      'the player queue has one chapter track per chapter, with the Storage address',
       () async {
     final book = (await AudiobookCatalog().books()).single;
     final q = book.queue;
@@ -35,7 +37,8 @@ void main() {
     expect(t.knownDuration, book.chapters[3].length);
   });
 
-  test('every chapter has a timing file whose last sentence ends inside the chapter',
+  test(
+      'every chapter has a timing file whose last sentence ends inside the chapter',
       () async {
     final catalog = AudiobookCatalog();
     final book = (await catalog.books()).single;
@@ -50,7 +53,9 @@ void main() {
     expect(await catalog.chapterText('gurudaari', 99), isNull);
   });
 
-  test('audio chapter n is book chapter n + 1; the last audio chapter is audio only', () {
+  test(
+      'audio chapter n is book chapter n + 1; the last audio chapter is audio only',
+      () {
     expect(bookChapterFor(0), 1);
     expect(bookChapterFor(36), 37);
     expect(bookChapterFor(37), isNull);
@@ -60,7 +65,11 @@ void main() {
   test('the Gurudaari book is recognised by title or cover', () {
     expect(isGurudaariBook(title: 'ಗುರುದಾರಿ'), isTrue);
     expect(isGurudaariBook(title: 'Gurudaari'), isTrue);
-    expect(isGurudaariBook(title: 'x', imageUrl: 'https://a/Books%2Fimages%2Fbookgurudaari.jpg'), isTrue);
+    expect(
+        isGurudaariBook(
+            title: 'x',
+            imageUrl: 'https://a/Books%2Fimages%2Fbookgurudaari.jpg'),
+        isTrue);
     expect(isGurudaariBook(title: 'ಭಕ್ತಿ ಕುಸುಮಾಂಜಲಿ'), isFalse);
   });
 

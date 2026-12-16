@@ -38,6 +38,8 @@ class FakeAudioEngine implements AudioEngine {
   Duration? loadedAt;
   bool playing = false;
   bool repeatOne = false;
+  double speed = 1.0;
+  double volume = 1.0;
   Duration seekedTo = Duration.zero;
 
   /// Set to make the next load fail.
@@ -99,6 +101,12 @@ class FakeAudioEngine implements AudioEngine {
 
   @override
   Future<void> setRepeatOne(bool on) async => repeatOne = on;
+
+  @override
+  Future<void> setSpeed(double value) async => speed = value;
+
+  @override
+  Future<void> setVolume(double value) async => volume = value;
 
   @override
   Future<void> dispose() async {}

@@ -8,7 +8,8 @@ Segment seg(double start, double end, [String role = 'N']) =>
     Segment(start: start, end: end, role: role, text: 'x');
 
 void main() {
-  test('segmentAt keeps the previous sentence lit in the pause between two', () {
+  test('segmentAt keeps the previous sentence lit in the pause between two',
+      () {
     final s = [seg(0, 2), seg(2.35, 4), seg(5, 6)];
     expect(segmentAt(s, -1), -1);
     expect(segmentAt(s, 0), 0);
@@ -33,11 +34,26 @@ void main() {
     expect(
       buildBlocks(s).map((b) => [b.kind, b.items]).toList(),
       [
-        [BlockKind.heading, [0]],
-        [BlockKind.para, [1, 2]],
-        [BlockKind.para, [3]],
-        [BlockKind.verse, [4]],
-        [BlockKind.para, [5]],
+        [
+          BlockKind.heading,
+          [0]
+        ],
+        [
+          BlockKind.para,
+          [1, 2]
+        ],
+        [
+          BlockKind.para,
+          [3]
+        ],
+        [
+          BlockKind.verse,
+          [4]
+        ],
+        [
+          BlockKind.para,
+          [5]
+        ],
       ],
     );
   });
