@@ -5,7 +5,6 @@ abstract class EventRemoteDataSource {
   Future<List<EventModel>> getAllEvents();
   Future<void> updateInterestedCount(
       {required String eventId, required bool increment});
-  Future<List<Map<String, dynamic>>> fetchEventTimestamps();
 }
 
 class EventRemoteDataSourceImpl implements EventRemoteDataSource {
@@ -22,24 +21,6 @@ class EventRemoteDataSourceImpl implements EventRemoteDataSource {
         .map((doc) => EventModel.tryFromFirestore(doc.id, doc.data()))
         .whereType<EventModel>()
         .toList();
-  }
-
-  @override
-  Future<List<Map<String, dynamic>>> fetchEventTimestamps() async {
-    final snapshot = await firestore.collection('events').get();
-    // Same filter as getAllEvents, so skipped documents don't look like
-    // missing ones and trigger a resync on every open.
-    return snapshot.docs
-        .where((doc) => EventModel.tryFromFirestore(doc.id, doc.data()) != null)
-        .map((doc) {
-      final data = doc.data();
-      final lastUpdated = data['lastUpdated'];
-      return {
-        'id': doc.id,
-        'title': data['title'] as String? ?? '',
-        'lastUpdated': lastUpdated is Timestamp ? lastUpdated.toDate() : null,
-      };
-    }).toList();
   }
 
   @override
