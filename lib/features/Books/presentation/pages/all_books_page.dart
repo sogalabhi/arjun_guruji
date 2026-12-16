@@ -1,9 +1,9 @@
-import 'package:arjun_guruji/core/reader/reader_page.dart';
+import 'package:arjun_guruji/core/search/search.dart';
 import 'package:arjun_guruji/core/widgets/gradient_background.dart';
 import 'package:arjun_guruji/core/widgets/image_grid_view.dart';
 import 'package:arjun_guruji/core/widgets/search_bar.dart';
 import 'package:arjun_guruji/features/Books/presentation/bloc/books_bloc.dart';
-import 'package:arjun_guruji/features/Books/presentation/pages/pdf_view_page.dart';
+import 'package:arjun_guruji/features/Books/presentation/open_book.dart';
 import 'package:arjun_guruji/injection_container.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -38,7 +38,7 @@ class AllBooksPageState extends State<AllBooksPage> {
                   controller: _searchController,
                   onChanged: (value) {
                     setState(() {
-                      _searchQuery = value.toLowerCase();
+                      _searchQuery = value;
                     });
                   },
                   hintText: 'Search books...',
@@ -82,74 +82,14 @@ class AllBooksPageState extends State<AllBooksPage> {
                             },
                           );
                         } else if (state is BooksLoaded) {
-                          final filteredBooks = state.books
-                              .where((book) => book.title
-                                  .toLowerCase()
-                                  .contains(_searchQuery))
-                              .toList();
+                          final filteredBooks = searchTitles(
+                              state.books, _searchQuery, (b) => b.title);
                           return ImageGridView(
                             items: filteredBooks,
                             getImageUrl: (book) => book.imageUrl,
                             getImageBytes: (book) => book.imageBytes,
                             getTitle: (book) => book.title,
-                            getOnTap: (book) {
-                              if (book.bookType == 'chapters' &&
-                                  book.chapters != null) {
-                                // Each chapter is a section of one reader, so
-                                // chapter books get the same contents screen.
-                                final chapters = [
-                                  for (final c in book.chapters!)
-                                    (
-                                      name: c['chapterName'] as String? ?? '',
-                                      content: c['content'] as String? ?? '',
-                                    ),
-                                ];
-                                return () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => ReaderPage(
-                                        kind: 'book',
-                                        title: book.title,
-                                        chapterName: chapters.length == 1
-                                            ? chapters.single.name
-                                            : null,
-                                        content: chapters.length == 1
-                                            ? chapters.single.content
-                                            : '',
-                                        chapters: chapters.length > 1
-                                            ? chapters
-                                            : null,
-                                      ),
-                                    ),
-                                  );
-                                };
-                              } else if (book.bookType == 'html' &&
-                                  book.htmlContent != null) {
-                                return () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => ReaderPage(
-                                        kind: 'book',
-                                        title: book.title,
-                                        content: book.htmlContent!,
-                                      ),
-                                    ),
-                                  );
-                                };
-                              } else {
-                                return () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          PDFViewerPage(book: book),
-                                    ),
-                                  );
-                                };
-                              }
-                            },
+                            getOnTap: (book) => () => openBook(context, book),
                           );
                         } else if (state is Error) {
                           return SingleChildScrollView(

@@ -1,4 +1,9 @@
+import 'package:arjun_guruji/core/search/search.dart';
 import 'package:arjun_guruji/core/widgets/gradient_background.dart';
+import 'package:arjun_guruji/core/widgets/search_bar.dart';
+import 'package:arjun_guruji/features/Lyrics/domain/entity/lyrics.dart';
+import 'package:arjun_guruji/features/Lyrics/domain/lyrics_category_image.dart';
+import 'package:arjun_guruji/features/Lyrics/presentation/open_lyric.dart';
 import 'package:arjun_guruji/features/Lyrics/presentation/bloc/lyrics_bloc.dart';
 import 'package:arjun_guruji/features/Lyrics/presentation/pages/lyrics_listview_page.dart';
 import 'package:arjun_guruji/injection_container.dart';
@@ -15,17 +20,63 @@ class AllLyricsPage extends StatefulWidget {
 }
 
 class AllLyricsPageState extends State<AllLyricsPage> {
-  String _getImageForCategory(String category) {
-    switch (category.toLowerCase()) {
-      case 'ನಿತ್ಯ ಭಜನೆಗಳು':
-        return 'https://firebasestorage.googleapis.com/v0/b/arjun-guruji-app.appspot.com/o/Gallery%2F12.jpg?alt=media&token=e303f0bc-9117-49ba-ac8f-46cc6f7ab17e';
-      case 'ಇತರೆ':
-        return 'https://firebasestorage.googleapis.com/v0/b/arjun-guruji-app.appspot.com/o/Gallery%2F17.jpg?alt=media&token=9484a469-da31-4ab8-be68-7a1e02abd384';
-      case 'ಆರತಿ':
-        return 'https://firebasestorage.googleapis.com/v0/b/arjun-guruji-app.appspot.com/o/Gallery%2Faarti.png?alt=media&token=3b5d2065-f4a2-40cd-8456-c560a86b474f';
-      default:
-        return 'https://firebasestorage.googleapis.com/v0/b/arjun-guruji-app.appspot.com/o/Gallery%2Faarti.png?alt=media&token=3b5d2065-f4a2-40cd-8456-c560a86b474f';
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  bool get _searching => _searchQuery.trim().isNotEmpty;
+
+  /// Every song whose title matches, from every category, best matches first.
+  Widget _allLyricsResults(BuildContext context, List<Lyrics> all) {
+    final found = searchTitles(all, _searchQuery, (l) => l.title);
+    if (found.isEmpty) {
+      return const SingleChildScrollView(
+        physics: AlwaysScrollableScrollPhysics(),
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: Text(
+            'Nothing found. Try a different word or spelling.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Colors.white, fontSize: 18),
+          ),
+        ),
+      );
     }
+    return ListView.separated(
+      itemCount: found.length,
+      separatorBuilder: (context, index) => const Divider(),
+      itemBuilder: (context, index) {
+        final data = found[index];
+        return ListTile(
+          minVerticalPadding: 8,
+          leading: Image.network(
+            lyricsCategoryImage(data.category),
+            width: 48,
+            height: 48,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => const SizedBox(width: 48, height: 48),
+          ),
+          title: Text(
+            data.title,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+          subtitle: Text(
+            data.category,
+            style: const TextStyle(fontSize: 14, color: Colors.white70),
+          ),
+          onTap: () => openLyric(context, data),
+        );
+      },
+    );
   }
 
   @override
@@ -41,6 +92,12 @@ class AllLyricsPageState extends State<AllLyricsPage> {
             padding: const EdgeInsets.all(24.0),
             child: Column(
               children: [
+                SearchBarWidget(
+                  controller: _searchController,
+                  onChanged: (value) => setState(() => _searchQuery = value),
+                  hintText: 'Search all lyrics',
+                ),
+                const SizedBox(height: 20),
                 Expanded(
                   child: RefreshIndicator(
                     onRefresh: () async {
@@ -75,6 +132,8 @@ class AllLyricsPageState extends State<AllLyricsPage> {
                               );
                             },
                           );
+                        } else if (state is LyricsLoaded && _searching) {
+                          return _allLyricsResults(context, state.lyrics);
                         } else if (state is LyricsLoaded) {
                           final filteredLyrics = state.lyrics
                               .map((e) => e.category)
@@ -119,7 +178,7 @@ class AllLyricsPageState extends State<AllLyricsPage> {
                                       fit: StackFit.expand,
                                       children: [
                                         Image.network(
-                                          _getImageForCategory(category),
+                                          lyricsCategoryImage(category),
                                           fit: BoxFit.cover,
                                         ),
                                         Container(

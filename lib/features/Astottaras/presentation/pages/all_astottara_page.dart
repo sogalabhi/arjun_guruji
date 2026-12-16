@@ -1,9 +1,10 @@
-import 'package:arjun_guruji/core/reader/reader_page.dart';
+import 'package:arjun_guruji/core/search/search.dart';
 import 'package:arjun_guruji/core/widgets/gradient_background.dart';
 import 'package:arjun_guruji/core/widgets/gradient_app_bar.dart';
 import 'package:arjun_guruji/core/widgets/image_grid_view.dart';
 import 'package:arjun_guruji/core/widgets/search_bar.dart';
 import 'package:arjun_guruji/features/Astottaras/presentation/bloc/astottara_bloc.dart';
+import 'package:arjun_guruji/features/Astottaras/presentation/open_astottara.dart';
 import 'package:arjun_guruji/injection_container.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -37,7 +38,7 @@ class AllAstottaraPageState extends State<AllAstottaraPage> {
                   controller: _searchController,
                   onChanged: (value) {
                     setState(() {
-                      _searchQuery = value.toLowerCase();
+                      _searchQuery = value;
                     });
                   },
                   hintText: 'Search astottaras...',
@@ -78,34 +79,20 @@ class AllAstottaraPageState extends State<AllAstottaraPage> {
                             },
                           );
                         } else if (state is AstottarasLoaded) {
-                          final filteredAstottara = state.astottaras
-                              .where((astottara) => astottara.title
-                                  .toLowerCase()
-                                  .contains(_searchQuery))
-                              .toList()
-                            ..sort((a, b) => a.title.compareTo(b.title));
+                          // A to Z when not searching, best matches first when searching.
+                          final filteredAstottara = searchTitles(
+                              [...state.astottaras]
+                                ..sort((a, b) => a.title.compareTo(b.title)),
+                              _searchQuery,
+                              (a) => a.title);
                           return ImageGridView(
                             items: filteredAstottara,
                             getImageUrl: (astottara) => astottara.imageUrl,
                             getImageBytes: (astottara) => astottara.imageBytes,
                             getTitle: (astottara) => astottara.title,
-                            getOnTap: (astottara) {
-                              if (astottara.content != null) {
-                                return () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => ReaderPage(
-                                        kind: 'astottara',
-                                        title: astottara.title,
-                                        content: astottara.content!,
-                                      ),
-                                    ),
-                                  );
-                                };
-                              }
-                              return null;
-                            },
+                            getOnTap: (astottara) => astottara.content == null
+                                ? null
+                                : () => openAstottara(context, astottara),
                           );
                         } else if (state is Error) {
                           return SingleChildScrollView(
