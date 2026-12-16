@@ -4,7 +4,7 @@ import 'package:arjun_guruji/features/Astottaras/presentation/pages/all_astottar
 import 'package:arjun_guruji/features/AudioPlayer/presentation/pages/audio_categories_page.dart';
 import 'package:arjun_guruji/features/Books/presentation/pages/all_books_page.dart';
 import 'package:arjun_guruji/features/Contact/presentation/pages/connect_page.dart';
-import 'package:arjun_guruji/features/EventManagement/presentation/pages/calendar_event_page.dart';
+import 'package:arjun_guruji/features/EventManagement/presentation/pages/events_page.dart';
 import 'package:arjun_guruji/features/Home/presentation/widgets/animated_grid_item.dart';
 import 'package:arjun_guruji/features/Lyrics/presentation/pages/lyrics_categories_page.dart';
 import 'package:flutter/material.dart';
@@ -48,7 +48,7 @@ class HomePageContent extends StatelessWidget {
         "title": "Events",
         "subtitle": "Events",
         "imagePath": 'assets/maingallery.png',
-        "page": const CalendarEventPage(),
+        "page": const EventsPage(),
       },
       {
         "title": "Connect",

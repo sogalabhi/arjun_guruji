@@ -1,440 +1,404 @@
+import 'package:arjun_guruji/core/widgets/gradient_app_bar.dart';
+import 'package:arjun_guruji/core/widgets/gradient_background.dart';
+import 'package:arjun_guruji/features/Contact/presentation/pages/contact_page.dart';
 import 'package:arjun_guruji/features/EventManagement/domain/entity/events.dart';
+import 'package:arjun_guruji/features/EventManagement/domain/services/event_format.dart';
+import 'package:arjun_guruji/features/EventManagement/domain/services/event_schedule.dart';
+import 'package:arjun_guruji/features/EventManagement/presentation/widgets/event_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:shimmer/shimmer.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:arjun_guruji/features/EventManagement/presentation/bloc/event_bloc.dart';
-import 'package:hive/hive.dart';
-import 'package:arjun_guruji/core/widgets/gradient_app_bar.dart';
-import 'package:arjun_guruji/features/Gallery/presentation/pages/full_page_viewer_page.dart';
-import 'package:arjun_guruji/injection_container.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+/// The page on the website for a programme. The site redirects Firestore ids
+/// to its readable address.
+String eventWebLink(EventEntity event) =>
+    'https://arjunguruji.vercel.app/events/${Uri.encodeComponent(event.id)}';
+
+/// Directions for a programme: its map link, a link in the venue field, or a
+/// Google Maps search for the venue line. Empty if there is nothing to search.
+String eventDirectionsUrl(EventEntity event) {
+  final link = publicUrl(event.mapUrl);
+  if (link.isNotEmpty) return link;
+  final venueLink = publicUrl(event.venue);
+  if (venueLink.isNotEmpty) return venueLink;
+  final line = venueLine(event);
+  return line.isEmpty
+      ? ''
+      : 'https://www.google.com/maps/search/?api=1&query=${Uri.encodeQueryComponent(line)}';
+}
+
+/// One programme: photo, date and time, venue, Directions and Share, then
+/// About, Schedule, Photos and Videos. [events] is the one loaded list (for
+/// the series link); [now] decides "Today" and "has ended".
 class EventDetailsPage extends StatelessWidget {
   final EventEntity event;
+  final List<EventEntity> events;
+  final DateTime now;
 
   const EventDetailsPage({
     super.key,
     required this.event,
+    required this.now,
+    this.events = const [],
   });
 
-  @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => sl<EventBloc>()..add(CheckInterestedStatus(event.id)),
-      child: _EventDetailsView(event: event),
-    );
-  }
-}
-
-class _EventDetailsView extends StatefulWidget {
-  final EventEntity event;
-  const _EventDetailsView({required this.event});
-
-  @override
-  State<_EventDetailsView> createState() => _EventDetailsViewState();
-}
-
-class _EventDetailsViewState extends State<_EventDetailsView> {
-  bool _pressed = false;
-  bool _popAnim = false; // For pop animation
-  late Box interestedBox;
-
-  @override
-  void initState() {
-    super.initState();
-    interestedBox = Hive.box('interestedBox');
-    _pressed = interestedBox.get(widget.event.id, defaultValue: false);
-  }
-
-  void _onLikePressed(BuildContext context) async {
-    setState(() {
-      _popAnim = true;
-    });
-    await Future.delayed(const Duration(milliseconds: 150));
-    setState(() {
-      _popAnim = false;
-      _pressed = true;
-      interestedBox.put(widget.event.id, true);
-    });
-    context.read<EventBloc>().add(ToggleInterested(widget.event.id, true));
+  Future<void> _open(BuildContext context, String url) async {
+    final messenger = ScaffoldMessenger.of(context);
+    var ok = false;
+    try {
+      ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    } catch (_) {}
+    if (!ok) {
+      messenger.showSnackBar(const SnackBar(content: Text('Could not open the link.')));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final nowMs = now.millisecondsSinceEpoch;
+    final photos = event.photos;
+    final videos = event.videos;
+    final weekly = event.type == 'recurring';
+    final next = weekly ? nextWeeklyOccurrence(event, now) : null;
+    final venue = venueLine(event);
+    final directions = eventDirectionsUrl(event);
+    final multiDay = istDay(event.startMs) != istDay(event.endMs);
+    final when = weekly
+        ? 'Every ${weekdayName(event.day)}'
+        : multiDay
+            ? '${formatDateLong(event.startMs)} – ${formatDateLong(event.endMs)}'
+            : formatDateLong(event.startMs);
+    final time = !weekly && !event.isDateOnly
+        ? '${formatTime(event.startMs)}'
+            '${event.endMs > event.startMs && !multiDay ? ' – ${formatTime(event.endMs)}' : ''} IST'
+        : '';
+    final ended = !weekly && istDay(event.endMs) < istDay(nowMs);
+    final series = event.seriesName.isEmpty ? null : findSeries(events, event.seriesName);
+    final description = plainDescription(event.description);
+    final activities = (event.activities ?? []).where((a) => a.activity.trim().isNotEmpty).toList();
+    final nav = EventNav(events: events, now: now);
+
+    const white85 = Color(0xD9FFFFFF);
+    const sectionGap = SizedBox(height: 24);
+
     return Scaffold(
-      appBar: GradientAppBar(
-        title: widget.event.title,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.share),
-            onPressed: () async {
-              final imageUrl = widget.event.galleryLinks.isNotEmpty
-                  ? widget.event.galleryLinks.first
-                  : null;
-              final text =
-                  '${widget.event.title}\n\n${widget.event.description}';
-              if (imageUrl != null && imageUrl.isNotEmpty) {
-                await Share.share('$text\n\n$imageUrl');
-              } else {
-                await Share.share(text);
-              }
-            },
-          ),
-        ],
-      ),
-      body: BlocListener<EventBloc, EventState>(
-        listener: (context, state) {
-          if (state is InterestedCountState) {
-            setState(() {}); // Triggers rebuild to update count
-          }
-        },
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (widget.event.galleryLinks.isNotEmpty)
-                GestureDetector(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => FullScreenImageViewer(
-                          imageUrls: widget.event.galleryLinks,
-                          initialIndex: 0,
-                        ),
-                      ),
-                    );
-                  },
-                  child: Stack(
-                    children: [
-                      SizedBox(
-                        width: double.infinity,
-                        height: 250,
-                        child: ImageWithShimmer(
-                            url: widget.event.galleryLinks.first),
-                      ),
-                      // Subtle overlay to indicate tappable
-                      Positioned(
-                        top: 16,
-                        right: 16,
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withOpacity(0.6),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: const Icon(
-                            Icons.fullscreen,
-                            color: Colors.white,
-                            size: 20,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              else
-                Container(
-                  width: double.infinity,
-                  height: 250,
-                  color: Colors.grey[300],
-                  child: const Icon(Icons.event, size: 100, color: Colors.grey),
-                ),
-              const SizedBox(height: 16),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        widget.event.title,
-                        style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    BlocBuilder<EventBloc, EventState>(
-                      builder: (context, state) {
-                        int count = widget.event.interestedCount;
-                        if (state is InterestedCountState) {
-                          count = state.count;
-                        }
-                        return Row(
-                          children: [
-                            AnimatedScale(
-                              scale: _popAnim ? 1.3 : 1.0,
-                              duration: const Duration(milliseconds: 150),
-                              curve: Curves.easeOut,
-                              child: IconButton(
-                                icon: Icon(
-                                  _pressed
-                                      ? Icons.thumb_up_alt
-                                      : Icons.thumb_up_alt_outlined,
-                                  color: Colors.amber,
-                                  size: 32,
-                                ),
-                                onPressed: _pressed
-                                    ? null
-                                    : () => _onLikePressed(context),
-                              ),
-                            ),
-                            Text('$count'),
-                          ],
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 8),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: Text(
-                  widget.event.description,
-                  style: const TextStyle(fontSize: 16),
-                ),
-              ),
-              if (widget.event.activities != null &&
-                  widget.event.activities!.isNotEmpty) ...[
-                const SizedBox(height: 20),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Text(
-                    'Program Schedule',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Column(
-                    children: widget.event.activities!.map((activity) {
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: Colors.amber.withOpacity(0.08),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: Colors.amber.withOpacity(0.3)),
-                        ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: Colors.amber[700],
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                activity.time,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    activity.activity,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  if (activity.venue.isNotEmpty)
-                                    Text(
-                                      activity.venue,
-                                      style: const TextStyle(
-                                          fontSize: 13, color: Colors.black54),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ),
-              ],
-
-              const SizedBox(height: 16),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: Row(
-                  children: [
-                    const Icon(Icons.calendar_today,
-                        size: 20, color: Colors.black54),
-                    const SizedBox(width: 8),
-                    Text(
-                      widget.event.eventType == "Recurring" &&
-                              widget.event.day != null &&
-                              widget.event.frequency == "weekly"
-                          ? "Every ${widget.event.day!}"
-                          : _getFormattedDateRange(
-                              widget.event.startDate, widget.event.endDate),
-                      style:
-                          const TextStyle(fontSize: 16, color: Colors.black54),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 8),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: Row(
-                  children: [
-                    const Icon(Icons.location_on,
-                        size: 20, color: Colors.black54),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        widget.event.venue,
-                        style: const TextStyle(
-                            fontSize: 16, color: Colors.black54),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              if (widget.event.galleryLinks.length > 1)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      appBar: const GradientAppBar(title: 'Event'),
+      body: GradientBackground(
+        child: EventsColumn(
+          child: CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                sliver: SliverToBoxAdapter(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Gallery',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      SizedBox(
-                        height: 100,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: widget.event.galleryLinks.length - 1,
-                          separatorBuilder: (context, index) =>
-                              const SizedBox(width: 8),
-                          itemBuilder: (context, index) {
-                            final imgUrl = widget.event.galleryLinks[index + 1];
-                            return ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: GestureDetector(
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          FullScreenImageViewer(
-                                        imageUrls: widget.event.galleryLinks,
-                                        initialIndex: index + 1,
-                                      ),
-                                    ),
-                                  );
-                                },
+                      if (photos.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          child: Semantics(
+                            button: true,
+                            label: 'Open photo full screen',
+                            onTap: () => openEventPhotos(context, photos, 0),
+                            excludeSemantics: true,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(16),
+                              child: InkWell(
+                                onTap: () => openEventPhotos(context, photos, 0),
                                 child: Stack(
                                   children: [
-                                    Image.network(
-                                      imgUrl,
-                                      width: 120,
-                                      height: 100,
-                                      fit: BoxFit.cover,
-                                      errorBuilder:
-                                          (context, error, stackTrace) =>
-                                              Container(
-                                        width: 120,
-                                        height: 100,
-                                        color: Colors.grey[300],
-                                        child: const Icon(Icons.broken_image,
-                                            size: 40, color: Colors.grey),
-                                      ),
+                                    EventImage(
+                                      url: photos.first,
+                                      height: 260,
+                                      width: double.infinity,
                                     ),
-                                    // Subtle overlay to indicate tappable
-                                    Positioned.fill(
+                                    Positioned(
+                                      right: 10,
+                                      bottom: 10,
                                       child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 6),
                                         decoration: BoxDecoration(
-                                          borderRadius:
-                                              BorderRadius.circular(8),
-                                          color: Colors.black.withOpacity(0.1),
+                                          color: Colors.black.withValues(alpha: 0.6),
+                                          borderRadius: BorderRadius.circular(16),
                                         ),
-                                        child: const Center(
-                                          child: Icon(
-                                            Icons.fullscreen,
-                                            color: Colors.white,
-                                            size: 20,
-                                          ),
+                                        child: const Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(Icons.zoom_out_map,
+                                                color: Colors.white, size: 18),
+                                            SizedBox(width: 6),
+                                            Text('Open photo',
+                                                style: TextStyle(
+                                                    color: Colors.white, fontSize: 14)),
+                                          ],
                                         ),
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
-                            );
-                          },
+                            ),
+                          ),
+                        ),
+                      if (event.isCancelled)
+                        Container(
+                          width: double.infinity,
+                          margin: const EdgeInsets.only(bottom: 12),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            border: Border.all(color: eventTile),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Text(
+                            'This programme has been cancelled.',
+                            style: TextStyle(
+                              color: eventTile,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      if (series != null)
+                        InkWell(
+                          onTap: () => nav.openSeries(context, series),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 48),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    series.name,
+                                    style: const TextStyle(
+                                      fontFamily: eventTitleFont,
+                                      color: eventTile,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                const Icon(Icons.chevron_right, color: eventTile),
+                              ],
+                            ),
+                          ),
+                        ),
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          event.name,
+                          style: const TextStyle(
+                            fontFamily: eventTitleFont,
+                            color: Colors.white,
+                            fontSize: 26,
+                            fontWeight: FontWeight.w600,
+                            height: 1.4,
+                          ),
                         ),
                       ),
+                      const SizedBox(height: 12),
+                      Text(when,
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 19,
+                              fontWeight: FontWeight.w600)),
+                      if (weekly && next != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          istDay(next.millisecondsSinceEpoch) == istDay(nowMs)
+                              ? 'Today'
+                              : 'Next: ${formatDateLong(next.millisecondsSinceEpoch)}',
+                          style: const TextStyle(color: white85, fontSize: 19),
+                        ),
+                      ],
+                      if (weekly && next == null) ...[
+                        const SizedBox(height: 4),
+                        const Text('No longer held every week.',
+                            style: TextStyle(color: white85, fontSize: 19)),
+                      ],
+                      if (time.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(time, style: const TextStyle(color: white85, fontSize: 19)),
+                      ],
+                      if (ended) ...[
+                        const SizedBox(height: 4),
+                        const Text('This programme has ended.',
+                            style: TextStyle(color: Color(0xB3FFFFFF), fontSize: 16)),
+                      ],
+                      if (venue.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Text(venue,
+                            style: const TextStyle(color: white85, fontSize: 17, height: 1.4)),
+                      ],
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          if (directions.isNotEmpty) ...[
+                            Expanded(
+                              child: FilledButton.icon(
+                                onPressed: () => _open(context, directions),
+                                style: eventPrimaryButtonStyle,
+                                icon: const Icon(Icons.place_outlined),
+                                label: const Text('Directions'),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                          ],
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: () => Share.share('${event.name}\n${eventWebLink(event)}'),
+                              style: eventSecondaryButtonStyle,
+                              icon: const Icon(Icons.share_outlined),
+                              label: const Text('Share'),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if ((event.guest ?? '').trim().isNotEmpty) ...[
+                        const SizedBox(height: 20),
+                        Text('Guest: ${event.guest!.trim()}',
+                            style: const TextStyle(color: Colors.white, fontSize: 17)),
+                      ],
+                      if (description.isNotEmpty) ...[
+                        sectionGap,
+                        const EventSectionTitle('About',
+                            padding: EdgeInsets.only(bottom: 8)),
+                        Text(
+                          description,
+                          style: const TextStyle(
+                            fontFamily: eventTitleFont,
+                            color: Colors.white,
+                            fontSize: 18,
+                            height: 1.6,
+                          ),
+                        ),
+                      ],
+                      if (activities.isNotEmpty) ...[
+                        sectionGap,
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            const EventSectionTitle('Schedule',
+                                padding: EdgeInsets.zero),
+                            const SizedBox(width: 8),
+                            const Text('· times in IST',
+                                style: TextStyle(color: Color(0xB3FFFFFF), fontSize: 15)),
+                          ],
+                        ),
+                        EventRowList(children: [
+                          for (final a in activities)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  SizedBox(
+                                    width: 84,
+                                    child: Text(
+                                      a.time.trim().isEmpty ? '—' : a.time.trim(),
+                                      style: const TextStyle(
+                                        color: eventTile,
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(a.activity.trim(),
+                                            style: const TextStyle(
+                                              fontFamily: eventTitleFont,
+                                              color: Colors.white,
+                                              fontSize: 18,
+                                            )),
+                                        if (a.venue.trim().isNotEmpty)
+                                          Padding(
+                                            padding: const EdgeInsets.only(top: 2),
+                                            child: Text(a.venue.trim(),
+                                                style: const TextStyle(
+                                                    color: Color(0xCCFFFFFF), fontSize: 16)),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ]),
+                      ],
+                      if (weekly && activities.isEmpty) ...[
+                        const SizedBox(height: 12),
+                        InkWell(
+                          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                            builder: (_) => const ContactPage(),
+                          )),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 48),
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text.rich(
+                                const TextSpan(
+                                  text: 'For the time, please ',
+                                  children: [
+                                    TextSpan(
+                                      text: 'contact the trust',
+                                      style: TextStyle(
+                                        decoration: TextDecoration.underline,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    TextSpan(text: '.'),
+                                  ],
+                                ),
+                                style: const TextStyle(color: Colors.white, fontSize: 17),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                      if (photos.length > 1)
+                        const EventSectionTitle('Photos',
+                            padding: EdgeInsets.only(top: 28, bottom: 12)),
                     ],
                   ),
                 ),
-              const SizedBox(height: 8),
+              ),
+              if (photos.length > 1)
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  sliver: SliverEventPhotoGrid(photos: photos, label: event.name),
+                ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
+                sliver: SliverToBoxAdapter(
+                  child: videos.isEmpty
+                      ? null
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const EventSectionTitle('Videos',
+                                padding: EdgeInsets.only(top: 28, bottom: 8)),
+                            for (var i = 0; i < videos.length; i++)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: OutlinedButton.icon(
+                                  onPressed: () => _open(context, videos[i]),
+                                  style: eventSecondaryButtonStyle,
+                                  icon: const Icon(Icons.play_circle_outline),
+                                  label: Text(
+                                      'Watch video${videos.length > 1 ? ' ${i + 1}' : ''}'),
+                                ),
+                              ),
+                          ],
+                        ),
+                ),
+              ),
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  String _getFormattedDateRange(DateTime start, DateTime end) {
-    final startStr = "${start.day}/${start.month}/${start.year}";
-    final endStr = "${end.day}/${end.month}/${end.year}";
-    return startStr == endStr ? startStr : "$startStr - $endStr";
-  }
-}
-
-// Helper widget for shimmer effect on image
-class ImageWithShimmer extends StatelessWidget {
-  final String url;
-  const ImageWithShimmer({super.key, required this.url});
-
-  @override
-  Widget build(BuildContext context) {
-    return Image.network(
-      url,
-      fit: BoxFit.cover,
-      width: double.infinity,
-      height: 250,
-      loadingBuilder: (context, child, loadingProgress) {
-        if (loadingProgress == null) return child;
-        return Shimmer.fromColors(
-          baseColor: Colors.grey[300]!,
-          highlightColor: Colors.grey[100]!,
-          child: Container(
-            width: double.infinity,
-            height: 250,
-            color: Colors.white,
-          ),
-        );
-      },
-      errorBuilder: (context, error, stackTrace) => Container(
-        width: double.infinity,
-        height: 250,
-        color: Colors.grey[300],
-        child: const Icon(Icons.broken_image, size: 100, color: Colors.grey),
       ),
     );
   }

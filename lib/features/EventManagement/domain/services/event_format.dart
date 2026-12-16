@@ -95,3 +95,23 @@ String whenText(EventEntity event) {
 }
 
 String plural(int n, String word) => '$n $word${n == 1 ? '' : 's'}';
+
+/// The description as plain text. Descriptions may hold a little HTML (the
+/// website allows paragraphs, line breaks, lists, bold and links); the app
+/// shows them as text with the same line breaks.
+String plainDescription(String html) {
+  var text = html
+      .replaceAll(RegExp(r'<\s*br\s*/?\s*>', caseSensitive: false), '\n')
+      .replaceAll(RegExp(r'<\s*/\s*(p|div|ul|ol)\s*>', caseSensitive: false), '\n\n')
+      .replaceAll(RegExp(r'<\s*li[^>]*>', caseSensitive: false), '• ')
+      .replaceAll(RegExp(r'<\s*/\s*li\s*>', caseSensitive: false), '\n')
+      .replaceAll(RegExp(r'<[^>]*>'), '');
+  text = text
+      .replaceAll('&nbsp;', ' ')
+      .replaceAll('&lt;', '<')
+      .replaceAll('&gt;', '>')
+      .replaceAll('&quot;', '"')
+      .replaceAll('&#39;', "'")
+      .replaceAll('&amp;', '&');
+  return text.replaceAll(RegExp(r'\n{3,}'), '\n\n').trim();
+}

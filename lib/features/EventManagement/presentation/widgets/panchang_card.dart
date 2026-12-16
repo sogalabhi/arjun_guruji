@@ -33,23 +33,31 @@ class PanchangCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Icon(Icons.brightness_7, color: Colors.amber[400], size: 20),
-                    const SizedBox(width: 8),
-                    Text(
-                      info != null && DateUtils.isSameDay(info!.date, DateTime.now())
-                          ? 'Today\'s Panchang'
-                          : 'Panchang — ${info != null ? _formattedDay(info!.date) : ""}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 0.5,
+                Expanded(
+                  child: Row(
+                    children: [
+                      Icon(Icons.brightness_7,
+                          color: Colors.amber[400], size: 20),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          info != null &&
+                                  DateUtils.isSameDay(
+                                      info!.date, DateTime.now())
+                              ? 'Today\'s Panchang'
+                              : 'Panchang — ${info != null ? _formattedDay(info!.date) : ""}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 8),
                 _CityDropdown(
                   selectedCity: cityName,
                   cities: availableCities,
@@ -82,7 +90,8 @@ class PanchangCard extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(vertical: 2),
                         child: Text(
                           '${seg.paksha} ${seg.tithiName}: ${seg.formattedStartTimeIst} → ${seg.formattedEndTimeIst}',
-                          style: const TextStyle(color: Colors.white70, fontSize: 13),
+                          style: const TextStyle(
+                              color: Colors.white70, fontSize: 13),
                         ),
                       );
                     }).toList(),
@@ -169,8 +178,19 @@ class PanchangCard extends StatelessWidget {
 
   String _formattedDay(DateTime date) {
     const months = [
-      '', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      '',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
     ];
     return '${date.day} ${months[date.month]}';
   }
@@ -337,9 +357,11 @@ class _CityDropdown extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 const Text('Select City',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    style:
+                        TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: TextField(
                     decoration: InputDecoration(
                       hintText: 'Search city...',
