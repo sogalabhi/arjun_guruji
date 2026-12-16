@@ -23,6 +23,16 @@ class EventEntity {
   final bool isFeatured;
   final DateTime? lastUpdated;
 
+  /// Programmes that belong together (e.g. "Navaratri 2026") share a series
+  /// name and are listed as one entry. Empty when not part of a series.
+  final String series;
+
+  /// Cover photo, separate from [galleryLinks]. Empty when not set.
+  final String imageUrl;
+
+  /// Link to the venue in a maps app. Empty when not set.
+  final String mapUrl;
+
   EventEntity({
     required this.id,
     required this.title,
@@ -44,5 +54,8 @@ class EventEntity {
     this.tags,
     this.isFeatured = false,
     this.lastUpdated,
+    this.series = '',
+    this.imageUrl = '',
+    this.mapUrl = '',
   });
 }

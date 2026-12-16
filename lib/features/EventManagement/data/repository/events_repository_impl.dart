@@ -81,6 +81,12 @@ class EventsRepositoryImpl implements EventsRepository {
         }
       }
 
+      // Events cached before the redesign have no series/image/map fields
+      // (null, not ''). Fetch once so they are filled in.
+      if (!needsSync && cachedEvents.any((e) => e.series == null)) {
+        needsSync = true;
+      }
+
       // Check total count mismatch
       if (!needsSync && cachedEvents.length != remoteTimestamps.length) {
         needsSync = true;

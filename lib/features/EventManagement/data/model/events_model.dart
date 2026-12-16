@@ -6,7 +6,6 @@ import 'package:hive/hive.dart';
 part 'events_model.g.dart';
 
 @HiveType(typeId: 21)
-@HiveType(typeId: 21)
 class EventModel extends HiveObject {
   @HiveField(0)
   final String id;
@@ -65,6 +64,18 @@ class EventModel extends HiveObject {
   @HiveField(20)
   final DateTime? lastUpdated;
 
+  // Fields 21-23 were added with the Events redesign. Boxes cached by older
+  // versions have no value for them (null), which the repository treats as
+  // "refetch once"; freshly fetched events always carry a string.
+  @HiveField(21)
+  final String? series;
+
+  @HiveField(22)
+  final String? imageUrl;
+
+  @HiveField(23)
+  final String? mapUrl;
+
   EventModel({
     required this.id,
     required this.title,
@@ -85,7 +96,63 @@ class EventModel extends HiveObject {
     this.tags,
     this.isFeatured = false,
     this.lastUpdated,
+    this.series,
+    this.imageUrl,
+    this.mapUrl,
   });
+
+  /// Like [fromFirestore], but returns null for a malformed record (no usable
+  /// start date) instead of throwing, so one bad document cannot hide the rest.
+  /// A missing or unreadable end date falls back to the start date.
+  static EventModel? tryFromFirestore(String id, Map<String, dynamic> doc) {
+    DateTime? date(dynamic value) {
+      if (value is DateTime) return value;
+      if (value is Timestamp) return value.toDate();
+      if (value is String) return DateTime.tryParse(value);
+      return null;
+    }
+
+    String str(dynamic value) => value is String ? value.trim() : '';
+    final start = date(doc['startDate']);
+    if (start == null) return null;
+    try {
+      final end = date(doc['endDate']) ?? start;
+      final rawLastUpdated = doc['lastUpdated'];
+      return EventModel(
+        id: id,
+        title: str(doc['title']),
+        eventType: str(doc['eventType']),
+        startDate: start,
+        endDate: end,
+        venue: str(doc['venue']),
+        city: str(doc['city']),
+        place: str(doc['place']),
+        guest: doc['guest'] is String ? doc['guest'] as String : null,
+        frequency: doc['frequency'] is String ? doc['frequency'] as String : null,
+        day: doc['day'] is String ? doc['day'] as String : null,
+        activities: doc['activities'] is List
+            ? (doc['activities'] as List)
+                .whereType<Map>()
+                .map((a) => ActivityModel.fromMap(Map<String, dynamic>.from(a)))
+                .toList()
+            : null,
+        description: doc['description'] is String ? doc['description'] as String : '',
+        interestedCount: doc['interestedCount'] is int ? doc['interestedCount'] as int : 0,
+        galleryLinks: doc['galleryLinks'] is List
+            ? (doc['galleryLinks'] as List).whereType<String>().toList()
+            : <String>[],
+        status: str(doc['status']).isEmpty ? 'Upcoming' : str(doc['status']),
+        tags: doc['tags'] is List ? (doc['tags'] as List).whereType<String>().toList() : null,
+        isFeatured: doc['isFeatured'] == true,
+        lastUpdated: rawLastUpdated is Timestamp ? rawLastUpdated.toDate() : null,
+        series: str(doc['series']),
+        imageUrl: str(doc['imageUrl']),
+        mapUrl: str(doc['mapUrl']),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
 
   factory EventModel.fromFirestore(String id, Map<String, dynamic> doc) {
     DateTime parseDate(dynamic value) {
@@ -121,6 +188,9 @@ class EventModel extends HiveObject {
       tags: doc['tags'] != null ? List<String>.from(doc['tags']) : null,
       isFeatured: doc['isFeatured'] ?? false,
       lastUpdated: rawLastUpdated is Timestamp ? rawLastUpdated.toDate() : null,
+      series: (doc['series'] as String?)?.trim() ?? '',
+      imageUrl: (doc['imageUrl'] as String?)?.trim() ?? '',
+      mapUrl: (doc['mapUrl'] as String?)?.trim() ?? '',
     );
   }
 
@@ -145,6 +215,9 @@ class EventModel extends HiveObject {
       'tags': tags,
       'isFeatured': isFeatured,
       'lastUpdated': lastUpdated != null ? Timestamp.fromDate(lastUpdated!) : null,
+      'series': series ?? '',
+      'imageUrl': imageUrl ?? '',
+      'mapUrl': mapUrl ?? '',
     };
   }
 
@@ -169,6 +242,9 @@ class EventModel extends HiveObject {
       tags: entity.tags,
       isFeatured: entity.isFeatured,
       lastUpdated: entity.lastUpdated,
+      series: entity.series,
+      imageUrl: entity.imageUrl,
+      mapUrl: entity.mapUrl,
     );
   }
 
@@ -191,7 +267,11 @@ class EventModel extends HiveObject {
       galleryLinks: model.galleryLinks,
       status: model.status,
       tags: model.tags,
+      isFeatured: model.isFeatured,
       lastUpdated: model.lastUpdated,
+      series: model.series ?? '',
+      imageUrl: model.imageUrl ?? '',
+      mapUrl: model.mapUrl ?? '',
     );
   }
 }

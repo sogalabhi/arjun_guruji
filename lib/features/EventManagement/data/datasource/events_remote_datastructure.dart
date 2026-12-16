@@ -16,15 +16,22 @@ class EventRemoteDataSourceImpl implements EventRemoteDataSource {
   @override
   Future<List<EventModel>> getAllEvents() async {
     final snapshot = await firestore.collection('events').get();
+    // A malformed document (no usable start date) is skipped instead of
+    // failing the whole list.
     return snapshot.docs
-        .map((doc) => EventModel.fromFirestore(doc.id, doc.data()))
+        .map((doc) => EventModel.tryFromFirestore(doc.id, doc.data()))
+        .whereType<EventModel>()
         .toList();
   }
 
   @override
   Future<List<Map<String, dynamic>>> fetchEventTimestamps() async {
     final snapshot = await firestore.collection('events').get();
-    return snapshot.docs.map((doc) {
+    // Same filter as getAllEvents, so skipped documents don't look like
+    // missing ones and trigger a resync on every open.
+    return snapshot.docs
+        .where((doc) => EventModel.tryFromFirestore(doc.id, doc.data()) != null)
+        .map((doc) {
       final data = doc.data();
       final lastUpdated = data['lastUpdated'];
       return {

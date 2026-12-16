@@ -36,13 +36,16 @@ class EventModelAdapter extends TypeAdapter<EventModel> {
       tags: (fields[19] as List?)?.cast<String>(),
       isFeatured: fields[16] as bool,
       lastUpdated: fields[20] as DateTime?,
+      series: fields[21] as String?,
+      imageUrl: fields[22] as String?,
+      mapUrl: fields[23] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, EventModel obj) {
     writer
-      ..writeByte(19)
+      ..writeByte(22)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -80,7 +83,13 @@ class EventModelAdapter extends TypeAdapter<EventModel> {
       ..writeByte(19)
       ..write(obj.tags)
       ..writeByte(20)
-      ..write(obj.lastUpdated);
+      ..write(obj.lastUpdated)
+      ..writeByte(21)
+      ..write(obj.series)
+      ..writeByte(22)
+      ..write(obj.imageUrl)
+      ..writeByte(23)
+      ..write(obj.mapUrl);
   }
 
   @override
