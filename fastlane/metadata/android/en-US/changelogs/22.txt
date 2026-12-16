@@ -1,0 +1,7 @@
+What's new in 2.3.0
+• Programmes redesigned: list or calendar view, festivals grouped day by day, details with photos, directions and share
+• Announcements: new page with an unread count; tapping a notification opens the right screen
+• Links to arjunguruji.vercel.app now open in the app
+• Audio player improvements
+• Programmes are always up to date when you're online
+• Support for Android 16, and bug fixes
