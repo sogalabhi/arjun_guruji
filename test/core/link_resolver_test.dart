@@ -64,6 +64,19 @@ void main() {
     });
   });
 
+  group('search', () {
+    test('/search opens Search with an empty box', () {
+      expect(resolveLink('https://arjunguruji.vercel.app/search'), const SearchTarget(''));
+    });
+
+    test('/search?q= fills the box', () {
+      expect(resolveLink('https://arjunguruji.vercel.app/search?q=sreedhara'),
+          const SearchTarget('sreedhara'));
+      expect(resolveLink('/search?q=guru%20charitre'), const SearchTarget('guru charitre'));
+      expect(resolveLink('/search?q=%E0%B2%97%E0%B3%81%E0%B2%B0%E0%B3%81'), const SearchTarget('ಗುರು'));
+    });
+  });
+
   group('external', () {
     test('YouTube, Facebook and other sites go to the browser', () {
       for (final url in [

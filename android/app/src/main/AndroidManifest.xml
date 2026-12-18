@@ -51,7 +51,7 @@
                     <category android:name="android.intent.category.LAUNCHER"/>
                 </intent-filter>
                 <!-- Website links open in the app (Android App Links), only for the
-                     pages the app has: programmes, audio and announcements. Verified
+                     pages the app has: programmes, audio, search and announcements. Verified
                      by https://arjunguruji.vercel.app/.well-known/assetlinks.json. -->
                 <intent-filter android:autoVerify="true">
                     <action android:name="android.intent.action.VIEW" />
@@ -64,6 +64,7 @@
                     <data android:path="/audio" />
                     <data android:pathPrefix="/audio/" />
                     <data android:path="/notices" />
+                    <data android:path="/search" />
                 </intent-filter>
                 <!-- Links are handled by the app_links package (DeepLinkService), not
                      by Flutter's built-in route handling. -->

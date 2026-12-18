@@ -17,6 +17,7 @@ import 'package:arjun_guruji/features/EventManagement/presentation/pages/event_d
 import 'package:arjun_guruji/features/EventManagement/presentation/pages/events_page.dart';
 import 'package:arjun_guruji/features/EventManagement/presentation/pages/series_page.dart';
 import 'package:arjun_guruji/features/Notifications/data/notification_seen_store.dart';
+import 'package:arjun_guruji/features/Search/presentation/pages/search_page.dart';
 import 'package:arjun_guruji/features/Notifications/domain/notification.dart';
 import 'package:arjun_guruji/features/Notifications/presentation/pages/notifications_page.dart';
 import 'package:arjun_guruji/injection_container.dart';
@@ -130,6 +131,8 @@ class AppLinkNavigator {
         await _openEvent(navigator, idOrSlug);
       case SeriesTarget(:final name):
         await _openSeries(navigator, name);
+      case SearchTarget(:final query):
+        _push(navigator, SearchPage(initialQuery: query));
       case AudioHomeTarget():
         _push(navigator, const AudioCategoriesPage());
       case AudioCategoryTarget(:final categoryId):

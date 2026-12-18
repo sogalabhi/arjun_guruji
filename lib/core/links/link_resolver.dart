@@ -84,6 +84,16 @@ class AudioTrackTarget extends LinkTarget {
   int get hashCode => Object.hash(7, categoryId, trackId);
 }
 
+/// The Search screen, with the box filled in ([query] may be empty).
+class SearchTarget extends LinkTarget {
+  final String query;
+  const SearchTarget(this.query);
+  @override
+  bool operator ==(Object other) => other is SearchTarget && other.query == query;
+  @override
+  int get hashCode => Object.hash(9, query);
+}
+
 /// Anything else: open in the phone's browser or the matching app.
 class ExternalTarget extends LinkTarget {
   final Uri uri;
@@ -125,6 +135,7 @@ bool _isOtherSite(String host) {
 ///  * `/audio`                           -> audio categories
 ///  * `/audio/<categoryId>`              -> that category
 ///  * `/audio/<categoryId>/<trackId>`    -> that track
+///  * `/search` or `/search?q=<words>`   -> Search, with the box filled in
 ///
 /// These work for the website address, for any other host (except well-known
 /// sites such as YouTube) and for bare paths like `/events/abc`.
@@ -155,7 +166,7 @@ LinkTarget resolveLink(String? link) {
   final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
   if (!hasScheme && uri.host.isEmpty && segments.isEmpty) return const NoTarget();
 
-  final inApp = _resolvePath(segments);
+  final inApp = _resolvePath(segments, uri);
   if (inApp != null) return inApp;
 
   if (isWeb) return ExternalTarget(uri);
@@ -171,7 +182,7 @@ LinkTarget resolveLink(String? link) {
   return const NoTarget();
 }
 
-LinkTarget? _resolvePath(List<String> segments) {
+LinkTarget? _resolvePath(List<String> segments, Uri uri) {
   if (segments.isEmpty) return null;
   final first = segments.first.toLowerCase();
 
@@ -187,6 +198,8 @@ LinkTarget? _resolvePath(List<String> segments) {
   }
 
   if (first == 'notices') return const NotificationsTarget();
+
+  if (first == 'search') return SearchTarget((uri.queryParameters['q'] ?? '').trim());
 
   if (first == 'audio') {
     if (segments.length == 1) return const AudioHomeTarget();

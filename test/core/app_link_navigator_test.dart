@@ -15,6 +15,7 @@ import 'package:arjun_guruji/features/Notifications/data/notification_seen_store
 import 'package:arjun_guruji/features/Notifications/domain/usecases/fetch_notifications_usecase.dart';
 import 'package:arjun_guruji/features/Notifications/presentation/bloc/notification_bloc.dart';
 import 'package:arjun_guruji/features/Notifications/presentation/pages/notifications_page.dart';
+import 'package:arjun_guruji/features/Search/presentation/pages/search_page.dart';
 import 'package:arjun_guruji/injection_container.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
@@ -202,6 +203,15 @@ void main() {
     await settle(tester);
     expect(find.byType(AudioListPage), findsOneWidget);
     expect(played, [('cat1', 1)]);
+  });
+
+  testWidgets('a search link opens Search with the words in the box', (tester) async {
+    await pumpApp(tester);
+    final nav = makeNavigator();
+    await nav.openLink('https://arjunguruji.vercel.app/search?q=sai');
+    await settle(tester);
+    expect(find.byType(SearchPage), findsOneWidget);
+    expect(find.text('sai'), findsOneWidget);
   });
 
   testWidgets('an unknown audio category opens the audio screen', (tester) async {
