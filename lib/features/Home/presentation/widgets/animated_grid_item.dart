@@ -119,17 +119,24 @@ class _AnimatedGridItemState extends State<AnimatedGridItem>
               children: [
                 Image.asset(
                   item['imagePath'],
-                  height: 40,
-                  width: 40,
+                  height: 34,
+                  width: 34,
                   fit: BoxFit.contain,
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  item['title'],
-                  style: const TextStyle(
-                    color: Color(0xFF010036),
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      item['title'],
+                      maxLines: 1,
+                      style: const TextStyle(
+                        color: Color(0xFF010036),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ),
               ],
