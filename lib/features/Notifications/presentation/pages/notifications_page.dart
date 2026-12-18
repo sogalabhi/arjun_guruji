@@ -333,6 +333,11 @@ class _Photo extends StatelessWidget {
                   url,
                   width: double.infinity,
                   fit: BoxFit.fitWidth,
+                  // Keep a soft grey space while the picture loads, so the
+                  // card doesn't jump when it arrives.
+                  loadingBuilder: (_, child, progress) => progress == null
+                      ? child
+                      : _PhotoPlaceholder(),
                   errorBuilder: (_, __, ___) => Container(
                     height: 120,
                     color: const Color(0xFFE8E8F2),
@@ -454,30 +459,107 @@ class _ErrorState extends StatelessWidget {
   }
 }
 
+/// Shimmering space for a picture that is still loading.
+class _PhotoPlaceholder extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final box = Container(height: 200, color: _LoadingSkeleton._base);
+    return Motion.reduced(context)
+        ? box
+        : Shimmer.fromColors(
+            baseColor: _LoadingSkeleton._base,
+            highlightColor: _LoadingSkeleton._highlight,
+            child: box,
+          );
+  }
+}
+
 class _LoadingSkeleton extends StatelessWidget {
   const _LoadingSkeleton();
 
+  static const _base = Color(0xFFE6E6EF);
+  static const _highlight = Color(0xFFF6F6FA);
+
   @override
   Widget build(BuildContext context) {
-    Widget card() => Container(
-          height: 120,
-          margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+    Widget bar(double? width, double height, {double radius = 6}) => Container(
+          width: width,
+          height: height,
+          decoration: BoxDecoration(
+            color: _base,
+            borderRadius: BorderRadius.circular(radius),
+          ),
+        );
+
+    // Grey shapes where a card's time, picture, title and text will be.
+    Widget lines(bool withPhoto) {
+      final shapes = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          bar(90, 12),
+          const SizedBox(height: 12),
+          if (withPhoto) ...[
+            bar(double.infinity, 180, radius: 12),
+            const SizedBox(height: 14),
+          ],
+          bar(double.infinity, 18),
+          const SizedBox(height: 8),
+          bar(200, 18),
+          const SizedBox(height: 14),
+          bar(double.infinity, 12),
+          const SizedBox(height: 8),
+          bar(double.infinity, 12),
+          const SizedBox(height: 8),
+          bar(150, 12),
+        ],
+      );
+      return Motion.reduced(context)
+          ? shapes
+          : Shimmer.fromColors(baseColor: _base, highlightColor: _highlight, child: shapes);
+    }
+
+    Widget card(bool withPhoto) => Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
           ),
+          child: lines(withPhoto),
         );
-    final cards = Column(children: [card(), card(), card()]);
+
     return Semantics(
       label: 'Loading announcements',
       child: ExcludeSemantics(
-        child: Motion.reduced(context)
-            ? Opacity(opacity: 0.4, child: cards)
-            : Shimmer.fromColors(
-                baseColor: Colors.white24,
-                highlightColor: Colors.white60,
-                child: cards,
-              ),
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: ListView(
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 16, 0, 8),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      width: 80,
+                      height: 14,
+                      decoration: BoxDecoration(
+                        color: Colors.white24,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ),
+                  ),
+                ),
+                card(true),
+                card(false),
+                card(false),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
