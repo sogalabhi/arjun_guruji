@@ -12,14 +12,13 @@ import 'package:arjun_guruji/features/Home/presentation/widgets/today_card.dart'
 import 'package:arjun_guruji/features/Panchang/presentation/pages/panchang_page.dart';
 import 'package:arjun_guruji/features/Lyrics/presentation/pages/lyrics_categories_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 class HomePageContent extends StatelessWidget {
   const HomePageContent({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final double screenWidth = MediaQuery.of(context).size.width;
-
     final List<Map<String, dynamic>> menuItems = [
       {
         "title": "Books",
@@ -77,62 +76,71 @@ class HomePageContent extends StatelessWidget {
       },
     ];
 
-    // One scroll for the whole page, laid out like the website's Home:
-    // photo and name, the Today card, search, then the tiles.
+    // The page fills the screen: the tiles, search and Today card take what
+    // they need and Guruji's photo grows into the rest. On a short screen or
+    // with large text, the photo stays small and the page scrolls instead.
     final textScale = MediaQuery.textScalerOf(context).scale(1);
-    // Three tiles a row on phones (four on wide screens); two when the
-    // phone's text is set large, so the names still fit.
-    final int columns = screenWidth >= 600 ? 4 : (textScale > 1.3 ? 2 : 3);
-    final double tileHeight = 76 + 22 * (textScale < 1 ? 1.0 : textScale);
+    final double scale = textScale < 1 ? 1.0 : textScale;
+    // Three tiles a row; two when the phone's text is set large, so the
+    // names still fit.
+    final int columns = textScale > 1.3 ? 2 : 3;
+    final double tileHeight = 76 + 22 * scale;
+
+    final rows = <Widget>[
+      for (var start = 0; start < menuItems.length; start += columns)
+        SizedBox(
+          height: tileHeight,
+          child: Row(
+            children: [
+              for (var i = start; i < start + columns; i++)
+                Expanded(
+                  child: i < menuItems.length
+                      ? AnimatedGridItem(
+                          item: menuItems[i], index: i, columns: columns)
+                      : const SizedBox(),
+                ),
+            ],
+          ),
+        ),
+    ];
+
     return GradientBackground(
       child: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
-            child: CustomScrollView(
-              slivers: [
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                  sliver: SliverList.list(
-                    children: const [
-                      _Header(),
-                      SizedBox(height: 16),
-                      TodayCard(),
-                      SizedBox(height: 16),
-                      HomeSearchBar(),
-                      SizedBox(height: 12),
-                    ],
-                  ),
-                ),
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
-                  // A Wrap rather than a grid, so a short last row sits in
-                  // the middle instead of leaving a gap on the right.
-                  sliver: SliverToBoxAdapter(
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final width = constraints.maxWidth / columns;
-                        return Wrap(
-                          alignment: WrapAlignment.center,
-                          children: [
-                            for (var i = 0; i < menuItems.length; i++)
-                              SizedBox(
-                                width: width,
-                                height: tileHeight,
-                                child: AnimatedGridItem(
-                                  item: menuItems[i],
-                                  index: i,
-                                  columns: columns,
-                                ),
-                              ),
-                          ],
-                        );
-                      },
+            child: LayoutBuilder(
+              builder: (context, viewport) => SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: viewport.maxHeight),
+                  child: IntrinsicHeight(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: _MinHeight(
+                            height: 68,
+                            child: const _Header(),
+                          ),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+                          child: TodayCard(),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(16, 16, 16, 12),
+                          child: HomeSearchBar(),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+                          child: Column(children: rows),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -141,53 +149,105 @@ class HomePageContent extends StatelessWidget {
   }
 }
 
-/// Guruji's photo and name, as at the top of the website's Home.
+/// Guruji's photo. It takes the height the rest of the page leaves, up to a
+/// third of the screen. When that leaves only a small photo, his name sits to
+/// its right (as on the website); a big photo stands alone, centred.
 class _Header extends StatelessWidget {
   const _Header();
 
+  static const _bigFrom = 140.0;
+
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 80,
-          height: 80,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: Colors.white30, width: 2),
-          ),
-          child: ClipOval(
-            child: Image.asset(
-              'assets/mainimg.png',
-              fit: BoxFit.cover,
-              semanticLabel: 'Sri Arjuna Avadhoota Guruji',
-            ),
-          ),
-        ),
-        const SizedBox(width: 16),
-        const Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final maxHeight = MediaQuery.sizeOf(context).height / 3;
+    final photo = Image.asset(
+      'assets/mainimg.png',
+      fit: BoxFit.contain,
+      semanticLabel: 'Sri Arjuna Avadhoota Guruji',
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final height = box.maxHeight < maxHeight ? box.maxHeight : maxHeight;
+          if (height >= _bigFrom) {
+            return Center(child: SizedBox(height: height, child: photo));
+          }
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              ExcludeSemantics(
-                child: Text(
-                  'Sri Arjuna\nAvadhoota Guruji',
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
-                      height: 1.3),
+              SizedBox(height: height, width: height, child: photo),
+              const SizedBox(width: 16),
+              Flexible(
+                child: SizedBox(
+                  height: height,
+                  child: const FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: ExcludeSemantics(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Sri Arjuna\nAvadhoota Guruji',
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w600,
+                                height: 1.3),
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            'SNSDS Trust · Mysuru',
+                            style:
+                                TextStyle(color: Colors.white70, fontSize: 15),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
-              SizedBox(height: 6),
-              Text(
-                'SNSDS Trust · Mysuru',
-                style: TextStyle(color: Colors.white70, fontSize: 16),
-              ),
             ],
-          ),
-        ),
-      ],
+          );
+        },
+      ),
     );
   }
+}
+
+/// Reports a fixed natural height, so the page knows the least room the
+/// header needs while the header itself fills whatever it is given.
+class _MinHeight extends SingleChildRenderObjectWidget {
+  final double height;
+  const _MinHeight({required this.height, required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderMinHeight(height);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderMinHeight renderObject) {
+    renderObject.height = height;
+  }
+}
+
+class _RenderMinHeight extends RenderProxyBox {
+  _RenderMinHeight(this._height);
+
+  double _height;
+  set height(double value) {
+    if (value == _height) return;
+    _height = value;
+    markNeedsLayout();
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) => _height;
+  @override
+  double computeMaxIntrinsicHeight(double width) => _height;
+  @override
+  double computeMinIntrinsicWidth(double height) => 0;
+  @override
+  double computeMaxIntrinsicWidth(double height) => 0;
 }
