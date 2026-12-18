@@ -16,7 +16,8 @@ class AudiobookCatalog {
   final AssetBundle _bundle;
   final String _folder;
 
-  AudiobookCatalog({AssetBundle? bundle, String folder = 'assets/audiobooks/gurudaari'})
+  AudiobookCatalog(
+      {AssetBundle? bundle, String folder = 'assets/audiobooks/gurudaari'})
       : _bundle = bundle ?? rootBundle,
         _folder = folder;
 

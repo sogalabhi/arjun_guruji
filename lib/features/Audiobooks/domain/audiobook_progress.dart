@@ -123,13 +123,15 @@ class AudiobookProgressStore extends ChangeNotifier {
     final all = _all;
     all[bookId] = of(bookId).saved(n, seconds);
     try {
-      _box?.put(key, jsonEncode({
-        for (final e in all.entries)
-          e.key: {
-            if (e.value.last != null) 'last': e.value.last,
-            for (final p in e.value.positions.entries) '${p.key}': p.value,
-          },
-      }));
+      _box?.put(
+          key,
+          jsonEncode({
+            for (final e in all.entries)
+              e.key: {
+                if (e.value.last != null) 'last': e.value.last,
+                for (final p in e.value.positions.entries) '${p.key}': p.value,
+              },
+          }));
     } catch (_) {
       // Not being able to remember a place must never stop the audio.
     }

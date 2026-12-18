@@ -18,7 +18,8 @@ class SleepTimer {
 
   const SleepTimer.endOfChapter() : this._(SleepMode.endOfChapter, null);
 
-  SleepTimer.after(Duration d, DateTime now) : this._(SleepMode.time, now.add(d));
+  SleepTimer.after(Duration d, DateTime now)
+      : this._(SleepMode.time, now.add(d));
 
   bool get isEndOfChapter => mode == SleepMode.endOfChapter;
 

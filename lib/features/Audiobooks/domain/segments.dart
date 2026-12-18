@@ -93,8 +93,11 @@ int segmentAt(List<Segment> segments, double t) {
 final RegExp _singleBar = RegExp(r'(?<!\|)\|(?!\|)');
 
 /// Verse text uses "|" between lines and "||" at the end: break on the single bars only.
-List<String> verseLines(String text) =>
-    text.split(_singleBar).map((l) => l.trim()).where((l) => l.isNotEmpty).toList();
+List<String> verseLines(String text) => text
+    .split(_singleBar)
+    .map((l) => l.trim())
+    .where((l) => l.isNotEmpty)
+    .toList();
 
 /// Paragraph start times, as fractions of the chapter, for the ticks on the progress bar.
 List<double> paragraphMarks(

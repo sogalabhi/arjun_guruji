@@ -83,7 +83,8 @@ class AudiobookProgressRecorder {
     final duration = (book.knownDuration?.inMilliseconds ?? 0) / 1000;
     final position = s.currentPosition.inMilliseconds / 1000;
     // The last chapter ending rewinds to 0:00: that is "finished", not "back to the start".
-    final rewoundAtEnd = position < 1 && _position >= duration - endSlack && duration > 0;
+    final rewoundAtEnd =
+        position < 1 && _position >= duration - endSlack && duration > 0;
     if (rewoundAtEnd) {
       _save(book, duration);
       _played = false;
@@ -91,7 +92,9 @@ class AudiobookProgressRecorder {
       return;
     }
     _position = position;
-    if (!s.isPlaying || _now().difference(_savedAt) > every) _save(book, position);
+    if (!s.isPlaying || _now().difference(_savedAt) > every) {
+      _save(book, position);
+    }
   }
 
   static String _bookIdOf(GlobalAudioPlayerState s) {
