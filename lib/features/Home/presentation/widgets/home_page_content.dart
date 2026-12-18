@@ -7,6 +7,7 @@ import 'package:arjun_guruji/features/Contact/presentation/pages/connect_page.da
 import 'package:arjun_guruji/features/EventManagement/presentation/pages/events_page.dart';
 import 'package:arjun_guruji/features/Home/presentation/widgets/animated_grid_item.dart';
 import 'package:arjun_guruji/features/Home/presentation/widgets/home_search_bar.dart';
+import 'package:arjun_guruji/features/Home/presentation/widgets/today_card.dart';
 import 'package:arjun_guruji/features/Lyrics/presentation/pages/lyrics_categories_page.dart';
 import 'package:flutter/material.dart';
 
@@ -69,18 +70,31 @@ class HomePageContent extends StatelessWidget {
       child: SafeArea(
         child: Column(
           children: [
-            const SizedBox(height: 20),
-            Center(
-              child: Image.asset(
-                "assets/mainimg.png",
-                height: screenHeight / 3.4,
-                width: screenWidth / 1.4,
-                fit: BoxFit.contain,
+            // The header scrolls by itself if big text makes it taller than
+            // about half the screen, so the tiles below always stay reachable.
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: screenHeight * 0.55),
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    const SizedBox(height: 8),
+                    Center(
+                      child: Image.asset(
+                        "assets/mainimg.png",
+                        height: screenHeight / 5,
+                        width: screenWidth / 1.4,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const HomeSearchBar(),
+                    const SizedBox(height: 12),
+                    const TodayCard(),
+                    const SizedBox(height: 12),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(height: 16),
-            const HomeSearchBar(),
-            const SizedBox(height: 16),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 60),

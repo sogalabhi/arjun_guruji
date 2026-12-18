@@ -210,6 +210,95 @@ int? nextProgrammeDay(Iterable<EventEntity> events, int day) {
 }
 
 // ---------------------------------------------------------------------------
+// Happening now / next programme (Home "Today" card)
+// ---------------------------------------------------------------------------
+
+/// A programme picked for the Home card: running now ([live]) or the next one.
+class Programme {
+  final EventEntity event;
+
+  /// Running at this moment (or, for an all-day programme, today).
+  final bool live;
+
+  /// Dates only, no times: shown as "All day".
+  final bool dateOnly;
+
+  /// Falls on today.
+  final bool today;
+
+  /// A weekly programme; [occurrence] is its next date.
+  final bool recurring;
+
+  /// Instant used to order programmes: the next weekly date, or the start.
+  final int occurrence;
+
+  const Programme(
+    this.event, {
+    this.live = false,
+    this.dateOnly = false,
+    this.today = false,
+    this.recurring = false,
+    required this.occurrence,
+  });
+}
+
+const List<String> _finishedStatuses = ['cancelled', 'canceled', 'completed', 'past'];
+
+int _compareIds(String a, String b) => a.compareTo(b);
+
+/// Programmes running at [nowTime], earliest start first. Weekly programmes
+/// are never "running": only their dates bound them. Ported from the
+/// website's `happeningNow` (`eventSchedule.js`).
+List<Programme> happeningNow(Iterable<EventEntity> events, DateTime nowTime) {
+  final now = nowTime.millisecondsSinceEpoch;
+  final today = istDay(now);
+  final running = cleanEvents(events).where((event) {
+    if (event.type == 'recurring' || _finishedStatuses.contains(event.statusKey)) {
+      return false;
+    }
+    return event.isDateOnly
+        ? istDay(event.startMs) <= today && today <= istDay(event.endMs)
+        : event.startMs <= now && now < event.endMs;
+  }).toList()
+    ..sort((a, b) => a.startMs != b.startMs ? a.startMs - b.startMs : _compareIds(a.id, b.id));
+  return [
+    for (final event in running)
+      Programme(event, live: true, dateOnly: event.isDateOnly, occurrence: event.startMs),
+  ];
+}
+
+/// Today's programme if there is one, else the next one; null when nothing
+/// is coming up. Ported from the website's `nextProgramme`.
+Programme? nextProgramme(Iterable<EventEntity> events, DateTime nowTime) {
+  final now = nowTime.millisecondsSinceEpoch;
+  final today = istDay(now);
+  final candidates = <Programme>[];
+  for (final event in cleanEvents(events)) {
+    if (_finishedStatuses.contains(event.statusKey) || istDay(event.endMs) < today) {
+      continue;
+    }
+    if (event.type == 'recurring') {
+      final occurrence = nextWeeklyOccurrence(event, nowTime);
+      if (occurrence == null) continue;
+      final at = occurrence.millisecondsSinceEpoch;
+      candidates.add(Programme(event, occurrence: at, today: istDay(at) == today, recurring: true));
+    } else {
+      final dateOnly = event.isDateOnly;
+      if (!dateOnly && event.endMs < now) continue;
+      candidates.add(Programme(event,
+          occurrence: event.startMs, today: istDay(event.startMs) <= today, dateOnly: dateOnly));
+    }
+  }
+  if (candidates.isEmpty) return null;
+  candidates.sort((a, b) {
+    if (a.today != b.today) return a.today ? -1 : 1;
+    if (a.occurrence != b.occurrence) return a.occurrence - b.occurrence;
+    return _compareIds(a.event.id, b.event.id);
+  });
+  return candidates.first;
+}
+
+// ---------------------------------------------------------------------------
 // Venue
 // ---------------------------------------------------------------------------
 
