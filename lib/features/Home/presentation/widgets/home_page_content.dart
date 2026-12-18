@@ -1,6 +1,7 @@
 import 'package:arjun_guruji/core/widgets/gradient_background.dart';
 import 'package:arjun_guruji/features/Astottaras/presentation/pages/all_astottara_page.dart';
 import 'package:arjun_guruji/features/AudioPlayer/presentation/pages/audio_categories_page.dart';
+import 'package:arjun_guruji/features/Audiobooks/presentation/pages/audiobooks_page.dart';
 import 'package:arjun_guruji/features/Books/presentation/pages/all_books_page.dart';
 import 'package:arjun_guruji/features/Contact/presentation/pages/connect_page.dart';
 import 'package:arjun_guruji/features/EventManagement/presentation/pages/events_page.dart';
@@ -25,6 +26,12 @@ class HomePageContent extends StatelessWidget {
         "subtitle": "Books",
         "imagePath": 'assets/mainbook.png',
         "page": const AllBooksPage(),
+      },
+      {
+        "title": "Audiobooks",
+        "subtitle": "Audiobooks",
+        "imagePath": 'assets/mainaudiobook.png',
+        "page": const AudiobooksPage(),
       },
       {
         "title": "Astottara",

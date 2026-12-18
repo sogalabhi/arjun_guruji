@@ -6,6 +6,7 @@ import 'package:arjun_guruji/features/AudioPlayer/presentation/bloc/global_audio
 import 'package:arjun_guruji/features/AudioPlayer/presentation/bloc/global_audio_player_event.dart';
 import 'package:arjun_guruji/features/AudioPlayer/presentation/bloc/global_audio_player_state.dart';
 import 'package:arjun_guruji/features/AudioPlayer/presentation/pages/audio_player_page.dart';
+import 'package:arjun_guruji/features/Audiobooks/presentation/audiobook_nav.dart';
 import 'package:arjun_guruji/core/services/connectivity_service.dart';
 import 'package:arjun_guruji/features/AudioPlayer/domain/entity/audio.dart';
 import 'package:arjun_guruji/features/AudioPlayer/presentation/widgets/audio_widgets.dart';
@@ -31,6 +32,14 @@ class _GlobalNowPlayingOverlayState extends State<GlobalNowPlayingOverlay> {
   void _openPlayer(GlobalAudioPlayerState state) {
     final navContext = ConnectivityService.navigatorKey.currentContext;
     if (navContext == null || state.currentCategory == null) return;
+
+    // An audiobook chapter opens its read-along screen, not the music player.
+    final audio = state.currentAudio;
+    if (audio != null && audio.isAudiobook) {
+      openListen(navContext, state.currentCategory!.id.split(':').last,
+          audio.chapter ?? 0);
+      return;
+    }
 
     final page = AudioPlayerPage(
       category: state.currentCategory!,
