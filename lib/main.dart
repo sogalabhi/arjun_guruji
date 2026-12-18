@@ -4,6 +4,9 @@ import 'package:arjun_guruji/features/Lyrics/data/model/lyrics_model.dart';
 import 'package:arjun_guruji/features/AudioPlayer/presentation/bloc/global_audio_player_bloc.dart';
 import 'package:arjun_guruji/features/AudioPlayer/presentation/widgets/now_playing_snackbar.dart';
 import 'package:arjun_guruji/core/notifications/push_service.dart';
+import 'package:arjun_guruji/core/i18n/language_cubit.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
+import 'package:arjun_guruji/core/i18n/tr.dart';
 import 'package:arjun_guruji/injection_container.dart';
 import 'package:arjun_guruji/screens/splash_screen.dart';
 import 'package:arjun_guruji/core/motion/page_transitions.dart';
@@ -113,38 +116,45 @@ class _MyAppState extends State<MyApp> {
         BlocProvider(
           create: (_) => sl<GlobalAudioPlayerBloc>(),
         ),
+        BlocProvider<LanguageCubit>.value(value: sl<LanguageCubit>()),
       ],
-      child: MaterialApp(
-        navigatorKey: ConnectivityService.navigatorKey,
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          primarySwatch: Colors.amber,
-          visualDensity: VisualDensity.adaptivePlatformDensity,
-          fontFamily: 'poppins',
-          primaryColor: const Color.fromARGB(255, 1, 0, 54),
-          hintColor: const Color.fromARGB(255, 51, 47, 255),
-          appBarTheme: const AppBarTheme(
-            systemOverlayStyle: SystemUiOverlayStyle(
-              statusBarColor: Colors.transparent,
-              statusBarIconBrightness: Brightness.light,
-              statusBarBrightness: Brightness.dark,
+      // The language sits above MaterialApp so every screen and dialog sees it.
+      child: BlocBuilder<LanguageCubit, Tr>(
+        builder: (context, tr) => LanguageScope(
+          tr: tr,
+          child: MaterialApp(
+            navigatorKey: ConnectivityService.navigatorKey,
+            debugShowCheckedModeBanner: false,
+            theme: ThemeData(
+              primarySwatch: Colors.amber,
+              visualDensity: VisualDensity.adaptivePlatformDensity,
+              fontFamily: tr.isKannada ? 'notosanskannada' : 'poppins',
+              primaryColor: const Color.fromARGB(255, 1, 0, 54),
+              hintColor: const Color.fromARGB(255, 51, 47, 255),
+              appBarTheme: const AppBarTheme(
+                systemOverlayStyle: SystemUiOverlayStyle(
+                  statusBarColor: Colors.transparent,
+                  statusBarIconBrightness: Brightness.light,
+                  statusBarBrightness: Brightness.dark,
+                ),
+              ),
+              // iOS keeps its native transition so swipe-back still works.
+              pageTransitionsTheme: const PageTransitionsTheme(
+                builders: {
+                  TargetPlatform.android: MotionPageTransitionsBuilder(),
+                  TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+                },
+              ),
             ),
-          ),
-          // iOS keeps its native transition so swipe-back still works.
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: {
-              TargetPlatform.android: MotionPageTransitionsBuilder(),
-              TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-            },
+            builder: (context, child) => Stack(
+              children: [
+                ConnectivityListener(child: child ?? const SizedBox()),
+                const GlobalNowPlayingOverlay(),
+              ],
+            ),
+            home: const SplashScreen(),
           ),
         ),
-        builder: (context, child) => Stack(
-          children: [
-            ConnectivityListener(child: child ?? const SizedBox()),
-            const GlobalNowPlayingOverlay(),
-          ],
-        ),
-        home: const SplashScreen(),
       ),
     );
   }

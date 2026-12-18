@@ -1,0 +1,2174 @@
+{
+  "lang.name.en": {
+    "en": "English",
+    "kn": "English"
+  },
+  "lang.name.kn": {
+    "en": "ಕನ್ನಡ",
+    "kn": "ಕನ್ನಡ"
+  },
+  "lang.switchTo": {
+    "en": "Switch language to {name}",
+    "kn": "ಭಾಷೆಯನ್ನು {name} ಗೆ ಬದಲಿಸಿ"
+  },
+  "lang.setting": {
+    "en": "Language / ಭಾಷೆ",
+    "kn": "Language / ಭಾಷೆ"
+  },
+  "common.back": {
+    "en": "Back",
+    "kn": "ಹಿಂದೆ"
+  },
+  "common.close": {
+    "en": "Close",
+    "kn": "ಮುಚ್ಚಿ"
+  },
+  "common.tryAgain": {
+    "en": "Try again",
+    "kn": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ"
+  },
+  "common.loading": {
+    "en": "Loading",
+    "kn": "ಲೋಡ್ ಆಗುತ್ತಿದೆ"
+  },
+  "common.loadingDots": {
+    "en": "Loading…",
+    "kn": "ಲೋಡ್ ಆಗುತ್ತಿದೆ…"
+  },
+  "common.somethingWrong": {
+    "en": "Something went wrong",
+    "kn": "ಏನೋ ತೊಂದರೆಯಾಯಿತು"
+  },
+  "common.loadError": {
+    "en": "Could not load. Please check your internet connection.",
+    "kn": "ಲೋಡ್ ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ."
+  },
+  "common.notFound": {
+    "en": "Not found",
+    "kn": "ಸಿಗಲಿಲ್ಲ"
+  },
+  "common.nothingFound": {
+    "en": "Nothing found",
+    "kn": "ಏನೂ ಸಿಗಲಿಲ್ಲ"
+  },
+  "common.tryDifferentWord": {
+    "en": "Try a different word.",
+    "kn": "ಬೇರೆ ಪದ ಪ್ರಯತ್ನಿಸಿ."
+  },
+  "common.today": {
+    "en": "Today",
+    "kn": "ಇಂದು"
+  },
+  "common.tomorrow": {
+    "en": "Tomorrow",
+    "kn": "ನಾಳೆ"
+  },
+  "common.next": {
+    "en": "Next",
+    "kn": "ಮುಂದಿನದು"
+  },
+  "common.previous": {
+    "en": "Previous",
+    "kn": "ಹಿಂದಿನದು"
+  },
+  "common.on": {
+    "en": "On",
+    "kn": "ಆನ್"
+  },
+  "common.off": {
+    "en": "Off",
+    "kn": "ಆಫ್"
+  },
+  "common.read": {
+    "en": "Read",
+    "kn": "ಓದಿ"
+  },
+  "common.photos": {
+    "en": "Photos",
+    "kn": "ಫೋಟೋಗಳು"
+  },
+  "common.open": {
+    "en": "Open",
+    "kn": "ತೆರೆಯಿರಿ"
+  },
+  "common.allow": {
+    "en": "Allow",
+    "kn": "ಅನುಮತಿಸಿ"
+  },
+  "nav.books": {
+    "en": "Books",
+    "kn": "ಪುಸ್ತಕಗಳು"
+  },
+  "nav.audiobooks": {
+    "en": "Audiobooks",
+    "kn": "ಆಡಿಯೋ ಪುಸ್ತಕಗಳು"
+  },
+  "nav.astottara": {
+    "en": "Astottara",
+    "kn": "ಅಷ್ಟೋತ್ತರ"
+  },
+  "nav.audio": {
+    "en": "Audio",
+    "kn": "ಆಡಿಯೋ"
+  },
+  "nav.lyrics": {
+    "en": "Lyrics",
+    "kn": "ಸಾಹಿತ್ಯ"
+  },
+  "nav.events": {
+    "en": "Events",
+    "kn": "ಕಾರ್ಯಕ್ರಮಗಳು"
+  },
+  "nav.panchang": {
+    "en": "Panchang",
+    "kn": "ಪಂಚಾಂಗ"
+  },
+  "nav.gallery": {
+    "en": "Gallery",
+    "kn": "ಗ್ಯಾಲರಿ"
+  },
+  "nav.contact": {
+    "en": "Contact",
+    "kn": "ಸಂಪರ್ಕ"
+  },
+  "nav.notices": {
+    "en": "Notices",
+    "kn": "ಪ್ರಕಟಣೆಗಳು"
+  },
+  "nav.settings": {
+    "en": "Settings",
+    "kn": "ಸೆಟ್ಟಿಂಗ್‌ಗಳು"
+  },
+  "nav.search": {
+    "en": "Search",
+    "kn": "ಹುಡುಕಿ"
+  },
+  "nav.privacy": {
+    "en": "Privacy",
+    "kn": "ಗೌಪ್ಯತೆ"
+  },
+  "nav.event": {
+    "en": "Event",
+    "kn": "ಕಾರ್ಯಕ್ರಮ"
+  },
+  "home.explore": {
+    "en": "Explore",
+    "kn": "ವಿಭಾಗಗಳು"
+  },
+  "home.search": {
+    "en": "Search books, audio, lyrics…",
+    "kn": "ಪುಸ್ತಕ, ಆಡಿಯೋ, ಸಾಹಿತ್ಯ ಹುಡುಕಿ…"
+  },
+  "home.nowPlaying": {
+    "en": "Now playing",
+    "kn": "ಈಗ ಪ್ಲೇ ಆಗುತ್ತಿದೆ"
+  },
+  "home.newCount": {
+    "en": ", {n} new",
+    "kn": ", {n} ಹೊಸದು"
+  },
+  "home.photoAlt": {
+    "en": "Sri Arjuna Avadhoota Guruji",
+    "kn": "ಶ್ರೀ ಅರ್ಜುನ ಅವಧೂತ ಗುರೂಜಿ"
+  },
+  "home.nameLine1": {
+    "en": "Sri Arjuna",
+    "kn": "ಶ್ರೀ ಅರ್ಜುನ"
+  },
+  "home.nameLine2": {
+    "en": "Avadhoota Guruji",
+    "kn": "ಅವಧೂತ ಗುರೂಜಿ"
+  },
+  "home.trust": {
+    "en": "SNSDS Trust · Mysuru",
+    "kn": "SNSDS ಟ್ರಸ್ಟ್ · ಮೈಸೂರು"
+  },
+  "ios.title": {
+    "en": "Add to Home Screen",
+    "kn": "ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ಗೆ ಸೇರಿಸಿ"
+  },
+  "ios.heading": {
+    "en": "Add Arjun Guruji to your Home Screen",
+    "kn": "Arjun Guruji ಅನ್ನು ನಿಮ್ಮ ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ಗೆ ಸೇರಿಸಿ"
+  },
+  "ios.steps": {
+    "en": "Tap **Share**, then **Add to Home Screen**.",
+    "kn": "**Share** ಒತ್ತಿ, ನಂತರ **Add to Home Screen** ಒತ್ತಿ."
+  },
+  "today.title": {
+    "en": "Today",
+    "kn": "ಇಂದು"
+  },
+  "today.dateIst": {
+    "en": "{date} · IST",
+    "kn": "{date} · IST"
+  },
+  "today.panchangError": {
+    "en": "Could not load Panchang.",
+    "kn": "ಪಂಚಾಂಗ ಲೋಡ್ ಆಗಲಿಲ್ಲ."
+  },
+  "today.loadingPanchang": {
+    "en": "Loading Panchang",
+    "kn": "ಪಂಚಾಂಗ ಲೋಡ್ ಆಗುತ್ತಿದೆ"
+  },
+  "today.panchangaLabel": {
+    "en": "Today's Panchanga",
+    "kn": "ಇಂದಿನ ಪಂಚಾಂಗ"
+  },
+  "today.happeningNow": {
+    "en": "Happening now",
+    "kn": "ಈಗ ನಡೆಯುತ್ತಿದೆ"
+  },
+  "today.todaysProgramme": {
+    "en": "Today's programme",
+    "kn": "ಇಂದಿನ ಕಾರ್ಯಕ್ರಮ"
+  },
+  "today.nextProgramme": {
+    "en": "Next programme",
+    "kn": "ಮುಂದಿನ ಕಾರ್ಯಕ್ರಮ"
+  },
+  "today.details": {
+    "en": "Details",
+    "kn": "ವಿವರಗಳು"
+  },
+  "today.none": {
+    "en": "No upcoming programmes announced yet.",
+    "kn": "ಮುಂದಿನ ಕಾರ್ಯಕ್ರಮಗಳ ಪ್ರಕಟಣೆ ಇನ್ನೂ ಆಗಿಲ್ಲ."
+  },
+  "today.programmeError": {
+    "en": "Could not load the next programme.",
+    "kn": "ಮುಂದಿನ ಕಾರ್ಯಕ್ರಮ ಲೋಡ್ ಆಗಲಿಲ್ಲ."
+  },
+  "today.loadingProgramme": {
+    "en": "Loading next programme",
+    "kn": "ಮುಂದಿನ ಕಾರ್ಯಕ್ರಮ ಲೋಡ್ ಆಗುತ್ತಿದೆ"
+  },
+  "today.moreLive": {
+    "en": "+{n} more happening now",
+    "kn": "+{n} ಇನ್ನಷ್ಟು ಈಗ ನಡೆಯುತ್ತಿವೆ"
+  },
+  "today.until": {
+    "en": "Until {when}",
+    "kn": "{when} ವರೆಗೆ"
+  },
+  "today.allDayToday": {
+    "en": "All day today",
+    "kn": "ಇಂದು ಇಡೀ ದಿನ"
+  },
+  "today.weekly": {
+    "en": "{day} · Weekly",
+    "kn": "{day} · ಪ್ರತಿ ವಾರ"
+  },
+  "date.weekday.long.sun": {
+    "en": "Sunday",
+    "kn": "ಭಾನುವಾರ"
+  },
+  "date.weekday.long.mon": {
+    "en": "Monday",
+    "kn": "ಸೋಮವಾರ"
+  },
+  "date.weekday.long.tue": {
+    "en": "Tuesday",
+    "kn": "ಮಂಗಳವಾರ"
+  },
+  "date.weekday.long.wed": {
+    "en": "Wednesday",
+    "kn": "ಬುಧವಾರ"
+  },
+  "date.weekday.long.thu": {
+    "en": "Thursday",
+    "kn": "ಗುರುವಾರ"
+  },
+  "date.weekday.long.fri": {
+    "en": "Friday",
+    "kn": "ಶುಕ್ರವಾರ"
+  },
+  "date.weekday.long.sat": {
+    "en": "Saturday",
+    "kn": "ಶನಿವಾರ"
+  },
+  "date.weekday.short.sun": {
+    "en": "Sun",
+    "kn": "ಭಾನು"
+  },
+  "date.weekday.short.mon": {
+    "en": "Mon",
+    "kn": "ಸೋಮ"
+  },
+  "date.weekday.short.tue": {
+    "en": "Tue",
+    "kn": "ಮಂಗಳ"
+  },
+  "date.weekday.short.wed": {
+    "en": "Wed",
+    "kn": "ಬುಧ"
+  },
+  "date.weekday.short.thu": {
+    "en": "Thu",
+    "kn": "ಗುರು"
+  },
+  "date.weekday.short.fri": {
+    "en": "Fri",
+    "kn": "ಶುಕ್ರ"
+  },
+  "date.weekday.short.sat": {
+    "en": "Sat",
+    "kn": "ಶನಿ"
+  },
+  "date.month.long.jan": {
+    "en": "January",
+    "kn": "ಜನವರಿ"
+  },
+  "date.month.long.feb": {
+    "en": "February",
+    "kn": "ಫೆಬ್ರವರಿ"
+  },
+  "date.month.long.mar": {
+    "en": "March",
+    "kn": "ಮಾರ್ಚ್"
+  },
+  "date.month.long.apr": {
+    "en": "April",
+    "kn": "ಏಪ್ರಿಲ್"
+  },
+  "date.month.long.may": {
+    "en": "May",
+    "kn": "ಮೇ"
+  },
+  "date.month.long.jun": {
+    "en": "June",
+    "kn": "ಜೂನ್"
+  },
+  "date.month.long.jul": {
+    "en": "July",
+    "kn": "ಜುಲೈ"
+  },
+  "date.month.long.aug": {
+    "en": "August",
+    "kn": "ಆಗಸ್ಟ್"
+  },
+  "date.month.long.sep": {
+    "en": "September",
+    "kn": "ಸೆಪ್ಟೆಂಬರ್"
+  },
+  "date.month.long.oct": {
+    "en": "October",
+    "kn": "ಅಕ್ಟೋಬರ್"
+  },
+  "date.month.long.nov": {
+    "en": "November",
+    "kn": "ನವೆಂಬರ್"
+  },
+  "date.month.long.dec": {
+    "en": "December",
+    "kn": "ಡಿಸೆಂಬರ್"
+  },
+  "date.month.short.jan": {
+    "en": "Jan",
+    "kn": "ಜನ"
+  },
+  "date.month.short.feb": {
+    "en": "Feb",
+    "kn": "ಫೆಬ್ರ"
+  },
+  "date.month.short.mar": {
+    "en": "Mar",
+    "kn": "ಮಾರ್ಚ್"
+  },
+  "date.month.short.apr": {
+    "en": "Apr",
+    "kn": "ಏಪ್ರಿ"
+  },
+  "date.month.short.may": {
+    "en": "May",
+    "kn": "ಮೇ"
+  },
+  "date.month.short.jun": {
+    "en": "Jun",
+    "kn": "ಜೂನ್"
+  },
+  "date.month.short.jul": {
+    "en": "Jul",
+    "kn": "ಜುಲೈ"
+  },
+  "date.month.short.aug": {
+    "en": "Aug",
+    "kn": "ಆಗ"
+  },
+  "date.month.short.sep": {
+    "en": "Sep",
+    "kn": "ಸೆಪ್ಟೆ"
+  },
+  "date.month.short.oct": {
+    "en": "Oct",
+    "kn": "ಅಕ್ಟೋ"
+  },
+  "date.month.short.nov": {
+    "en": "Nov",
+    "kn": "ನವೆಂ"
+  },
+  "date.month.short.dec": {
+    "en": "Dec",
+    "kn": "ಡಿಸೆಂ"
+  },
+  "time.clock": {
+    "en": "{h}:{m} {p}",
+    "kn": "{p} {h}:{m}"
+  },
+  "time.period.dawn": {
+    "en": "AM",
+    "kn": "ರಾತ್ರಿ"
+  },
+  "time.period.morning": {
+    "en": "AM",
+    "kn": "ಬೆಳಿಗ್ಗೆ"
+  },
+  "time.period.afternoon": {
+    "en": "PM",
+    "kn": "ಮಧ್ಯಾಹ್ನ"
+  },
+  "time.period.evening": {
+    "en": "PM",
+    "kn": "ಸಂಜೆ"
+  },
+  "time.period.night": {
+    "en": "PM",
+    "kn": "ರಾತ್ರಿ"
+  },
+  "time.justNow": {
+    "en": "Just now",
+    "kn": "ಈಗಷ್ಟೇ"
+  },
+  "time.yesterday": {
+    "en": "Yesterday",
+    "kn": "ನಿನ್ನೆ"
+  },
+  "time.minutesAgo.one": {
+    "en": "{n} minute ago",
+    "kn": "{n} ನಿಮಿಷದ ಹಿಂದೆ"
+  },
+  "time.minutesAgo.other": {
+    "en": "{n} minutes ago",
+    "kn": "{n} ನಿಮಿಷಗಳ ಹಿಂದೆ"
+  },
+  "time.hoursAgo.one": {
+    "en": "{n} hour ago",
+    "kn": "{n} ಗಂಟೆಯ ಹಿಂದೆ"
+  },
+  "time.hoursAgo.other": {
+    "en": "{n} hours ago",
+    "kn": "{n} ಗಂಟೆಗಳ ಹಿಂದೆ"
+  },
+  "time.hour.one": {
+    "en": "{n} hour",
+    "kn": "{n} ಗಂಟೆ"
+  },
+  "time.hour.other": {
+    "en": "{n} hours",
+    "kn": "{n} ಗಂಟೆ"
+  },
+  "time.minute.one": {
+    "en": "{n} minute",
+    "kn": "{n} ನಿಮಿಷ"
+  },
+  "time.minute.other": {
+    "en": "{n} minutes",
+    "kn": "{n} ನಿಮಿಷ"
+  },
+  "time.second.one": {
+    "en": "{n} second",
+    "kn": "{n} ಸೆಕೆಂಡ್"
+  },
+  "time.second.other": {
+    "en": "{n} seconds",
+    "kn": "{n} ಸೆಕೆಂಡ್"
+  },
+  "len.min": {
+    "en": "{m} min",
+    "kn": "{m} ನಿಮಿಷ"
+  },
+  "len.hourMin": {
+    "en": "{h} h {m} min",
+    "kn": "{h} ಗಂಟೆ {m} ನಿಮಿಷ"
+  },
+  "notices.group.today": {
+    "en": "Today",
+    "kn": "ಇಂದು"
+  },
+  "notices.group.week": {
+    "en": "This week",
+    "kn": "ಈ ವಾರ"
+  },
+  "notices.group.earlier": {
+    "en": "Earlier",
+    "kn": "ಹಿಂದಿನವು"
+  },
+  "notices.error": {
+    "en": "Couldn't load announcements. Check your internet and try again.",
+    "kn": "ಪ್ರಕಟಣೆಗಳು ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+  },
+  "notices.emptyTitle": {
+    "en": "No announcements yet",
+    "kn": "ಇನ್ನೂ ಯಾವುದೇ ಪ್ರಕಟಣೆಗಳಿಲ್ಲ"
+  },
+  "notices.emptyMessage": {
+    "en": "New announcements from the trust will appear here.",
+    "kn": "ಟ್ರಸ್ಟ್‌ನ ಹೊಸ ಪ್ರಕಟಣೆಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ."
+  },
+  "notices.viewPicture": {
+    "en": "View picture: {title}",
+    "kn": "ಚಿತ್ರ ನೋಡಿ: {title}"
+  },
+  "notices.newSr": {
+    "en": "New:",
+    "kn": "ಹೊಸದು:"
+  },
+  "notices.popupLabel": {
+    "en": "New announcement",
+    "kn": "ಹೊಸ ಪ್ರಕಟಣೆ"
+  },
+  "notices.view": {
+    "en": "View",
+    "kn": "ನೋಡಿ"
+  },
+  "events.showAs": {
+    "en": "Show events as",
+    "kn": "ಕಾರ್ಯಕ್ರಮಗಳ ನೋಟ"
+  },
+  "events.list": {
+    "en": "List",
+    "kn": "ಪಟ್ಟಿ"
+  },
+  "events.calendar": {
+    "en": "Calendar",
+    "kn": "ಕ್ಯಾಲೆಂಡರ್"
+  },
+  "events.todayHeading": {
+    "en": "Today · {date}",
+    "kn": "ಇಂದು · {date}"
+  },
+  "events.comingUp": {
+    "en": "Coming up",
+    "kn": "ಮುಂಬರುವವು"
+  },
+  "events.noSpecial": {
+    "en": "No special programmes announced yet.",
+    "kn": "ವಿಶೇಷ ಕಾರ್ಯಕ್ರಮಗಳ ಪ್ರಕಟಣೆ ಇನ್ನೂ ಆಗಿಲ್ಲ."
+  },
+  "events.everyWeek": {
+    "en": "Every week",
+    "kn": "ಪ್ರತಿ ವಾರ"
+  },
+  "events.past": {
+    "en": "Past programmes",
+    "kn": "ಕಳೆದ ಕಾರ್ಯಕ್ರಮಗಳು"
+  },
+  "events.pastYear": {
+    "en": "Past programmes {year}",
+    "kn": "ಕಳೆದ ಕಾರ್ಯಕ್ರಮಗಳು {year}"
+  },
+  "events.showFewer": {
+    "en": "Show fewer",
+    "kn": "ಕಡಿಮೆ ತೋರಿಸಿ"
+  },
+  "events.showOlder": {
+    "en": "Show older programmes ({n})",
+    "kn": "ಹಳೆಯ ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ತೋರಿಸಿ ({n})"
+  },
+  "events.prevMonth": {
+    "en": "Previous month",
+    "kn": "ಹಿಂದಿನ ತಿಂಗಳು"
+  },
+  "events.nextMonth": {
+    "en": "Next month",
+    "kn": "ಮುಂದಿನ ತಿಂಗಳು"
+  },
+  "events.backToToday": {
+    "en": "Back to today",
+    "kn": "ಇಂದಿಗೆ ಹಿಂತಿರುಗಿ"
+  },
+  "events.dayCount.one": {
+    "en": "{date}, {n} programme",
+    "kn": "{date}, {n} ಕಾರ್ಯಕ್ರಮ"
+  },
+  "events.dayCount.other": {
+    "en": "{date}, {n} programmes",
+    "kn": "{date}, {n} ಕಾರ್ಯಕ್ರಮಗಳು"
+  },
+  "events.dayNone": {
+    "en": "{date}, no programmes",
+    "kn": "{date}, ಕಾರ್ಯಕ್ರಮಗಳಿಲ್ಲ"
+  },
+  "events.dayList": {
+    "en": "Programmes on this day",
+    "kn": "ಈ ದಿನದ ಕಾರ್ಯಕ್ರಮಗಳು"
+  },
+  "events.dayEmpty": {
+    "en": "No programmes on this day.",
+    "kn": "ಈ ದಿನ ಯಾವುದೇ ಕಾರ್ಯಕ್ರಮವಿಲ್ಲ."
+  },
+  "events.nextProgrammeOn": {
+    "en": "Next programme: {date}",
+    "kn": "ಮುಂದಿನ ಕಾರ್ಯಕ್ರಮ: {date}"
+  },
+  "events.panchangForDay": {
+    "en": "Panchang for this day",
+    "kn": "ಈ ದಿನದ ಪಂಚಾಂಗ"
+  },
+  "events.photoCount.one": {
+    "en": "{n} photo",
+    "kn": "{n} ಫೋಟೋ"
+  },
+  "events.photoCount.other": {
+    "en": "{n} photos",
+    "kn": "{n} ಫೋಟೋಗಳು"
+  },
+  "events.programmeCount.one": {
+    "en": "{n} programme",
+    "kn": "{n} ಕಾರ್ಯಕ್ರಮ"
+  },
+  "events.programmeCount.other": {
+    "en": "{n} programmes",
+    "kn": "{n} ಕಾರ್ಯಕ್ರಮಗಳು"
+  },
+  "events.weekly": {
+    "en": "Weekly",
+    "kn": "ಪ್ರತಿ ವಾರ"
+  },
+  "events.allDay": {
+    "en": "All day",
+    "kn": "ಇಡೀ ದಿನ"
+  },
+  "events.cancelled": {
+    "en": "Cancelled",
+    "kn": "ರದ್ದಾಗಿದೆ"
+  },
+  "events.happeningNow": {
+    "en": "Happening now",
+    "kn": "ಈಗ ನಡೆಯುತ್ತಿದೆ"
+  },
+  "events.next": {
+    "en": "Next: {date}",
+    "kn": "ಮುಂದಿನದು: {date}"
+  },
+  "events.underWay": {
+    "en": "Under way",
+    "kn": "ನಡೆಯುತ್ತಿದೆ"
+  },
+  "events.notFoundTitle": {
+    "en": "Event not found",
+    "kn": "ಕಾರ್ಯಕ್ರಮ ಸಿಗಲಿಲ್ಲ"
+  },
+  "events.notFoundMessage": {
+    "en": "This event may have been removed.",
+    "kn": "ಈ ಕಾರ್ಯಕ್ರಮವನ್ನು ತೆಗೆದಿರಬಹುದು."
+  },
+  "events.allEvents": {
+    "en": "All events",
+    "kn": "ಎಲ್ಲಾ ಕಾರ್ಯಕ್ರಮಗಳು"
+  },
+  "events.every": {
+    "en": "Every {day}",
+    "kn": "ಪ್ರತಿ {day}"
+  },
+  "events.linkCopied": {
+    "en": "Link copied",
+    "kn": "ಲಿಂಕ್ ನಕಲಾಯಿತು"
+  },
+  "events.shareFailed": {
+    "en": "Could not share. Copy the address from the browser.",
+    "kn": "ಹಂಚಿಕೊಳ್ಳಲಾಗಲಿಲ್ಲ. ಬ್ರೌಸರ್‌ನಿಂದ ವಿಳಾಸವನ್ನು ನಕಲಿಸಿ."
+  },
+  "events.openPhoto": {
+    "en": "Open photo",
+    "kn": "ಫೋಟೋ ತೆರೆಯಿರಿ"
+  },
+  "events.openPhotoN": {
+    "en": "Open photo {n}",
+    "kn": "ಫೋಟೋ {n} ತೆರೆಯಿರಿ"
+  },
+  "events.photoAlt": {
+    "en": "{title}, photo {n}",
+    "kn": "{title}, ಫೋಟೋ {n}"
+  },
+  "events.cancelledNote": {
+    "en": "This programme has been cancelled.",
+    "kn": "ಈ ಕಾರ್ಯಕ್ರಮ ರದ್ದಾಗಿದೆ."
+  },
+  "events.noLongerWeekly": {
+    "en": "No longer held every week.",
+    "kn": "ಇನ್ನು ಮುಂದೆ ಪ್ರತಿ ವಾರ ನಡೆಯುವುದಿಲ್ಲ."
+  },
+  "events.ended": {
+    "en": "This programme has ended.",
+    "kn": "ಈ ಕಾರ್ಯಕ್ರಮ ಮುಗಿದಿದೆ."
+  },
+  "events.directions": {
+    "en": "Directions",
+    "kn": "ದಾರಿ ತೋರಿಸಿ"
+  },
+  "events.share": {
+    "en": "Share",
+    "kn": "ಹಂಚಿಕೊಳ್ಳಿ"
+  },
+  "events.guest": {
+    "en": "Guest: {name}",
+    "kn": "ಅತಿಥಿ: {name}"
+  },
+  "events.about": {
+    "en": "About",
+    "kn": "ವಿವರ"
+  },
+  "events.schedule": {
+    "en": "Schedule",
+    "kn": "ಕಾರ್ಯಸೂಚಿ"
+  },
+  "events.timesIst": {
+    "en": "times in IST",
+    "kn": "ಸಮಯ IST ಯಲ್ಲಿ"
+  },
+  "events.timeContactPre": {
+    "en": "For the time, please",
+    "kn": "ಸಮಯಕ್ಕಾಗಿ ದಯವಿಟ್ಟು"
+  },
+  "events.timeContactLink": {
+    "en": "contact the trust",
+    "kn": "ಟ್ರಸ್ಟ್ ಅನ್ನು ಸಂಪರ್ಕಿಸಿ"
+  },
+  "events.videos": {
+    "en": "Videos",
+    "kn": "ವೀಡಿಯೊಗಳು"
+  },
+  "events.watchVideo": {
+    "en": "Watch video",
+    "kn": "ವೀಡಿಯೊ ನೋಡಿ"
+  },
+  "events.watchVideoN": {
+    "en": "Watch video {n}",
+    "kn": "ವೀಡಿಯೊ {n} ನೋಡಿ"
+  },
+  "events.seriesNotFound": {
+    "en": "This programme may have been removed.",
+    "kn": "ಈ ಕಾರ್ಯಕ್ರಮವನ್ನು ತೆಗೆದಿರಬಹುದು."
+  },
+  "events.dayN": {
+    "en": "Day {n}",
+    "kn": "ದಿನ {n}"
+  },
+  "viewer.label": {
+    "en": "{title} photos",
+    "kn": "{title} ಫೋಟೋಗಳು"
+  },
+  "viewer.count": {
+    "en": "Photo {i} of {n}",
+    "kn": "ಫೋಟೋ {i} / {n}"
+  },
+  "events.weeklyContinue": {
+    "en": "Weekly programmes continue as usual.",
+    "kn": "ವಾರದ ಕಾರ್ಯಕ್ರಮಗಳು ಎಂದಿನಂತೆ ನಡೆಯುತ್ತವೆ."
+  },
+  "settings.reading": {
+    "en": "Reading",
+    "kn": "ಓದುವಿಕೆ"
+  },
+  "settings.background": {
+    "en": "Background",
+    "kn": "ಹಿನ್ನೆಲೆ"
+  },
+  "settings.theme.light": {
+    "en": "Light",
+    "kn": "ಬಿಳಿ"
+  },
+  "settings.theme.sepia": {
+    "en": "Sepia",
+    "kn": "ಸೆಪಿಯಾ"
+  },
+  "settings.theme.dark": {
+    "en": "Dark",
+    "kn": "ಕಪ್ಪು"
+  },
+  "settings.font": {
+    "en": "Font",
+    "kn": "ಅಕ್ಷರ ಶೈಲಿ"
+  },
+  "settings.font.modern": {
+    "en": "Modern",
+    "kn": "ಆಧುನಿಕ"
+  },
+  "settings.font.classic": {
+    "en": "Classic",
+    "kn": "ಸಾಂಪ್ರದಾಯಿಕ"
+  },
+  "settings.textSize": {
+    "en": "Text size",
+    "kn": "ಅಕ್ಷರದ ಗಾತ್ರ"
+  },
+  "settings.sizeOf": {
+    "en": "{n} of {m}",
+    "kn": "{n} / {m}"
+  },
+  "settings.smaller": {
+    "en": "Smaller text",
+    "kn": "ಸಣ್ಣ ಅಕ್ಷರ"
+  },
+  "settings.larger": {
+    "en": "Larger text",
+    "kn": "ದೊಡ್ಡ ಅಕ್ಷರ"
+  },
+  "settings.preview": {
+    "en": "Live preview of reading text.",
+    "kn": "ಓದುವ ಪಠ್ಯದ ಮಾದರಿ."
+  },
+  "settings.usage": {
+    "en": "Usage statistics",
+    "kn": "ಬಳಕೆಯ ಅಂಕಿಅಂಶ"
+  },
+  "settings.usageText": {
+    "en": "Count visits with Google Analytics to help improve the site. Nothing is used for ads.",
+    "kn": "ಸೈಟ್ ಸುಧಾರಿಸಲು Google Analytics ಮೂಲಕ ಭೇಟಿಗಳನ್ನು ಎಣಿಸಲಾಗುತ್ತದೆ. ಜಾಹೀರಾತಿಗೆ ಏನನ್ನೂ ಬಳಸುವುದಿಲ್ಲ."
+  },
+  "usage.dontAllow": {
+    "en": "Don't allow",
+    "kn": "ಅನುಮತಿಸಬೇಡಿ"
+  },
+  "usage.counted": {
+    "en": "Visits are being counted.",
+    "kn": "ಭೇಟಿಗಳನ್ನು ಎಣಿಸಲಾಗುತ್ತಿದೆ."
+  },
+  "usage.notCounted": {
+    "en": "Visits are not counted.",
+    "kn": "ಭೇಟಿಗಳನ್ನು ಎಣಿಸುವುದಿಲ್ಲ."
+  },
+  "usage.notChosen": {
+    "en": "You haven't chosen yet.",
+    "kn": "ನೀವು ಇನ್ನೂ ಆಯ್ಕೆ ಮಾಡಿಲ್ಲ."
+  },
+  "consent.label": {
+    "en": "Cookies",
+    "kn": "ಕುಕೀಸ್"
+  },
+  "consent.text": {
+    "en": "May we count visits to improve this site? This uses cookies from Google Analytics. Nothing is used for ads.",
+    "kn": "ಈ ಸೈಟ್ ಸುಧಾರಿಸಲು ಭೇಟಿಗಳನ್ನು ಎಣಿಸಬಹುದೇ? ಇದಕ್ಕೆ Google Analytics ಕುಕೀಸ್ ಬಳಸಲಾಗುತ್ತದೆ. ಜಾಹೀರಾತಿಗೆ ಏನನ್ನೂ ಬಳಸುವುದಿಲ್ಲ."
+  },
+  "consent.no": {
+    "en": "No thanks",
+    "kn": "ಬೇಡ"
+  },
+  "panchang.date": {
+    "en": "Date",
+    "kn": "ದಿನಾಂಕ"
+  },
+  "panchang.invalidDate": {
+    "en": "That date is invalid. Showing today.",
+    "kn": "ಆ ದಿನಾಂಕ ಸರಿಯಿಲ್ಲ. ಇಂದಿನದನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ."
+  },
+  "panchang.city": {
+    "en": "City: {city}",
+    "kn": "ನಗರ: {city}"
+  },
+  "panchang.searchCity": {
+    "en": "Search city",
+    "kn": "ನಗರ ಹುಡುಕಿ"
+  },
+  "panchang.cityPlaceholder": {
+    "en": "Type a city name",
+    "kn": "ನಗರದ ಹೆಸರು ಟೈಪ್ ಮಾಡಿ"
+  },
+  "panchang.citiesError": {
+    "en": "Could not load cities.",
+    "kn": "ನಗರಗಳು ಲೋಡ್ ಆಗಲಿಲ್ಲ."
+  },
+  "panchang.citiesLoading": {
+    "en": "Loading cities…",
+    "kn": "ನಗರಗಳು ಲೋಡ್ ಆಗುತ್ತಿವೆ…"
+  },
+  "panchang.cities": {
+    "en": "Cities",
+    "kn": "ನಗರಗಳು"
+  },
+  "panchang.selected": {
+    "en": "Selected",
+    "kn": "ಆಯ್ಕೆಯಾಗಿದೆ"
+  },
+  "panchang.noCities": {
+    "en": "No cities found. Try another name.",
+    "kn": "ಯಾವುದೇ ನಗರ ಸಿಗಲಿಲ್ಲ. ಬೇರೆ ಹೆಸರು ಪ್ರಯತ್ನಿಸಿ."
+  },
+  "panchang.language": {
+    "en": "Language",
+    "kn": "ಭಾಷೆ"
+  },
+  "panchang.timeFormat": {
+    "en": "Time format",
+    "kn": "ಸಮಯದ ರೂಪ"
+  },
+  "search.titles": {
+    "en": "Search titles",
+    "kn": "ಶೀರ್ಷಿಕೆಗಳನ್ನು ಹುಡುಕಿ"
+  },
+  "search.emptyTitle": {
+    "en": "Search books, astottara, audio and lyrics",
+    "kn": "ಪುಸ್ತಕ, ಅಷ್ಟೋತ್ತರ, ಆಡಿಯೋ, ಸಾಹಿತ್ಯ ಹುಡುಕಿ"
+  },
+  "search.emptyMessage": {
+    "en": "Type in Kannada or in English letters, like guru, sai or sreedhara.",
+    "kn": "ಕನ್ನಡದಲ್ಲಿ ಅಥವಾ ಇಂಗ್ಲಿಷ್ ಅಕ್ಷರಗಳಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ, ಉದಾ: guru, sai, sreedhara."
+  },
+  "search.tryDifferent": {
+    "en": "Try a different word or spelling.",
+    "kn": "ಬೇರೆ ಪದ ಅಥವಾ ಕಾಗುಣಿತ ಪ್ರಯತ್ನಿಸಿ."
+  },
+  "search.sectionError": {
+    "en": "Could not load {section}.",
+    "kn": "{section} ಲೋಡ್ ಆಗಲಿಲ್ಲ."
+  },
+  "search.sectionLoading": {
+    "en": "Loading {section}",
+    "kn": "{section} ಲೋಡ್ ಆಗುತ್ತಿದೆ"
+  },
+  "books.search": {
+    "en": "Search books",
+    "kn": "ಪುಸ್ತಕಗಳನ್ನು ಹುಡುಕಿ"
+  },
+  "books.none": {
+    "en": "No books found",
+    "kn": "ಪುಸ್ತಕಗಳು ಸಿಗಲಿಲ್ಲ"
+  },
+  "books.pdf": {
+    "en": "PDF",
+    "kn": "PDF"
+  },
+  "books.notFound": {
+    "en": "Book not found",
+    "kn": "ಪುಸ್ತಕ ಸಿಗಲಿಲ್ಲ"
+  },
+  "books.mayBeRemoved": {
+    "en": "It may have been removed.",
+    "kn": "ಅದನ್ನು ತೆಗೆದಿರಬಹುದು."
+  },
+  "books.listen": {
+    "en": "Listen to this book",
+    "kn": "ಈ ಪುಸ್ತಕವನ್ನು ಕೇಳಿ"
+  },
+  "books.listenSub": {
+    "en": "Audiobook · {length} · text follows the voice",
+    "kn": "ಆಡಿಯೋ ಪುಸ್ತಕ · {length} · ಧ್ವನಿಯ ಜೊತೆ ಪಠ್ಯ ಸಾಗುತ್ತದೆ"
+  },
+  "books.continueReading": {
+    "en": "Continue reading",
+    "kn": "ಓದುವುದನ್ನು ಮುಂದುವರಿಸಿ"
+  },
+  "books.notAvailableTitle": {
+    "en": "Not available yet",
+    "kn": "ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ"
+  },
+  "books.notAvailable": {
+    "en": "This book is not available to read yet.",
+    "kn": "ಈ ಪುಸ್ತಕ ಓದಲು ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ."
+  },
+  "books.nextChapter": {
+    "en": "Next chapter · {n}",
+    "kn": "ಮುಂದಿನ ಅಧ್ಯಾಯ · {n}"
+  },
+  "books.prevChapter": {
+    "en": "Previous chapter · {n}",
+    "kn": "ಹಿಂದಿನ ಅಧ್ಯಾಯ · {n}"
+  },
+  "books.allChapters": {
+    "en": "All chapters",
+    "kn": "ಎಲ್ಲಾ ಅಧ್ಯಾಯಗಳು"
+  },
+  "books.chapters": {
+    "en": "Chapters",
+    "kn": "ಅಧ್ಯಾಯಗಳು"
+  },
+  "books.listenButton": {
+    "en": "Listen",
+    "kn": "ಕೇಳಿ"
+  },
+  "books.chapterNotFound": {
+    "en": "Chapter not found",
+    "kn": "ಅಧ್ಯಾಯ ಸಿಗಲಿಲ್ಲ"
+  },
+  "astottara.search": {
+    "en": "Search astottaras",
+    "kn": "ಅಷ್ಟೋತ್ತರಗಳನ್ನು ಹುಡುಕಿ"
+  },
+  "lyrics.search": {
+    "en": "Search all lyrics",
+    "kn": "ಎಲ್ಲಾ ಸಾಹಿತ್ಯ ಹುಡುಕಿ"
+  },
+  "lyrics.none": {
+    "en": "No lyrics found",
+    "kn": "ಸಾಹಿತ್ಯ ಸಿಗಲಿಲ್ಲ"
+  },
+  "lyrics.songs.one": {
+    "en": "{n} song",
+    "kn": "{n} ಹಾಡು"
+  },
+  "lyrics.songs.other": {
+    "en": "{n} songs",
+    "kn": "{n} ಹಾಡುಗಳು"
+  },
+  "lyrics.searchInList": {
+    "en": "Search in this list",
+    "kn": "ಈ ಪಟ್ಟಿಯಲ್ಲಿ ಹುಡುಕಿ"
+  },
+  "pdf.error": {
+    "en": "This book could not be opened. Please check your internet connection.",
+    "kn": "ಈ ಪುಸ್ತಕ ತೆರೆಯಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ."
+  },
+  "pdf.opening": {
+    "en": "Opening the book…",
+    "kn": "ಪುಸ್ತಕ ತೆರೆಯುತ್ತಿದೆ…"
+  },
+  "pdf.prevPage": {
+    "en": "Previous page",
+    "kn": "ಹಿಂದಿನ ಪುಟ"
+  },
+  "pdf.nextPage": {
+    "en": "Next page",
+    "kn": "ಮುಂದಿನ ಪುಟ"
+  },
+  "pdf.goToPage": {
+    "en": "Go to page",
+    "kn": "ಪುಟಕ್ಕೆ ಹೋಗಿ"
+  },
+  "pdf.zoomOut": {
+    "en": "Zoom out",
+    "kn": "ಚಿಕ್ಕದು ಮಾಡಿ"
+  },
+  "pdf.zoomIn": {
+    "en": "Zoom in",
+    "kn": "ದೊಡ್ಡದು ಮಾಡಿ"
+  },
+  "pdf.printNote": {
+    "en": "This book can be read on the website.",
+    "kn": "ಈ ಪುಸ್ತಕವನ್ನು ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಓದಬಹುದು."
+  },
+  "pdf.page": {
+    "en": "Page {n}",
+    "kn": "ಪುಟ {n}"
+  },
+  "audio.needsInternet": {
+    "en": "Audio needs an internet connection.",
+    "kn": "ಆಡಿಯೋಗೆ ಇಂಟರ್ನೆಟ್ ಬೇಕು."
+  },
+  "audio.noneTitle": {
+    "en": "No audio yet",
+    "kn": "ಇನ್ನೂ ಆಡಿಯೋ ಇಲ್ಲ"
+  },
+  "audio.checkSoon": {
+    "en": "Please check again soon.",
+    "kn": "ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ನೋಡಿ."
+  },
+  "audio.listNotFound": {
+    "en": "This audio list could not be found.",
+    "kn": "ಈ ಆಡಿಯೋ ಪಟ್ಟಿ ಸಿಗಲಿಲ್ಲ."
+  },
+  "audio.noTracks": {
+    "en": "No tracks yet",
+    "kn": "ಇನ್ನೂ ಆಡಿಯೋಗಳಿಲ್ಲ"
+  },
+  "audio.tracks.one": {
+    "en": "{n} track",
+    "kn": "{n} ಆಡಿಯೋ"
+  },
+  "audio.tracks.other": {
+    "en": "{n} tracks",
+    "kn": "{n} ಆಡಿಯೋಗಳು"
+  },
+  "audio.playAll": {
+    "en": "Play all",
+    "kn": "ಎಲ್ಲವನ್ನೂ ಪ್ಲೇ ಮಾಡಿ"
+  },
+  "audio.shuffle": {
+    "en": "Shuffle",
+    "kn": "ಶಫಲ್"
+  },
+  "audio.nowPlaying": {
+    "en": "Now playing",
+    "kn": "ಈಗ ಪ್ಲೇ ಆಗುತ್ತಿದೆ"
+  },
+  "audio.playing": {
+    "en": "Playing",
+    "kn": "ಪ್ಲೇ ಆಗುತ್ತಿದೆ"
+  },
+  "audio.paused": {
+    "en": "Paused",
+    "kn": "ನಿಲ್ಲಿಸಲಾಗಿದೆ"
+  },
+  "audio.loading": {
+    "en": "Loading",
+    "kn": "ಲೋಡ್ ಆಗುತ್ತಿದೆ"
+  },
+  "audio.hasLyrics": {
+    "en": "Lyrics",
+    "kn": "ಸಾಹಿತ್ಯ"
+  },
+  "audio.playerTitle": {
+    "en": "Audio player",
+    "kn": "ಆಡಿಯೋ ಪ್ಲೇಯರ್"
+  },
+  "audio.view.art": {
+    "en": "Image",
+    "kn": "ಚಿತ್ರ"
+  },
+  "audio.view.lyrics": {
+    "en": "Lyrics",
+    "kn": "ಸಾಹಿತ್ಯ"
+  },
+  "audio.view.queue": {
+    "en": "Up next",
+    "kn": "ಮುಂದಿನವು"
+  },
+  "audio.show": {
+    "en": "Show",
+    "kn": "ತೋರಿಸಿ"
+  },
+  "audio.nowPlayingTitle": {
+    "en": "Now playing: {title}",
+    "kn": "ಈಗ ಪ್ಲೇ ಆಗುತ್ತಿದೆ: {title}"
+  },
+  "audio.pausedTitle": {
+    "en": "Paused: {title}",
+    "kn": "ನಿಲ್ಲಿಸಲಾಗಿದೆ: {title}"
+  },
+  "audio.cantPlayTrack": {
+    "en": "Couldn't play this track.",
+    "kn": "ಈ ಆಡಿಯೋ ಪ್ಲೇ ಆಗಲಿಲ್ಲ."
+  },
+  "audio.checkInternet": {
+    "en": "Check your internet.",
+    "kn": "ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ."
+  },
+  "audio.trackNotFound": {
+    "en": "Track not found",
+    "kn": "ಆಡಿಯೋ ಸಿಗಲಿಲ್ಲ"
+  },
+  "audio.linkOld": {
+    "en": "This audio link may be old.",
+    "kn": "ಈ ಆಡಿಯೋ ಲಿಂಕ್ ಹಳೆಯದಾಗಿರಬಹುದು."
+  },
+  "audio.seeList": {
+    "en": "See the audio list",
+    "kn": "ಆಡಿಯೋ ಪಟ್ಟಿ ನೋಡಿ"
+  },
+  "audio.noLyrics": {
+    "en": "No lyrics for this track",
+    "kn": "ಈ ಆಡಿಯೋಗೆ ಸಾಹಿತ್ಯ ಇಲ್ಲ"
+  },
+  "audio.lyricsRegion": {
+    "en": "Lyrics",
+    "kn": "ಸಾಹಿತ್ಯ"
+  },
+  "audio.previous": {
+    "en": "Previous",
+    "kn": "ಹಿಂದಿನದು"
+  },
+  "audio.next": {
+    "en": "Next",
+    "kn": "ಮುಂದಿನದು"
+  },
+  "audio.play": {
+    "en": "Play",
+    "kn": "ಪ್ಲೇ"
+  },
+  "audio.pause": {
+    "en": "Pause",
+    "kn": "ನಿಲ್ಲಿಸಿ"
+  },
+  "audio.shuffleState": {
+    "en": "Shuffle: {state}",
+    "kn": "ಶಫಲ್: {state}"
+  },
+  "audio.repeatState": {
+    "en": "Repeat: {state}",
+    "kn": "ರಿಪೀಟ್: {state}"
+  },
+  "audio.repeatOff": {
+    "en": "Off",
+    "kn": "ಆಫ್"
+  },
+  "audio.repeatAll": {
+    "en": "All",
+    "kn": "ಎಲ್ಲಾ"
+  },
+  "audio.repeatOne": {
+    "en": "One",
+    "kn": "ಒಂದು"
+  },
+  "audio.skipBack": {
+    "en": "−10 s",
+    "kn": "−10 ಸೆ"
+  },
+  "audio.skipForward": {
+    "en": "+10 s",
+    "kn": "+10 ಸೆ"
+  },
+  "audio.skipBackSr": {
+    "en": "Back 10 seconds",
+    "kn": "10 ಸೆಕೆಂಡ್ ಹಿಂದೆ"
+  },
+  "audio.skipForwardSr": {
+    "en": "Forward 10 seconds",
+    "kn": "10 ಸೆಕೆಂಡ್ ಮುಂದೆ"
+  },
+  "audio.seek": {
+    "en": "Seek",
+    "kn": "ಪ್ಲೇ ಸ್ಥಾನ"
+  },
+  "audio.seekValue": {
+    "en": "{a} of {b}",
+    "kn": "{b} ರಲ್ಲಿ {a}"
+  },
+  "audio.elapsed": {
+    "en": "Elapsed",
+    "kn": "ಕಳೆದ ಸಮಯ"
+  },
+  "audio.total": {
+    "en": "Total",
+    "kn": "ಒಟ್ಟು ಸಮಯ"
+  },
+  "audio.mini.label": {
+    "en": "Now playing",
+    "kn": "ಈಗ ಪ್ಲೇ ಆಗುತ್ತಿದೆ"
+  },
+  "audio.mini.open": {
+    "en": "Open player: {title}",
+    "kn": "ಪ್ಲೇಯರ್ ತೆರೆಯಿರಿ: {title}"
+  },
+  "audio.mini.failed": {
+    "en": "Couldn't play. Tap Try again.",
+    "kn": "ಪ್ಲೇ ಆಗಲಿಲ್ಲ. \"ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ\" ಒತ್ತಿ."
+  },
+  "audio.mini.loading": {
+    "en": "Loading…",
+    "kn": "ಲೋಡ್ ಆಗುತ್ತಿದೆ…"
+  },
+  "ab.intro": {
+    "en": "Listen to the books, with the text following along.",
+    "kn": "ಪುಸ್ತಕಗಳನ್ನು ಕೇಳಿ, ಪಠ್ಯ ಜೊತೆಜೊತೆಗೆ ಸಾಗುತ್ತದೆ."
+  },
+  "ab.chapterCount": {
+    "en": "{n} chapters · {length}",
+    "kn": "{n} ಅಧ್ಯಾಯಗಳು · {length}"
+  },
+  "ab.continueChapter": {
+    "en": "Continue · Chapter {n}",
+    "kn": "ಮುಂದುವರಿಸಿ · ಅಧ್ಯಾಯ {n}"
+  },
+  "ab.start": {
+    "en": "Start listening",
+    "kn": "ಕೇಳಲು ಪ್ರಾರಂಭಿಸಿ"
+  },
+  "ab.notFound": {
+    "en": "Audiobook not found",
+    "kn": "ಆಡಿಯೋ ಪುಸ್ತಕ ಸಿಗಲಿಲ್ಲ"
+  },
+  "ab.label": {
+    "en": "Audiobook",
+    "kn": "ಆಡಿಯೋ ಪುಸ್ತಕ"
+  },
+  "ab.continue": {
+    "en": "Continue listening",
+    "kn": "ಕೇಳುವುದನ್ನು ಮುಂದುವರಿಸಿ"
+  },
+  "ab.chapterLeft": {
+    "en": "Chapter {n} · {time} left",
+    "kn": "ಅಧ್ಯಾಯ {n} · {time} ಬಾಕಿ"
+  },
+  "ab.chapters": {
+    "en": "Chapters",
+    "kn": "ಅಧ್ಯಾಯಗಳು"
+  },
+  "ab.heard": {
+    "en": "Heard",
+    "kn": "ಕೇಳಿದ್ದಾಯಿತು"
+  },
+  "ab.left": {
+    "en": "{time} left",
+    "kn": "{time} ಬಾಕಿ"
+  },
+  "ab.openError": {
+    "en": "Couldn't open this chapter.",
+    "kn": "ಈ ಅಧ್ಯಾಯ ತೆರೆಯಲಾಗಲಿಲ್ಲ."
+  },
+  "ab.chapterNotFound": {
+    "en": "Chapter not found",
+    "kn": "ಅಧ್ಯಾಯ ಸಿಗಲಿಲ್ಲ"
+  },
+  "ab.chapter": {
+    "en": "Chapter {n}",
+    "kn": "ಅಧ್ಯಾಯ {n}"
+  },
+  "ab.readWithoutAudio": {
+    "en": "Read this chapter without audio",
+    "kn": "ಈ ಅಧ್ಯಾಯವನ್ನು ಆಡಿಯೋ ಇಲ್ಲದೆ ಓದಿ"
+  },
+  "ab.changeBackground": {
+    "en": "Change background colour",
+    "kn": "ಹಿನ್ನೆಲೆ ಬಣ್ಣ ಬದಲಿಸಿ"
+  },
+  "ab.chapterMinutes": {
+    "en": "Chapter {n} · {m} min",
+    "kn": "ಅಧ್ಯಾಯ {n} · {m} ನಿಮಿಷ"
+  },
+  "ab.upNext": {
+    "en": "Up next · Chapter {n}",
+    "kn": "ಮುಂದಿನದು · ಅಧ್ಯಾಯ {n}"
+  },
+  "ab.backToNow": {
+    "en": "Back to now",
+    "kn": "ಈಗಿನ ಸ್ಥಳಕ್ಕೆ ಹೋಗಿ"
+  },
+  "ab.cantPlay": {
+    "en": "Couldn't play.",
+    "kn": "ಪ್ಲೇ ಆಗಲಿಲ್ಲ."
+  },
+  "ab.position": {
+    "en": "Position in chapter",
+    "kn": "ಅಧ್ಯಾಯದಲ್ಲಿ ಸ್ಥಾನ"
+  },
+  "ab.prevChapter": {
+    "en": "Previous chapter",
+    "kn": "ಹಿಂದಿನ ಅಧ್ಯಾಯ"
+  },
+  "ab.nextChapter": {
+    "en": "Next chapter",
+    "kn": "ಮುಂದಿನ ಅಧ್ಯಾಯ"
+  },
+  "ab.speedLabel": {
+    "en": "Speed {x} times. Change speed",
+    "kn": "ವೇಗ {x} ಪಟ್ಟು. ವೇಗ ಬದಲಿಸಿ"
+  },
+  "ab.speed": {
+    "en": "Speed",
+    "kn": "ವೇಗ"
+  },
+  "ab.sleepTimer": {
+    "en": "Sleep timer",
+    "kn": "ಸ್ಲೀಪ್ ಟೈಮರ್"
+  },
+  "ab.allChapters": {
+    "en": "All chapters",
+    "kn": "ಎಲ್ಲಾ ಅಧ್ಯಾಯಗಳು"
+  },
+  "ab.sleepSubtitle": {
+    "en": "Playback fades out and pauses",
+    "kn": "ಪ್ಲೇ ನಿಧಾನವಾಗಿ ಕಡಿಮೆಯಾಗಿ ನಿಲ್ಲುತ್ತದೆ"
+  },
+  "ab.sleep": {
+    "en": "Sleep",
+    "kn": "ಸ್ಲೀಪ್"
+  },
+  "ab.endOfChShort": {
+    "en": "End of ch.",
+    "kn": "ಅಧ್ಯಾಯದ ಕೊನೆ"
+  },
+  "ab.minutesOption": {
+    "en": "{m} minutes",
+    "kn": "{m} ನಿಮಿಷ"
+  },
+  "ab.endOfChapter": {
+    "en": "End of this chapter",
+    "kn": "ಈ ಅಧ್ಯಾಯದ ಕೊನೆಯಲ್ಲಿ"
+  },
+  "ab.turnOffSleep": {
+    "en": "Turn off sleep timer",
+    "kn": "ಸ್ಲೀಪ್ ಟೈಮರ್ ಆಫ್ ಮಾಡಿ"
+  },
+  "ab.playing": {
+    "en": "Playing",
+    "kn": "ಪ್ಲೇ ಆಗುತ್ತಿದೆ"
+  },
+  "ab.thisChapter": {
+    "en": "This chapter",
+    "kn": "ಈ ಅಧ್ಯಾಯ"
+  },
+  "ab.subtitle": {
+    "en": "{book} · {n} chapters",
+    "kn": "{book} · {n} ಅಧ್ಯಾಯಗಳು"
+  },
+  "ab.docTitle": {
+    "en": "Audiobook",
+    "kn": "ಆಡಿಯೋ ಪುಸ್ತಕ"
+  },
+  "reader.theme.light": {
+    "en": "Light background",
+    "kn": "ಬಿಳಿ ಹಿನ್ನೆಲೆ"
+  },
+  "reader.theme.sepia": {
+    "en": "Sepia background",
+    "kn": "ಸೆಪಿಯಾ ಹಿನ್ನೆಲೆ"
+  },
+  "reader.theme.dark": {
+    "en": "Dark background",
+    "kn": "ಕಪ್ಪು ಹಿನ್ನೆಲೆ"
+  },
+  "reader.contents": {
+    "en": "Contents",
+    "kn": "ವಿಷಯಸೂಚಿ"
+  },
+  "reader.textSize": {
+    "en": "Text size {n} of {m}",
+    "kn": "ಅಕ್ಷರದ ಗಾತ್ರ {n} / {m}"
+  },
+  "reader.failed": {
+    "en": "Failed to load content",
+    "kn": "ವಿಷಯ ಲೋಡ್ ಆಗಲಿಲ್ಲ"
+  },
+  "reader.nextPlace": {
+    "en": "Next · {place}",
+    "kn": "ಮುಂದೆ · {place}"
+  },
+  "reader.endOfBook": {
+    "en": "End of book",
+    "kn": "ಪುಸ್ತಕದ ಕೊನೆ"
+  },
+  "reader.backToContents": {
+    "en": "Back to contents",
+    "kn": "ವಿಷಯಸೂಚಿಗೆ ಹಿಂತಿರುಗಿ"
+  },
+  "reader.clearHighlights": {
+    "en": "Clear highlights",
+    "kn": "ಹೈಲೈಟ್ ತೆಗೆಯಿರಿ"
+  },
+  "reader.position": {
+    "en": "Reading position",
+    "kn": "ಓದುವ ಸ್ಥಾನ"
+  },
+  "reader.prevSection": {
+    "en": "Previous section",
+    "kn": "ಹಿಂದಿನ ವಿಭಾಗ"
+  },
+  "reader.nextSection": {
+    "en": "Next section",
+    "kn": "ಮುಂದಿನ ವಿಭಾಗ"
+  },
+  "reader.openContents": {
+    "en": "Open contents",
+    "kn": "ವಿಷಯಸೂಚಿ ತೆರೆಯಿರಿ"
+  },
+  "reader.placeOf": {
+    "en": "{place} of {max} · Contents",
+    "kn": "{place} / {max} · ವಿಷಯಸೂಚಿ"
+  },
+  "reader.after": {
+    "en": "After {n}",
+    "kn": "{n} ರ ನಂತರ"
+  },
+  "reader.before": {
+    "en": "Before {n}",
+    "kn": "{n} ರ ಮೊದಲು"
+  },
+  "reader.enterNumber": {
+    "en": "Enter a number from 1 to {max}.",
+    "kn": "1 ರಿಂದ {max} ರವರೆಗಿನ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ."
+  },
+  "reader.backToReading": {
+    "en": "Back to reading",
+    "kn": "ಓದಲು ಹಿಂತಿರುಗಿ"
+  },
+  "reader.sections": {
+    "en": "{title} · {n} sections",
+    "kn": "{title} · {n} ವಿಭಾಗಗಳು"
+  },
+  "reader.startReading": {
+    "en": "Start reading",
+    "kn": "ಓದಲು ಪ್ರಾರಂಭಿಸಿ"
+  },
+  "reader.goToNumber": {
+    "en": "Go to number",
+    "kn": "ಸಂಖ್ಯೆಗೆ ಹೋಗಿ"
+  },
+  "reader.go": {
+    "en": "Go",
+    "kn": "ಹೋಗಿ"
+  },
+  "reader.nowReading": {
+    "en": "Now reading",
+    "kn": "ಈಗ ಓದುತ್ತಿರುವುದು"
+  },
+  "reader.typeWord": {
+    "en": "Type a word",
+    "kn": "ಒಂದು ಪದ ಟೈಪ್ ಮಾಡಿ"
+  },
+  "reader.closeSearch": {
+    "en": "Close search",
+    "kn": "ಹುಡುಕಾಟ ಮುಚ್ಚಿ"
+  },
+  "reader.noMatches": {
+    "en": "No matches found.",
+    "kn": "ಯಾವುದೂ ಸಿಗಲಿಲ್ಲ."
+  },
+  "reader.matches.one": {
+    "en": "{n} match",
+    "kn": "{n} ಕಡೆ ಸಿಕ್ಕಿದೆ"
+  },
+  "reader.matches.other": {
+    "en": "{n} matches",
+    "kn": "{n} ಕಡೆ ಸಿಕ್ಕಿದೆ"
+  },
+  "contact.stay": {
+    "en": "Stay connected with Guruji.",
+    "kn": "ಗುರೂಜಿಯವರೊಂದಿಗೆ ಸಂಪರ್ಕದಲ್ಲಿರಿ."
+  },
+  "contact.tap": {
+    "en": "Tap to contact",
+    "kn": "ಸಂಪರ್ಕಿಸಲು ಒತ್ತಿ"
+  },
+  "contact.tapSub": {
+    "en": "Call · WhatsApp · Directions to Gurunivasa",
+    "kn": "ಕರೆ · WhatsApp · ಗುರುನಿವಾಸಕ್ಕೆ ದಾರಿ"
+  },
+  "contact.call": {
+    "en": "Call {phone}",
+    "kn": "{phone} ಗೆ ಕರೆ ಮಾಡಿ"
+  },
+  "contact.whatsapp": {
+    "en": "WhatsApp channel",
+    "kn": "WhatsApp ಚಾನೆಲ್"
+  },
+  "contact.directionsTo": {
+    "en": "Directions to {title} in Google Maps",
+    "kn": "Google Maps ನಲ್ಲಿ {title} ಗೆ ದಾರಿ"
+  },
+  "contact.visit": {
+    "en": "Visit us",
+    "kn": "ನಮ್ಮನ್ನು ಭೇಟಿ ಮಾಡಿ"
+  },
+  "contact.openMaps": {
+    "en": "Open in Maps",
+    "kn": "Maps ನಲ್ಲಿ ತೆರೆಯಿರಿ"
+  },
+  "contact.bus": {
+    "en": "Bus to the Ashrama",
+    "kn": "ಆಶ್ರಮಕ್ಕೆ ಬಸ್"
+  },
+  "contact.online": {
+    "en": "Online",
+    "kn": "ಆನ್‌ಲೈನ್"
+  },
+  "contact.email": {
+    "en": "Email us",
+    "kn": "ಇಮೇಲ್ ಮಾಡಿ"
+  },
+  "contact.loc.gurunivasa": {
+    "en": "Gurunivasa",
+    "kn": "ಗುರುನಿವಾಸ"
+  },
+  "contact.loc.ashrama": {
+    "en": "Shree Venkatarjuna Dhyana Mandira (Ashrama)",
+    "kn": "ಶ್ರೀ ವೇಂಕಟಾರ್ಜುನ ಧ್ಯಾನ ಮಂದಿರ (ಆಶ್ರಮ)"
+  },
+  "contact.loc.ashramaAddress": {
+    "en": "Shree Venkatarjuna Dhyana Mandira, Ranganathapur, Harohalli (J), Karnataka 570028",
+    "kn": "ಶ್ರೀ ವೇಂಕಟಾರ್ಜುನ ಧ್ಯಾನ ಮಂದಿರ, ರಂಗನಾಥಪುರ, ಹಾರೋಹಳ್ಳಿ (ಜೆ), ಕರ್ನಾಟಕ 570028"
+  },
+  "contact.social.website": {
+    "en": "Website",
+    "kn": "ವೆಬ್‌ಸೈಟ್"
+  },
+  "gallery.loading": {
+    "en": "Loading photos",
+    "kn": "ಫೋಟೋಗಳು ಲೋಡ್ ಆಗುತ್ತಿವೆ"
+  },
+  "gallery.error": {
+    "en": "Could not load the photos. Please check your internet connection.",
+    "kn": "ಫೋಟೋಗಳು ಲೋಡ್ ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ."
+  },
+  "gallery.emptyTitle": {
+    "en": "No photos yet",
+    "kn": "ಇನ್ನೂ ಫೋಟೋಗಳಿಲ್ಲ"
+  },
+  "gallery.emptyMessage": {
+    "en": "Photos will appear here soon.",
+    "kn": "ಫೋಟೋಗಳು ಶೀಘ್ರದಲ್ಲೇ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ."
+  },
+  "gallery.open": {
+    "en": "Open photo {i} of {n}",
+    "kn": "ಫೋಟೋ {i} / {n} ತೆರೆಯಿರಿ"
+  },
+  "gallery.openCaption": {
+    "en": "Open photo {i} of {n}: {caption}",
+    "kn": "ಫೋಟೋ {i} / {n} ತೆರೆಯಿರಿ: {caption}"
+  },
+  "gallery.alt": {
+    "en": "Guruji, photo {n}",
+    "kn": "ಗುರೂಜಿ, ಫೋಟೋ {n}"
+  },
+  "gallery.viewerTitle": {
+    "en": "Guruji",
+    "kn": "ಗುರೂಜಿ"
+  },
+  "home.announcements": {
+    "en": "Announcements",
+    "kn": "ಪ್ರಕಟಣೆಗಳು"
+  },
+  "home.announcementsNew": {
+    "en": "Announcements, {n} new",
+    "kn": "ಪ್ರಕಟಣೆಗಳು, {n} ಹೊಸದು"
+  },
+  "common.cancel": {
+    "en": "Cancel",
+    "kn": "ರದ್ದುಮಾಡಿ"
+  },
+  "settings.appearance": {
+    "en": "Appearance",
+    "kn": "ಕಾಣುವ ರೀತಿ"
+  },
+  "settings.readingTheme": {
+    "en": "Reading Theme",
+    "kn": "ಓದುವ ಹಿನ್ನೆಲೆ"
+  },
+  "settings.fontStyle": {
+    "en": "Font Style",
+    "kn": "ಅಕ್ಷರ ಶೈಲಿ"
+  },
+  "settings.notifications": {
+    "en": "Notifications",
+    "kn": "ನೋಟಿಫಿಕೇಶನ್‌ಗಳು"
+  },
+  "settings.push": {
+    "en": "Push Notifications",
+    "kn": "ಪುಶ್ ನೋಟಿಫಿಕೇಶನ್‌ಗಳು"
+  },
+  "settings.pushOn": {
+    "en": "Receive alerts for events and updates",
+    "kn": "ಕಾರ್ಯಕ್ರಮ ಮತ್ತು ಹೊಸ ಮಾಹಿತಿಯ ಸೂಚನೆ ಪಡೆಯಿರಿ"
+  },
+  "settings.pushBlocked": {
+    "en": "Blocked in your phone settings",
+    "kn": "ನಿಮ್ಮ ಫೋನ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ತಡೆಯಲಾಗಿದೆ"
+  },
+  "settings.openPhone": {
+    "en": "Open phone settings",
+    "kn": "ಫೋನ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ"
+  },
+  "settings.openPhoneNote": {
+    "en": "Allow notifications for this app, then come back.",
+    "kn": "ಈ ಆ್ಯಪ್‌ಗೆ ನೋಟಿಫಿಕೇಶನ್ ಅನುಮತಿಸಿ, ನಂತರ ಇಲ್ಲಿಗೆ ಹಿಂದಿರುಗಿ."
+  },
+  "settings.blockedNote": {
+    "en": "Notifications are blocked for this app on your phone.",
+    "kn": "ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿ ಈ ಆ್ಯಪ್‌ಗೆ ನೋಟಿಫಿಕೇಶನ್ ತಡೆಯಲಾಗಿದೆ."
+  },
+  "settings.openSettings": {
+    "en": "Open settings",
+    "kn": "ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ"
+  },
+  "settings.panchangCity": {
+    "en": "City for Panchang",
+    "kn": "ಪಂಚಾಂಗಕ್ಕೆ ನಗರ"
+  },
+  "settings.about": {
+    "en": "About",
+    "kn": "ಬಗ್ಗೆ"
+  },
+  "settings.shareApp": {
+    "en": "Share App",
+    "kn": "ಆ್ಯಪ್ ಹಂಚಿಕೊಳ್ಳಿ"
+  },
+  "settings.shareText": {
+    "en": "Check out Arjun Guruji app: {url}",
+    "kn": "Arjun Guruji ಆ್ಯಪ್ ನೋಡಿ: {url}"
+  },
+  "settings.privacy": {
+    "en": "Privacy Policy",
+    "kn": "ಗೌಪ್ಯತಾ ನೀತಿ"
+  },
+  "settings.privacyError": {
+    "en": "Could not open the privacy policy.",
+    "kn": "ಗೌಪ್ಯತಾ ನೀತಿ ತೆರೆಯಲಾಗಲಿಲ್ಲ."
+  },
+  "settings.version": {
+    "en": "App Version",
+    "kn": "ಆ್ಯಪ್ ಆವೃತ್ತಿ"
+  },
+  "settings.reset": {
+    "en": "Reset to Defaults",
+    "kn": "ಮೊದಲಿನಂತೆ ಮಾಡಿ"
+  },
+  "settings.resetTitle": {
+    "en": "Reset Settings?",
+    "kn": "ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಮೊದಲಿನಂತೆ ಮಾಡಬೇಕೇ?"
+  },
+  "settings.resetText": {
+    "en": "This will restore all preferences to their default values.",
+    "kn": "ಎಲ್ಲಾ ಆಯ್ಕೆಗಳು ಮೊದಲಿನ ಸ್ಥಿತಿಗೆ ಬರುತ್ತವೆ."
+  },
+  "settings.resetButton": {
+    "en": "Reset",
+    "kn": "ಮೊದಲಿನಂತೆ ಮಾಡಿ"
+  },
+  "settings.selectCity": {
+    "en": "Select City",
+    "kn": "ನಗರ ಆರಿಸಿ"
+  },
+  "settings.searchCityHint": {
+    "en": "Search city...",
+    "kn": "ನಗರ ಹುಡುಕಿ..."
+  },
+  "notices.emptyHint": {
+    "en": "New programmes and notices will appear here.",
+    "kn": "ಹೊಸ ಕಾರ್ಯಕ್ರಮ ಮತ್ತು ಪ್ರಕಟಣೆಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ."
+  },
+  "notices.refreshFailed": {
+    "en": "Couldn't refresh. Showing the last list.",
+    "kn": "ಹೊಸದಾಗಿ ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಹಿಂದಿನ ಪಟ್ಟಿಯನ್ನು ತೋರಿಸಲಾಗಿದೆ."
+  },
+  "notices.new": {
+    "en": "New",
+    "kn": "ಹೊಸದು"
+  },
+  "notices.photoSr": {
+    "en": "Photo. Double tap to see it full screen",
+    "kn": "ಫೋಟೋ. ಪೂರ್ಣ ಪರದೆಯಲ್ಲಿ ನೋಡಲು ಎರಡು ಸಲ ಒತ್ತಿ"
+  },
+  "notices.enlarge": {
+    "en": "Enlarge",
+    "kn": "ದೊಡ್ಡದು ಮಾಡಿ"
+  },
+  "notices.loadingSr": {
+    "en": "Loading announcements",
+    "kn": "ಪ್ರಕಟಣೆಗಳು ಲೋಡ್ ಆಗುತ್ತಿವೆ"
+  },
+  "common.noData": {
+    "en": "No data available",
+    "kn": "ಮಾಹಿತಿ ಇಲ್ಲ"
+  },
+  "search.nothingFound": {
+    "en": "Nothing found. Try a different word or spelling.",
+    "kn": "ಏನೂ ಸಿಗಲಿಲ್ಲ. ಬೇರೆ ಪದ ಅಥವಾ ಕಾಗುಣಿತ ಪ್ರಯತ್ನಿಸಿ."
+  },
+  "lyrics.categories": {
+    "en": "Lyrics Categories",
+    "kn": "ಸಾಹಿತ್ಯ ವಿಭಾಗಗಳು"
+  },
+  "lyrics.noCategories": {
+    "en": "No Category available",
+    "kn": "ಯಾವುದೇ ವಿಭಾಗ ಇಲ್ಲ"
+  },
+  "lyrics.searchHint": {
+    "en": "Search lyrics...",
+    "kn": "ಸಾಹಿತ್ಯ ಹುಡುಕಿ..."
+  },
+  "books.searchHint": {
+    "en": "Search books...",
+    "kn": "ಪುಸ್ತಕ ಹುಡುಕಿ..."
+  },
+  "astottara.searchHint": {
+    "en": "Search astottaras...",
+    "kn": "ಅಷ್ಟೋತ್ತರ ಹುಡುಕಿ..."
+  },
+  "books.allTitle": {
+    "en": "All Books",
+    "kn": "ಎಲ್ಲಾ ಪುಸ್ತಕಗಳು"
+  },
+  "astottara.title": {
+    "en": "Astottaras",
+    "kn": "ಅಷ್ಟೋತ್ತರಗಳು"
+  },
+  "audio.categoriesTitle": {
+    "en": "Audio Categories",
+    "kn": "ಆಡಿಯೋ ವಿಭಾಗಗಳು"
+  },
+  "audio.needsInternetRetry": {
+    "en": "Audio needs an internet connection. Check your internet and try again.",
+    "kn": "ಆಡಿಯೋಗೆ ಇಂಟರ್ನೆಟ್ ಬೇಕು. ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+  },
+  "audio.onlineOnly": {
+    "en": "Audio is online-only. Connect to the internet to load tracks.",
+    "kn": "ಆಡಿಯೋ ಇಂಟರ್ನೆಟ್‌ನಲ್ಲಿ ಮಾತ್ರ ಲಭ್ಯ. ಹಾಡುಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕಿಸಿ."
+  },
+  "audio.noTracksSoon": {
+    "en": "No tracks yet. Please check again soon.",
+    "kn": "ಇನ್ನೂ ಹಾಡುಗಳಿಲ್ಲ. ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ನೋಡಿ."
+  },
+  "audio.trackError": {
+    "en": "Couldn't play this track. Check your internet and try again.",
+    "kn": "ಈ ಹಾಡು ಪ್ಲೇ ಆಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+  },
+  "audio.untitled": {
+    "en": "Untitled track",
+    "kn": "ಹೆಸರಿಲ್ಲದ ಹಾಡು"
+  },
+  "audio.couldntPlay": {
+    "en": "Couldn't play",
+    "kn": "ಪ್ಲೇ ಆಗಲಿಲ್ಲ"
+  },
+  "audio.tapTryAgain": {
+    "en": "Couldn't play. Tap Try again.",
+    "kn": "ಪ್ಲೇ ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಒತ್ತಿ."
+  },
+  "audio.backSkip": {
+    "en": "Back 10 s",
+    "kn": "ಹಿಂದೆ 10 ಸೆ"
+  },
+  "audio.forwardSkip": {
+    "en": "Forward 10 s",
+    "kn": "ಮುಂದೆ 10 ಸೆ"
+  },
+  "ab.continueAt": {
+    "en": "Continue · Chapter {n} at {at}",
+    "kn": "ಮುಂದುವರಿಸಿ · ಅಧ್ಯಾಯ {n}, {at} ರಿಂದ"
+  },
+  "ab.openBooksError": {
+    "en": "Couldn't open the audiobooks.",
+    "kn": "ಆಡಿಯೋ ಪುಸ್ತಕಗಳು ತೆರೆಯಲಾಗಲಿಲ್ಲ."
+  },
+  "ab.openBookError": {
+    "en": "Couldn't open this audiobook.",
+    "kn": "ಈ ಆಡಿಯೋ ಪುಸ್ತಕ ತೆರೆಯಲಾಗಲಿಲ್ಲ."
+  },
+  "ab.rowSr": {
+    "en": "Chapter {n}, {title}, {status}",
+    "kn": "ಅಧ್ಯಾಯ {n}, {title}, {status}"
+  },
+  "ab.cardSr": {
+    "en": "{title}. {count} chapters, {length}. {label}",
+    "kn": "{title}. {count} ಅಧ್ಯಾಯಗಳು, {length}. {label}"
+  },
+  "ab.chapterCountOnly": {
+    "en": "{n} chapters",
+    "kn": "{n} ಅಧ್ಯಾಯಗಳು"
+  },
+  "ab.listenChapter": {
+    "en": "Listen to this chapter",
+    "kn": "ಈ ಅಧ್ಯಾಯವನ್ನು ಕೇಳಿ"
+  },
+  "books.listenSubNoLength": {
+    "en": "Audiobook · text follows the voice",
+    "kn": "ಆಡಿಯೋ ಪುಸ್ತಕ · ಧ್ವನಿಯ ಜೊತೆ ಪಠ್ಯ ಸಾಗುತ್ತದೆ"
+  },
+  "books.openError": {
+    "en": "Couldn't open the book. Check your internet and try again.",
+    "kn": "ಪುಸ್ತಕ ತೆರೆಯಲಾಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+  },
+  "ab.prevShort": {
+    "en": "Prev",
+    "kn": "ಹಿಂದೆ"
+  },
+  "ab.nextShort": {
+    "en": "Next",
+    "kn": "ಮುಂದೆ"
+  },
+  "ab.checkInternet": {
+    "en": "Couldn't play. Check your internet.",
+    "kn": "ಪ್ಲೇ ಆಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ."
+  },
+  "search.src.books": {
+    "en": "books",
+    "kn": "ಪುಸ್ತಕಗಳು"
+  },
+  "search.src.astottara": {
+    "en": "astottaras",
+    "kn": "ಅಷ್ಟೋತ್ತರಗಳು"
+  },
+  "search.src.audio": {
+    "en": "audio",
+    "kn": "ಆಡಿಯೋ"
+  },
+  "search.src.lyrics": {
+    "en": "lyrics",
+    "kn": "ಸಾಹಿತ್ಯ"
+  },
+  "search.sec.book": {
+    "en": "Book",
+    "kn": "ಪುಸ್ತಕ"
+  },
+  "search.sec.astottara": {
+    "en": "Astottara",
+    "kn": "ಅಷ್ಟೋತ್ತರ"
+  },
+  "search.sec.audio": {
+    "en": "Audio",
+    "kn": "ಆಡಿಯೋ"
+  },
+  "search.sec.lyrics": {
+    "en": "Lyrics",
+    "kn": "ಸಾಹಿತ್ಯ"
+  },
+  "search.count.one": {
+    "en": "{n} result",
+    "kn": "{n} ಫಲಿತಾಂಶ"
+  },
+  "search.count.other": {
+    "en": "{n} results",
+    "kn": "{n} ಫಲಿತಾಂಶಗಳು"
+  },
+  "search.searching": {
+    "en": "Searching…",
+    "kn": "ಹುಡುಕುತ್ತಿದ್ದೇವೆ…"
+  },
+  "search.loadingLists": {
+    "en": "Loading the lists.",
+    "kn": "ಪಟ್ಟಿಗಳು ಲೋಡ್ ಆಗುತ್ತಿವೆ."
+  },
+  "search.loadFailTitle": {
+    "en": "Could not load the search.",
+    "kn": "ಹುಡುಕಾಟ ಲೋಡ್ ಆಗಲಿಲ್ಲ."
+  },
+  "search.loadFailMessage": {
+    "en": "Check your internet and try again.",
+    "kn": "ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+  },
+  "common.clear": {
+    "en": "Clear",
+    "kn": "ಅಳಿಸಿ"
+  },
+  "gallery.errorTitle": {
+    "en": "Could not load the photos",
+    "kn": "ಫೋಟೋಗಳು ಲೋಡ್ ಆಗಲಿಲ್ಲ"
+  },
+  "gallery.errorText": {
+    "en": "Please check your internet connection and try again.",
+    "kn": "ದಯವಿಟ್ಟು ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+  },
+  "gallery.offlineSaved": {
+    "en": "You are offline. Showing the photos saved earlier.",
+    "kn": "ಇಂಟರ್ನೆಟ್ ಇಲ್ಲ. ಮೊದಲು ಉಳಿಸಿದ ಫೋಟೋಗಳನ್ನು ತೋರಿಸಲಾಗಿದೆ."
+  },
+  "gallery.offlineApp": {
+    "en": "You are offline. Showing the photos in the app.",
+    "kn": "ಇಂಟರ್ನೆಟ್ ಇಲ್ಲ. ಆ್ಯಪ್‌ನಲ್ಲಿರುವ ಫೋಟೋಗಳನ್ನು ತೋರಿಸಲಾಗಿದೆ."
+  },
+  "gallery.closePhoto": {
+    "en": "Close photo",
+    "kn": "ಫೋಟೋ ಮುಚ್ಚಿ"
+  },
+  "contact.callShort": {
+    "en": "Call",
+    "kn": "ಕರೆ"
+  },
+  "contact.whatsappShort": {
+    "en": "WhatsApp",
+    "kn": "WhatsApp"
+  },
+  "contact.channel": {
+    "en": "Channel",
+    "kn": "ಚಾನೆಲ್"
+  },
+  "contact.directionsShort": {
+    "en": "Directions",
+    "kn": "ದಾರಿ"
+  },
+  "contact.donate": {
+    "en": "Donate",
+    "kn": "ದೇಣಿಗೆ"
+  },
+  "contact.linkError": {
+    "en": "Could not open that link.",
+    "kn": "ಆ ಲಿಂಕ್ ತೆರೆಯಲಾಗಲಿಲ್ಲ."
+  },
+  "donate.support": {
+    "en": "Support our programs and services",
+    "kn": "ನಮ್ಮ ಕಾರ್ಯಕ್ರಮ ಮತ್ತು ಸೇವೆಗಳಿಗೆ ಬೆಂಬಲ ನೀಡಿ"
+  },
+  "donate.scan": {
+    "en": "Scan to Pay / Scan QR Code",
+    "kn": "ಪಾವತಿಸಲು QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ"
+  },
+  "donate.viaUpi": {
+    "en": "Donate via UPI",
+    "kn": "UPI ಮೂಲಕ ದೇಣಿಗೆ ನೀಡಿ"
+  },
+  "donate.enterAmount": {
+    "en": "Enter amount",
+    "kn": "ಮೊತ್ತ ನಮೂದಿಸಿ"
+  },
+  "donate.amountRequired": {
+    "en": "Please enter an amount",
+    "kn": "ದಯವಿಟ್ಟು ಮೊತ್ತ ನಮೂದಿಸಿ"
+  },
+  "donate.amountInvalid": {
+    "en": "Please enter a valid amount greater than ₹0",
+    "kn": "₹0 ಗಿಂತ ಹೆಚ್ಚಿನ ಸರಿಯಾದ ಮೊತ್ತ ನಮೂದಿಸಿ"
+  },
+  "donate.viaUpiApp": {
+    "en": "Donate via UPI App",
+    "kn": "UPI ಆ್ಯಪ್ ಮೂಲಕ ದೇಣಿಗೆ ನೀಡಿ"
+  },
+  "donate.noUpi": {
+    "en": "No UPI apps found. Please scan the QR code or use Bank Transfer details.",
+    "kn": "UPI ಆ್ಯಪ್ ಸಿಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಅಥವಾ ಬ್ಯಾಂಕ್ ವರ್ಗಾವಣೆ ವಿವರ ಬಳಸಿ."
+  },
+  "donate.bank": {
+    "en": "Direct Bank Transfer",
+    "kn": "ನೇರ ಬ್ಯಾಂಕ್ ವರ್ಗಾವಣೆ"
+  },
+  "donate.account": {
+    "en": "Account Number",
+    "kn": "ಖಾತೆ ಸಂಖ್ಯೆ"
+  },
+  "donate.ifsc": {
+    "en": "IFSC Code",
+    "kn": "IFSC ಕೋಡ್"
+  },
+  "donate.branch": {
+    "en": "Branch",
+    "kn": "ಶಾಖೆ"
+  },
+  "donate.upiId": {
+    "en": "UPI ID",
+    "kn": "UPI ID"
+  },
+  "events.dayToday": {
+    "en": ", today",
+    "kn": ", ಇಂದು"
+  },
+  "events.loadError": {
+    "en": "Could not load programmes. Please check your internet connection.",
+    "kn": "ಕಾರ್ಯಕ್ರಮಗಳು ಲೋಡ್ ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ."
+  },
+  "events.refreshFailed": {
+    "en": "Could not refresh. Showing the last list.",
+    "kn": "ಹೊಸದಾಗಿ ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಹಿಂದಿನ ಪಟ್ಟಿಯನ್ನು ತೋರಿಸಲಾಗಿದೆ."
+  },
+  "events.loadingSr": {
+    "en": "Loading programmes",
+    "kn": "ಕಾರ್ಯಕ್ರಮಗಳು ಲೋಡ್ ಆಗುತ್ತಿವೆ"
+  },
+  "events.photoGridSr": {
+    "en": "{label}, photo {i} of {n}. Open photo",
+    "kn": "{label}, ಫೋಟೋ {i} / {n}. ಫೋಟೋ ತೆರೆಯಿರಿ"
+  },
+  "events.openPhotoFull": {
+    "en": "Open photo full screen",
+    "kn": "ಫೋಟೋ ಪೂರ್ಣ ಪರದೆಯಲ್ಲಿ ತೆರೆಯಿರಿ"
+  },
+  "events.openLinkError": {
+    "en": "Could not open the link.",
+    "kn": "ಲಿಂಕ್ ತೆರೆಯಲಾಗಲಿಲ್ಲ."
+  },
+  "panchang.prevDaySr": {
+    "en": "Previous day",
+    "kn": "ಹಿಂದಿನ ದಿನ"
+  },
+  "panchang.todaySr": {
+    "en": "Go to today",
+    "kn": "ಇಂದಿಗೆ ಹೋಗಿ"
+  },
+  "panchang.nextDaySr": {
+    "en": "Next day",
+    "kn": "ಮುಂದಿನ ದಿನ"
+  },
+  "panchang.pickDate": {
+    "en": "Pick a date",
+    "kn": "ದಿನಾಂಕ ಆರಿಸಿ"
+  },
+  "panchang.cityChange": {
+    "en": "City: {city}  ·  Change",
+    "kn": "ನಗರ: {city}  ·  ಬದಲಿಸಿ"
+  },
+  "panchang.citySr": {
+    "en": "City {city}. Change city",
+    "kn": "ನಗರ {city}. ನಗರ ಬದಲಿಸಿ"
+  },
+  "panchang.timePanchanga": {
+    "en": "Panchanga (24+)",
+    "kn": "ಪಂಚಾಂಗ (24+)"
+  },
+  "panchang.timeClock": {
+    "en": "Clock (24 hours)",
+    "kn": "ಗಡಿಯಾರ (24 ಗಂಟೆ)"
+  },
+  "panchang.chooseDate": {
+    "en": "Choose a date",
+    "kn": "ದಿನಾಂಕ ಆರಿಸಿ"
+  },
+  "panchang.calculatingSr": {
+    "en": "Calculating the Panchang",
+    "kn": "ಪಂಚಾಂಗ ಲೆಕ್ಕ ಹಾಕಲಾಗುತ್ತಿದೆ"
+  },
+  "panchang.calculating": {
+    "en": "Calculating…",
+    "kn": "ಲೆಕ್ಕ ಹಾಕಲಾಗುತ್ತಿದೆ…"
+  },
+  "panchang.failed": {
+    "en": "The Panchang could not be calculated for this day and city. Please try again.",
+    "kn": "ಈ ದಿನ ಮತ್ತು ನಗರಕ್ಕೆ ಪಂಚಾಂಗ ಲೆಕ್ಕ ಹಾಕಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+  },
+  "panchang.chooseCity": {
+    "en": "Choose your city",
+    "kn": "ನಿಮ್ಮ ನಗರ ಆರಿಸಿ"
+  },
+  "common.retry": {
+    "en": "Retry",
+    "kn": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ"
+  },
+  "reader.ofN": {
+    "en": "of {n}",
+    "kn": "/ {n}"
+  },
+  "reader.pillSr": {
+    "en": "{place}, {title}. Open contents",
+    "kn": "{place}, {title}. ವಿಷಯಸೂಚಿ ತೆರೆಯಿರಿ"
+  },
+  "reader.pillSrNum": {
+    "en": "{place} of {last}, {title}. Open contents",
+    "kn": "{last} ರಲ್ಲಿ {place}, {title}. ವಿಷಯಸೂಚಿ ತೆರೆಯಿರಿ"
+  },
+  "reader.scrollBook": {
+    "en": "Scroll through the book",
+    "kn": "ಪುಸ್ತಕದಲ್ಲಿ ಸ್ಕ್ರಾಲ್ ಮಾಡಿ"
+  },
+  "reader.sectionN": {
+    "en": "Section {n}",
+    "kn": "ವಿಭಾಗ {n}"
+  },
+  "net.offline": {
+    "en": "No internet connection",
+    "kn": "ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಇಲ್ಲ"
+  },
+  "net.online": {
+    "en": "Back online",
+    "kn": "ಮತ್ತೆ ಆನ್‌ಲೈನ್"
+  },
+  "links.opening": {
+    "en": "Opening...",
+    "kn": "ತೆರೆಯಲಾಗುತ್ತಿದೆ..."
+  },
+  "pdf.noUrl": {
+    "en": "No PDF URL available for this book.",
+    "kn": "ಈ ಪುಸ್ತಕಕ್ಕೆ PDF ಲಭ್ಯವಿಲ್ಲ."
+  },
+  "pdf.noInternet": {
+    "en": "No internet connection. Please connect to download the PDF.",
+    "kn": "ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಇಲ್ಲ. PDF ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕಿಸಿ."
+  },
+  "pdf.downloadFailed": {
+    "en": "Failed to download PDF. Please try again.",
+    "kn": "PDF ಡೌನ್‌ಲೋಡ್ ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+  },
+  "pdf.downloading": {
+    "en": "Downloading PDF: {p}%",
+    "kn": "PDF ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ: {p}%"
+  },
+  "pdf.loadingPdf": {
+    "en": "Loading PDF...",
+    "kn": "PDF ಲೋಡ್ ಆಗುತ್ತಿದೆ..."
+  },
+  "pdf.pageHint": {
+    "en": "Pg",
+    "kn": "ಪು"
+  },
+  "push.title": {
+    "en": "Get notified about programmes and announcements",
+    "kn": "ಕಾರ್ಯಕ್ರಮ ಮತ್ತು ಪ್ರಕಟಣೆಗಳ ಬಗ್ಗೆ ನೋಟಿಫಿಕೇಶನ್ ಪಡೆಯಿರಿ"
+  },
+  "push.text": {
+    "en": "We will send a short notice when there is a new programme or announcement. You can turn this off any time in Settings.",
+    "kn": "ಹೊಸ ಕಾರ್ಯಕ್ರಮ ಅಥವಾ ಪ್ರಕಟಣೆ ಇದ್ದಾಗ ಚಿಕ್ಕ ಸೂಚನೆ ಕಳುಹಿಸುತ್ತೇವೆ. ಇದನ್ನು ಯಾವಾಗ ಬೇಕಾದರೂ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಆಫ್ ಮಾಡಬಹುದು."
+  },
+  "push.notNow": {
+    "en": "Not now",
+    "kn": "ಈಗ ಬೇಡ"
+  },
+  "push.off": {
+    "en": "Notifications are off. You can turn them on in your phone settings.",
+    "kn": "ನೋಟಿಫಿಕೇಶನ್ ಆಫ್ ಆಗಿದೆ. ಫೋನ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಆನ್ ಮಾಡಬಹುದು."
+  }
+}

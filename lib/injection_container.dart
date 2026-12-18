@@ -1,3 +1,5 @@
+import 'dart:ui' show PlatformDispatcher;
+import 'package:arjun_guruji/core/i18n/language_cubit.dart';
 import 'package:arjun_guruji/features/Astottaras/data/datasource/ast_remote_ds.dart';
 import 'package:arjun_guruji/features/Astottaras/data/datasource/ast_local_ds.dart';
 import 'package:arjun_guruji/features/Astottaras/data/model/astottara_model.dart';
@@ -238,6 +240,14 @@ void notifications() {
 void settings() {
   final settingsBox = Hive.box('settingsBox');
   sl.registerLazySingleton<Box>(() => settingsBox, instanceName: 'settingsBox');
+
+  // English / Kannada. The first run follows the phone's language.
+  sl.registerLazySingleton(() => LanguageCubit(
+        settingsBox,
+        deviceLanguageCodes: PlatformDispatcher.instance.locales
+            .map((l) => l.languageCode)
+            .toList(),
+      ));
 
   sl.registerLazySingleton<SettingsLocalDataSource>(
     () => SettingsLocalDataSourceImpl(sl(instanceName: 'settingsBox')),
