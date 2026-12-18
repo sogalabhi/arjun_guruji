@@ -11,6 +11,13 @@ import 'package:arjun_guruji/features/AudioPlayer/presentation/pages/audio_categ
 import 'package:arjun_guruji/features/AudioPlayer/presentation/pages/audio_list_page.dart';
 import 'package:arjun_guruji/features/AudioPlayer/presentation/pages/audio_player_page.dart';
 import 'package:arjun_guruji/core/usecases/usecase.dart';
+import 'package:arjun_guruji/features/Audiobooks/data/audiobook_catalog.dart';
+import 'package:arjun_guruji/features/Audiobooks/domain/audiobook.dart';
+import 'package:arjun_guruji/features/Audiobooks/domain/audiobook_progress.dart';
+import 'package:arjun_guruji/features/Audiobooks/presentation/audiobook_nav.dart';
+import 'package:arjun_guruji/features/Audiobooks/presentation/pages/audiobook_page.dart';
+import 'package:arjun_guruji/features/Audiobooks/presentation/pages/audiobooks_page.dart';
+import 'package:arjun_guruji/features/Audiobooks/presentation/pages/listen_page.dart';
 import 'package:arjun_guruji/features/EventManagement/domain/entity/events.dart';
 import 'package:arjun_guruji/features/EventManagement/domain/repository/events_repository.dart';
 import 'package:arjun_guruji/features/EventManagement/presentation/pages/event_details_page.dart';
@@ -46,6 +53,8 @@ class AppLinkNavigator {
   final UrlOpener? _openUrl;
   final TrackPlayer? _playTrack;
   final NotificationSeenStore? _seenStore;
+  final AudiobookCatalog? _audiobooks;
+  final AudiobookProgressStore? _audiobookStore;
   final DateTime Function() _now;
 
   bool _ready = false;
@@ -58,6 +67,8 @@ class AppLinkNavigator {
     UrlOpener? openUrl,
     TrackPlayer? playTrack,
     NotificationSeenStore? seenStore,
+    AudiobookCatalog? audiobooks,
+    AudiobookProgressStore? audiobookStore,
     DateTime Function()? now,
   })  : _navigatorKey = navigatorKey ?? ConnectivityService.navigatorKey,
         _loadEvents = loadEvents,
@@ -65,6 +76,8 @@ class AppLinkNavigator {
         _openUrl = openUrl,
         _playTrack = playTrack,
         _seenStore = seenStore,
+        _audiobooks = audiobooks,
+        _audiobookStore = audiobookStore,
         _now = now ?? DateTime.now;
 
   /// Called once Home is on screen. Until then a tap (for example the one
@@ -139,6 +152,12 @@ class AppLinkNavigator {
         await _openAudio(navigator, categoryId, null);
       case AudioTrackTarget(:final categoryId, :final trackId):
         await _openAudio(navigator, categoryId, trackId);
+      case AudiobooksTarget():
+        _push(navigator, AudiobooksPage(catalog: _audiobooks, store: _audiobookStore));
+      case AudiobookTarget(:final bookId):
+        await _openAudiobook(navigator, bookId, null, null);
+      case AudiobookChapterTarget(:final bookId, :final chapter, :final seconds):
+        await _openAudiobook(navigator, bookId, chapter, seconds);
       case ExternalTarget(:final uri):
         await _openExternal(uri);
     }
@@ -188,6 +207,35 @@ class AppLinkNavigator {
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => AudioPlayerPage(category: category, index: index),
     ));
+  }
+
+  /// An audiobook, or one of its chapters. An unknown book opens the shelf and an
+  /// unknown chapter opens the book's page.
+  Future<void> _openAudiobook(
+      NavigatorState navigator, String bookId, int? chapter, int? seconds) async {
+    final catalog = _audiobooks ?? AudiobookCatalog.instance;
+    Audiobook? book;
+    try {
+      book = await catalog.book(bookId);
+    } catch (_) {}
+    if (!navigator.mounted) return;
+    if (book == null) {
+      return _push(navigator, AudiobooksPage(catalog: _audiobooks, store: _audiobookStore));
+    }
+    if (chapter == null || book.chapter(chapter) == null) {
+      return _push(navigator,
+          AudiobookPage(bookId: book.id, catalog: _audiobooks, store: _audiobookStore));
+    }
+    _push(
+        navigator,
+        ListenPage(
+          bookId: book.id,
+          chapter: chapter,
+          startSeconds: seconds?.toDouble(),
+          catalog: _audiobooks,
+          store: _audiobookStore,
+          onRead: openWrittenBook,
+        ));
   }
 
   Future<void> _openExternal(Uri uri) async {

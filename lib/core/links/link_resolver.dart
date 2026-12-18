@@ -94,6 +94,41 @@ class SearchTarget extends LinkTarget {
   int get hashCode => Object.hash(9, query);
 }
 
+/// The audiobook shelf.
+class AudiobooksTarget extends LinkTarget {
+  const AudiobooksTarget();
+  @override
+  bool operator ==(Object other) => other is AudiobooksTarget;
+  @override
+  int get hashCode => 12;
+}
+
+/// One audiobook's page (its chapter list).
+class AudiobookTarget extends LinkTarget {
+  final String bookId;
+  const AudiobookTarget(this.bookId);
+  @override
+  bool operator ==(Object other) => other is AudiobookTarget && other.bookId == bookId;
+  @override
+  int get hashCode => Object.hash(13, bookId);
+}
+
+/// One audiobook chapter's read-along screen, optionally opened [seconds] in (`?t=`).
+class AudiobookChapterTarget extends LinkTarget {
+  final String bookId;
+  final int chapter;
+  final int? seconds;
+  const AudiobookChapterTarget(this.bookId, this.chapter, [this.seconds]);
+  @override
+  bool operator ==(Object other) =>
+      other is AudiobookChapterTarget &&
+      other.bookId == bookId &&
+      other.chapter == chapter &&
+      other.seconds == seconds;
+  @override
+  int get hashCode => Object.hash(14, bookId, chapter, seconds);
+}
+
 /// Anything else: open in the phone's browser or the matching app.
 class ExternalTarget extends LinkTarget {
   final Uri uri;
@@ -136,6 +171,9 @@ bool _isOtherSite(String host) {
 ///  * `/audio/<categoryId>`              -> that category
 ///  * `/audio/<categoryId>/<trackId>`    -> that track
 ///  * `/search` or `/search?q=<words>`   -> Search, with the box filled in
+///  * `/audiobooks`                      -> audiobook shelf
+///  * `/audiobooks/<bookId>`             -> that audiobook
+///  * `/audiobooks/<bookId>/<chapter>`   -> that chapter's read-along (`?t=` seconds)
 ///
 /// These work for the website address, for any other host (except well-known
 /// sites such as YouTube) and for bare paths like `/events/abc`.
@@ -200,6 +238,15 @@ LinkTarget? _resolvePath(List<String> segments, Uri uri) {
   if (first == 'notices') return const NotificationsTarget();
 
   if (first == 'search') return SearchTarget((uri.queryParameters['q'] ?? '').trim());
+
+  if (first == 'audiobooks') {
+    if (segments.length == 1) return const AudiobooksTarget();
+    if (segments.length == 2) return AudiobookTarget(segments[1].toLowerCase());
+    final chapter = int.tryParse(segments[2]);
+    if (chapter == null || chapter < 0) return AudiobookTarget(segments[1].toLowerCase());
+    final t = int.tryParse(uri.queryParameters['t'] ?? '');
+    return AudiobookChapterTarget(segments[1].toLowerCase(), chapter, t != null && t >= 0 ? t : null);
+  }
 
   if (first == 'audio') {
     if (segments.length == 1) return const AudioHomeTarget();

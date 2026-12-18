@@ -51,7 +51,7 @@
                     <category android:name="android.intent.category.LAUNCHER"/>
                 </intent-filter>
                 <!-- Website links open in the app (Android App Links), only for the
-                     pages the app has: programmes, audio, search and announcements. Verified
+                     pages the app has: programmes, audio, audiobooks, search and announcements. Verified
                      by https://arjunguruji.vercel.app/.well-known/assetlinks.json. -->
                 <intent-filter android:autoVerify="true">
                     <action android:name="android.intent.action.VIEW" />
@@ -63,6 +63,8 @@
                     <data android:pathPrefix="/events/" />
                     <data android:path="/audio" />
                     <data android:pathPrefix="/audio/" />
+                    <data android:path="/audiobooks" />
+                    <data android:pathPrefix="/audiobooks/" />
                     <data android:path="/notices" />
                     <data android:path="/search" />
                 </intent-filter>

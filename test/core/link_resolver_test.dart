@@ -77,6 +77,38 @@ void main() {
     });
   });
 
+  group('audiobooks', () {
+    test('/audiobooks opens the shelf', () {
+      expect(resolveLink('https://arjunguruji.vercel.app/audiobooks'), const AudiobooksTarget());
+      expect(resolveLink('/audiobooks/'), const AudiobooksTarget());
+    });
+
+    test('/audiobooks/<bookId> opens the book', () {
+      expect(resolveLink('https://arjunguruji.vercel.app/audiobooks/gurudaari'),
+          const AudiobookTarget('gurudaari'));
+    });
+
+    test('/audiobooks/<bookId>/<chapter>, with or without ?t=', () {
+      expect(resolveLink('https://arjunguruji.vercel.app/audiobooks/gurudaari/12'),
+          const AudiobookChapterTarget('gurudaari', 12));
+      expect(resolveLink('/audiobooks/gurudaari/0?t=95'),
+          const AudiobookChapterTarget('gurudaari', 0, 95));
+      expect(resolveLink('/audiobooks/gurudaari/3?t=abc'),
+          const AudiobookChapterTarget('gurudaari', 3));
+      expect(resolveLink('/audiobooks/gurudaari/3?t=-5'),
+          const AudiobookChapterTarget('gurudaari', 3));
+    });
+
+    test('a chapter that is not a number opens the book', () {
+      expect(resolveLink('/audiobooks/gurudaari/xyz'), const AudiobookTarget('gurudaari'));
+    });
+
+    test('other hosts with the same path still open in the app, but YouTube does not', () {
+      expect(resolveLink('https://example.org/audiobooks'), const AudiobooksTarget());
+      expect(resolveLink('https://www.youtube.com/audiobooks'), isA<ExternalTarget>());
+    });
+  });
+
   group('external', () {
     test('YouTube, Facebook and other sites go to the browser', () {
       for (final url in [
