@@ -1,7 +1,7 @@
 import 'package:arjun_guruji/features/EventManagement/domain/entity/events.dart';
 import 'package:arjun_guruji/features/EventManagement/domain/services/event_format.dart';
 import 'package:arjun_guruji/features/EventManagement/domain/services/event_schedule.dart';
-import 'package:arjun_guruji/features/EventManagement/presentation/pages/panchang_page.dart';
+import 'package:arjun_guruji/features/Panchang/presentation/pages/panchang_page.dart';
 import 'package:arjun_guruji/features/EventManagement/presentation/widgets/event_widgets.dart';
 import 'package:flutter/material.dart';
 

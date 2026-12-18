@@ -1,3 +1,5 @@
+import 'package:arjun_guruji/core/panchang/dates.dart' show validDate;
+
 /// Where a link from an announcement or a push message should go.
 ///
 /// Pure Dart: no Flutter, no Firebase, so it can be tested on its own.
@@ -129,6 +131,16 @@ class AudiobookChapterTarget extends LinkTarget {
   int get hashCode => Object.hash(14, bookId, chapter, seconds);
 }
 
+/// The Panchang page, for [date] ("YYYY-MM-DD") or today when [date] is null.
+class PanchangTarget extends LinkTarget {
+  final String? date;
+  const PanchangTarget([this.date]);
+  @override
+  bool operator ==(Object other) => other is PanchangTarget && other.date == date;
+  @override
+  int get hashCode => Object.hash(10, date);
+}
+
 /// Anything else: open in the phone's browser or the matching app.
 class ExternalTarget extends LinkTarget {
   final Uri uri;
@@ -174,6 +186,7 @@ bool _isOtherSite(String host) {
 ///  * `/audiobooks`                      -> audiobook shelf
 ///  * `/audiobooks/<bookId>`             -> that audiobook
 ///  * `/audiobooks/<bookId>/<chapter>`   -> that chapter's read-along (`?t=` seconds)
+///  * `/panchang` or `/panchang?date=YYYY-MM-DD` -> Panchang (an unreadable date means today)
 ///
 /// These work for the website address, for any other host (except well-known
 /// sites such as YouTube) and for bare paths like `/events/abc`.
@@ -236,6 +249,11 @@ LinkTarget? _resolvePath(List<String> segments, Uri uri) {
   }
 
   if (first == 'notices') return const NotificationsTarget();
+
+  if (first == 'panchang') {
+    final date = (uri.queryParameters['date'] ?? '').trim();
+    return PanchangTarget(validDate(date) ? date : null);
+  }
 
   if (first == 'search') return SearchTarget((uri.queryParameters['q'] ?? '').trim());
 

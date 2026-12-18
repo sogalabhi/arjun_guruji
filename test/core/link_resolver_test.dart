@@ -175,4 +175,19 @@ void main() {
       expect(resolvePushTap({'link': 5}), const NotificationsTarget());
     });
   });
+
+  group('panchang', () {
+    test('the Panchang page, today or a given date', () {
+      expect(resolveLink('https://arjunguruji.vercel.app/panchang'), const PanchangTarget());
+      expect(resolveLink('/panchang?date=2026-10-10'), const PanchangTarget('2026-10-10'));
+      expect(resolveLink('https://arjunguruji.vercel.app/panchang/?date=2026-10-10&city=Delhi'),
+          const PanchangTarget('2026-10-10'));
+    });
+
+    test('an unreadable or out-of-range date means today', () {
+      expect(resolveLink('/panchang?date=garbage'), const PanchangTarget());
+      expect(resolveLink('/panchang?date=2026-02-30'), const PanchangTarget());
+      expect(resolveLink('/panchang?date=1800-01-01'), const PanchangTarget());
+    });
+  });
 }

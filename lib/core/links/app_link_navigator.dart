@@ -24,6 +24,7 @@ import 'package:arjun_guruji/features/EventManagement/presentation/pages/event_d
 import 'package:arjun_guruji/features/EventManagement/presentation/pages/events_page.dart';
 import 'package:arjun_guruji/features/EventManagement/presentation/pages/series_page.dart';
 import 'package:arjun_guruji/features/Notifications/data/notification_seen_store.dart';
+import 'package:arjun_guruji/features/Panchang/presentation/pages/panchang_page.dart';
 import 'package:arjun_guruji/features/Search/presentation/pages/search_page.dart';
 import 'package:arjun_guruji/features/Notifications/domain/notification.dart';
 import 'package:arjun_guruji/features/Notifications/presentation/pages/notifications_page.dart';
@@ -107,7 +108,7 @@ class AppLinkNavigator {
 
   /// A website link (https://arjunguruji.vercel.app/events/...) that Android
   /// handed to the app instead of the browser. Waits for Home like a push tap.
-  /// Only the paths the app declares (events, audio, notices) arrive here; any
+  /// Only the paths the app declares (events, audio, notices, panchang, search) arrive here; any
   /// other address is ignored rather than sent back to the browser.
   Future<void> handleIncomingLink(Uri uri) async {
     if (!_ready) {
@@ -144,6 +145,8 @@ class AppLinkNavigator {
         await _openEvent(navigator, idOrSlug);
       case SeriesTarget(:final name):
         await _openSeries(navigator, name);
+      case PanchangTarget(:final date):
+        _push(navigator, PanchangPage(dateKey: date));
       case SearchTarget(:final query):
         _push(navigator, SearchPage(initialQuery: query));
       case AudioHomeTarget():

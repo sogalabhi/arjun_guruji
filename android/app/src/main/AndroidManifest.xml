@@ -66,6 +66,7 @@
                     <data android:path="/audiobooks" />
                     <data android:pathPrefix="/audiobooks/" />
                     <data android:path="/notices" />
+                    <data android:path="/panchang" />
                     <data android:path="/search" />
                 </intent-filter>
                 <!-- Links are handled by the app_links package (DeepLinkService), not

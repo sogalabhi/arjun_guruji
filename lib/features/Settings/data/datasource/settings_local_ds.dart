@@ -1,3 +1,4 @@
+import 'package:arjun_guruji/core/panchang/cities.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../model/settings_model.dart';
 
@@ -17,7 +18,8 @@ class SettingsLocalDataSourceImpl implements SettingsLocalDataSource {
     final fontSize = settingsBox.get('fontSize', defaultValue: 20.0) as double;
     final fontStyle = settingsBox.get('fontStyle', defaultValue: 'sans-serif') as String;
     final enableNotifications = settingsBox.get('enableNotifications', defaultValue: true) as bool;
-    final panchangCity = settingsBox.get('panchangCity', defaultValue: 'Mysore') as String;
+    // A city saved by an older version that is not in the 69-city list falls back to Mysore.
+    final panchangCity = cityOrDefault(settingsBox.get('panchangCity', defaultValue: 'Mysore') as String?);
 
     return SettingsModel(
       readingTheme: readingTheme,

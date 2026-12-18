@@ -5,8 +5,9 @@ import 'package:arjun_guruji/features/EventManagement/presentation/pages/series_
 import 'package:arjun_guruji/features/EventManagement/domain/services/event_schedule.dart';
 import 'package:arjun_guruji/features/EventManagement/presentation/widgets/event_widgets.dart';
 import 'package:arjun_guruji/features/EventManagement/presentation/widgets/events_view.dart';
-import 'package:arjun_guruji/features/EventManagement/presentation/pages/panchang_page.dart';
-import 'package:arjun_guruji/features/EventManagement/presentation/widgets/panchang_card.dart';
+import 'package:arjun_guruji/features/Panchang/data/panchang_loader.dart';
+import 'package:arjun_guruji/features/Panchang/presentation/pages/panchang_page.dart';
+import 'package:arjun_guruji/features/Panchang/presentation/widgets/panchang_sections.dart';
 import 'package:arjun_guruji/features/Settings/domain/usecases/get_settings_usecase.dart';
 import 'package:arjun_guruji/features/Settings/domain/usecases/save_settings_usecase.dart';
 import 'package:arjun_guruji/features/Settings/presentation/bloc/settings_bloc.dart';
@@ -502,7 +503,9 @@ void panchangTests() {
       await tester.pump();
     }
 
-    testWidgets('the calendar links to the Panchang card for the selected day', (tester) async {
+    testWidgets('the calendar links to the Panchang page for the selected day', (tester) async {
+      panchangInlineForTests = true;
+      addTearDown(() => panchangInlineForTests = false);
       await pumpWithSettings(tester, EventsView(events: sampleEvents(), now: now));
       await tester.tap(find.text('Calendar'));
       await tester.pump();
@@ -512,7 +515,7 @@ void panchangTests() {
       await tester.pumpAndSettle();
       expect(find.byType(PanchangPage), findsOneWidget);
       expect(find.text('Thursday, 24 December 2026'), findsOneWidget);
-      expect(find.byType(PanchangCard), findsOneWidget);
+      expect(find.byType(PanchangDetailsView), findsOneWidget);
       expect(find.textContaining('Panchang'), findsWidgets);
     });
   });

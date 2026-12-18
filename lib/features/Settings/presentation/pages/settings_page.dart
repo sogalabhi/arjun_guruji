@@ -6,7 +6,7 @@ import '../../../../core/notifications/push_permission.dart';
 import '../../../../core/reader/reading_palette.dart';
 import '../../../../core/widgets/gradient_background.dart';
 import '../../../../core/widgets/gradient_app_bar.dart';
-import '../../../../features/EventManagement/domain/services/panchang_service.dart';
+import 'package:arjun_guruji/core/panchang/cities.dart';
 import '../bloc/settings_bloc.dart';
 import '../bloc/settings_event.dart';
 import '../bloc/settings_state.dart';
@@ -347,7 +347,7 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
   }
 
   void _showCityPicker(BuildContext context, String currentCity) {
-    final cities = PanchangService.supportedCities;
+    final cities = panchangCities;
     String searchQuery = '';
     showModalBottomSheet(
       context: context,
