@@ -68,6 +68,7 @@
                     <data android:path="/notices" />
                     <data android:path="/panchang" />
                     <data android:path="/search" />
+                    <data android:path="/gallery" />
                 </intent-filter>
                 <!-- Links are handled by the app_links package (DeepLinkService), not
                      by Flutter's built-in route handling. -->

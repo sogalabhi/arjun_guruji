@@ -55,6 +55,15 @@ class SeriesTarget extends LinkTarget {
   int get hashCode => Object.hash(4, name);
 }
 
+/// The photo gallery.
+class GalleryTarget extends LinkTarget {
+  const GalleryTarget();
+  @override
+  bool operator ==(Object other) => other is GalleryTarget;
+  @override
+  int get hashCode => 15;
+}
+
 /// The audio categories screen.
 class AudioHomeTarget extends LinkTarget {
   const AudioHomeTarget();
@@ -254,6 +263,8 @@ LinkTarget? _resolvePath(List<String> segments, Uri uri) {
     final date = (uri.queryParameters['date'] ?? '').trim();
     return PanchangTarget(validDate(date) ? date : null);
   }
+
+  if (first == 'gallery') return const GalleryTarget();
 
   if (first == 'search') return SearchTarget((uri.queryParameters['q'] ?? '').trim());
 

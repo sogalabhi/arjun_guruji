@@ -64,6 +64,14 @@ void main() {
     });
   });
 
+  group('gallery', () {
+    test('/gallery opens the photo gallery', () {
+      expect(resolveLink('https://arjunguruji.vercel.app/gallery'), const GalleryTarget());
+      expect(resolveLink('/gallery'), const GalleryTarget());
+      expect(resolveLink('/Gallery/'), const GalleryTarget());
+    });
+  });
+
   group('search', () {
     test('/search opens Search with an empty box', () {
       expect(resolveLink('https://arjunguruji.vercel.app/search'), const SearchTarget(''));

@@ -1,206 +1,289 @@
-import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
-import 'package:share_plus/share_plus.dart';
-import 'package:shimmer/shimmer.dart';
-
-import 'package:arjun_guruji/core/widgets/gradient_background.dart';
+import 'package:arjun_guruji/core/widgets/brand_colors.dart';
 import 'package:arjun_guruji/core/widgets/gradient_app_bar.dart';
-import 'package:arjun_guruji/features/Gallery/data/datasource/gallery_remote_ds.dart';
+import 'package:arjun_guruji/core/widgets/gradient_background.dart';
+import 'package:arjun_guruji/features/Gallery/data/gallery_repository.dart';
+import 'package:arjun_guruji/features/Gallery/domain/gallery_photo.dart';
 import 'package:arjun_guruji/features/Gallery/presentation/pages/full_page_viewer_page.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
-class GalleryPage extends StatelessWidget {
-  const GalleryPage({super.key});
+/// Photos of Guruji: one grid, tap for the full screen viewer.
+class GalleryPage extends StatefulWidget {
+  final GalleryRepository? repository;
+  const GalleryPage({super.key, this.repository});
 
-  Future<List<String>> _generateImageUrls(
-      GalleryRemoteDataSource remoteDataSource) async {
-    final galleryData = await remoteDataSource.fetchGalleryData();
-    final count = galleryData['count'] as int? ?? 0;
-    final baseUrl = galleryData['baseUrl'] as String? ?? '';
-    final afterUrl = galleryData['afterUrl'] as String? ?? '';
+  @override
+  State<GalleryPage> createState() => _GalleryPageState();
+}
 
-    return List.generate(
-      count,
-      (index) => "$baseUrl${index + 1}$afterUrl",
-    );
+class _GalleryPageState extends State<GalleryPage> {
+  late final GalleryRepository _repository =
+      widget.repository ?? GalleryRepository();
+  late Future<GalleryResult> _result = _repository.load();
+
+  void _reload() {
+    setState(() {
+      _result = _repository.load();
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final imageUrlsFuture = _generateImageUrls(
-      GalleryRemoteDataSourceImpl(firestore: FirebaseFirestore.instance),
-    );
-
     return Scaffold(
-      appBar: GradientAppBar(
-        title: 'Gallery',
-      ),
+      appBar: const GradientAppBar(title: 'Gallery'),
       body: GradientBackground(
-        child: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: FutureBuilder<List<String>>(
-            future: imageUrlsFuture,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return MasonryGridView.builder(
-                  gridDelegate: SliverSimpleGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount:
-                        MediaQuery.of(context).size.width > 600 ? 4 : 2,
-                  ),
-                  itemCount: 8, // Placeholder shimmer items
-                  itemBuilder: (context, index) {
-                    return Card(
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
-                      clipBehavior: Clip.antiAlias,
-                      child: Shimmer.fromColors(
-                        baseColor: Colors.grey[300]!,
-                        highlightColor: Colors.grey[100]!,
-                        child: Container(
-                          height: 200,
-                          color: Colors.white,
-                        ),
-                      ),
-                    );
-                  },
-                );
-              } else if (snapshot.hasError) {
-                return Center(
-                    child: Text(
-                  "Error: ${snapshot.error}",
-                  style: TextStyle(color: Colors.white),
-                ));
-              } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                return const Center(
-                    child: Text(
-                  "No images available",
-                  style: TextStyle(color: Colors.white),
-                ));
-              }
+        child: FutureBuilder<GalleryResult>(
+          future: _result,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const _Loading();
+            }
+            if (snapshot.hasError || snapshot.data == null) {
+              return _Message(
+                title: 'Could not load the photos',
+                text: 'Please check your internet connection and try again.',
+                onRetry: _reload,
+              );
+            }
+            final result = snapshot.data!;
+            if (result.photos.isEmpty) {
+              return const _Message(
+                title: 'No photos yet',
+                text: 'Photos will appear here soon.',
+              );
+            }
+            return _Grid(result: result, onRetry: _reload);
+          },
+        ),
+      ),
+    );
+  }
+}
 
-              final imageUrls = snapshot.data!;
-              return _buildGalleryGrid(context, imageUrls);
-            },
+class _Grid extends StatelessWidget {
+  final GalleryResult result;
+  final VoidCallback onRetry;
+  const _Grid({required this.result, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    final photos = result.photos;
+    final columns = MediaQuery.of(context).size.width > 600 ? 4 : 2;
+    return Column(
+      children: [
+        if (result.isStale)
+          _StaleBanner(source: result.source, onRetry: onRetry),
+        Expanded(
+          child: MasonryGridView.count(
+            padding: const EdgeInsets.all(8),
+            crossAxisCount: columns,
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            itemCount: photos.length,
+            itemBuilder: (context, index) => _Tile(
+              photo: photos[index],
+              index: index,
+              total: photos.length,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => FullScreenImageViewer(
+                    imageUrls: [for (final p in photos) p.full],
+                    initialIndex: index,
+                    canShare: true,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Tile extends StatelessWidget {
+  final GalleryPhoto photo;
+  final int index;
+  final int total;
+  final VoidCallback onTap;
+  const _Tile({
+    required this.photo,
+    required this.index,
+    required this.total,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final label = photo.caption.isEmpty
+        ? 'Photo ${index + 1} of $total'
+        : 'Photo ${index + 1} of $total: ${photo.caption}';
+    final box = AspectRatio(
+      aspectRatio: photo.aspectRatio ?? 1,
+      child: photo.isAsset
+          ? Image.asset(
+              photo.thumb,
+              fit: BoxFit.cover,
+              cacheWidth: 600,
+              errorBuilder: (_, __, ___) => const _Broken(),
+            )
+          : CachedNetworkImage(
+              imageUrl: photo.thumb,
+              fit: BoxFit.cover,
+              memCacheWidth: 600,
+              fadeInDuration: MediaQuery.of(context).disableAnimations
+                  ? Duration.zero
+                  : const Duration(milliseconds: 200),
+              placeholder: (_, __) =>
+                  const ColoredBox(color: Color(0x33FFFFFF)),
+              errorWidget: (_, __, ___) => const _Broken(),
+            ),
+    );
+    return Semantics(
+      button: true,
+      label: 'Open $label',
+      excludeSemantics: true,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Material(
+          color: const Color(0x33FFFFFF),
+          child: InkWell(onTap: onTap, child: box),
+        ),
+      ),
+    );
+  }
+}
+
+class _Broken extends StatelessWidget {
+  const _Broken();
+  @override
+  Widget build(BuildContext context) => const ColoredBox(
+        color: Color(0x33FFFFFF),
+        child: Center(
+          child: Icon(Icons.broken_image, size: 48, color: Colors.white70),
+        ),
+      );
+}
+
+class _Loading extends StatelessWidget {
+  const _Loading();
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'Loading photos',
+      child: GridView.count(
+        padding: const EdgeInsets.all(8),
+        crossAxisCount: MediaQuery.of(context).size.width > 600 ? 4 : 2,
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
+        children: List.generate(
+          6,
+          (_) => DecoratedBox(
+            decoration: BoxDecoration(
+              color: const Color(0x33FFFFFF),
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
         ),
       ),
     );
   }
+}
 
-  Widget _buildGalleryGrid(BuildContext context, List<String> imageUrls) {
-    return MasonryGridView.builder(
-      gridDelegate: SliverSimpleGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: MediaQuery.of(context).size.width > 600 ? 4 : 2,
+class _StaleBanner extends StatelessWidget {
+  final GallerySource source;
+  final VoidCallback onRetry;
+  const _StaleBanner({required this.source, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    final saved = source == GallerySource.saved;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(12),
       ),
-      itemCount: imageUrls.length,
-      itemBuilder: (context, index) {
-        return _buildImageTile(context, imageUrls[index], index, imageUrls);
-      },
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              saved
+                  ? 'You are offline. Showing the photos saved earlier.'
+                  : 'You are offline. Showing the photos in the app.',
+              style: const TextStyle(color: Colors.white, fontSize: 16),
+            ),
+          ),
+          TextButton(
+            onPressed: onRetry,
+            style: TextButton.styleFrom(
+              foregroundColor: Brand.yellow,
+              minimumSize: const Size(48, 48),
+              textStyle: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            child: const Text('Try again'),
+          ),
+        ],
+      ),
     );
   }
+}
 
-  Widget _buildImageTile(
-    BuildContext context,
-    String imageUrl,
-    int index,
-    List<String> allImages,
-  ) {
-    return GestureDetector(
-      onTap: () => _openFullScreenViewer(context, index, allImages),
-      child: Card(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        clipBehavior: Clip.antiAlias,
-        child: Stack(
+class _Message extends StatelessWidget {
+  final String title;
+  final String text;
+  final VoidCallback? onRetry;
+  const _Message({required this.title, required this.text, this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Hero(
-              tag: "photo_$index",
-              child: CachedNetworkImage(
-                imageUrl: imageUrl,
-                fit: BoxFit.cover,
-                width: double.infinity,
-                height: 200,
-                placeholder: (context, url) => Shimmer.fromColors(
-                  baseColor: Colors.grey[300]!,
-                  highlightColor: Colors.grey[100]!,
-                  child: Container(height: 200, color: Colors.white),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              text,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white70, fontSize: 16),
+            ),
+            if (onRetry != null) ...[
+              const SizedBox(height: 24),
+              FilledButton(
+                onPressed: onRetry,
+                style: FilledButton.styleFrom(
+                  backgroundColor: Brand.yellow,
+                  foregroundColor: Brand.navy,
+                  minimumSize: const Size(48, 48),
+                  textStyle: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-                errorWidget: (context, url, error) =>
-                    const Icon(Icons.broken_image, size: 60),
+                child: const Text('Try again'),
               ),
-            ),
-            Positioned(
-              bottom: 8,
-              right: 8,
-              child: Column(
-                children: [
-                  _floatingIcon(
-                    icon: Icons.download,
-                    onTap: () => _saveImage(imageUrl),
-                    tag: "download_$index",
-                  ),
-                  const SizedBox(height: 8),
-                  _floatingIcon(
-                    icon: Icons.share,
-                    onTap: () => _shareImage(imageUrl),
-                    tag: "share_$index",
-                  ),
-                ],
-              ),
-            ),
+            ],
           ],
         ),
       ),
     );
-  }
-
-  Widget _floatingIcon({
-    required IconData icon,
-    required VoidCallback onTap,
-    required String tag,
-  }) {
-    return FloatingActionButton(
-      backgroundColor: Colors.amber[400],
-      heroTag: tag,
-      onPressed: onTap,
-      mini: true,
-      child: Icon(icon, color: Colors.black),
-    );
-  }
-
-  void _openFullScreenViewer(
-      BuildContext context, int index, List<String> imageUrls) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => FullScreenImageViewer(
-          imageUrls: imageUrls,
-          initialIndex: index,
-        ),
-      ),
-    );
-  }
-
-  Future<void> _saveImage(String url) async {
-    try {
-      print("url: $url");
-      // final response = await http.get(Uri.parse(url));
-      // final Uint8List bytes = response.bodyBytes;
-
-      // Implement actual saving using image_gallery_saver or gallery_saver
-      // await ImageGallerySaver.saveImage(bytes, name: "downloaded_image");
-
-      print("Image ready for saving ✅");
-    } catch (e) {
-      print("Error saving image ❌: $e");
-    }
-  }
-
-  Future<void> _shareImage(String url) async {
-    try {
-      await Share.shareUri(Uri.parse(url));
-    } catch (e) {
-      print("Failed to share image ❌: $e");
-    }
   }
 }

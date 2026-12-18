@@ -15,6 +15,7 @@ import 'package:arjun_guruji/features/Notifications/data/notification_seen_store
 import 'package:arjun_guruji/features/Notifications/domain/usecases/fetch_notifications_usecase.dart';
 import 'package:arjun_guruji/features/Notifications/presentation/bloc/notification_bloc.dart';
 import 'package:arjun_guruji/features/Notifications/presentation/pages/notifications_page.dart';
+import 'package:arjun_guruji/features/Gallery/presentation/pages/gallery_page.dart';
 import 'package:arjun_guruji/features/Search/presentation/pages/search_page.dart';
 import 'package:arjun_guruji/injection_container.dart';
 import 'package:dartz/dartz.dart';
@@ -203,6 +204,13 @@ void main() {
     await settle(tester);
     expect(find.byType(AudioListPage), findsOneWidget);
     expect(played, [('cat1', 1)]);
+  });
+
+  testWidgets('a gallery link opens the gallery', (tester) async {
+    await pumpApp(tester);
+    await makeNavigator().openLink('https://arjunguruji.vercel.app/gallery');
+    await settle(tester);
+    expect(find.byType(GalleryPage), findsOneWidget);
   });
 
   testWidgets('a search link opens Search with the words in the box', (tester) async {

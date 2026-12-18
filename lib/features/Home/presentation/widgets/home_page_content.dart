@@ -5,6 +5,7 @@ import 'package:arjun_guruji/features/Audiobooks/presentation/pages/audiobooks_p
 import 'package:arjun_guruji/features/Books/presentation/pages/all_books_page.dart';
 import 'package:arjun_guruji/features/Contact/presentation/pages/connect_page.dart';
 import 'package:arjun_guruji/features/EventManagement/presentation/pages/events_page.dart';
+import 'package:arjun_guruji/features/Gallery/presentation/pages/gallery_page.dart';
 import 'package:arjun_guruji/features/Home/presentation/widgets/animated_grid_item.dart';
 import 'package:arjun_guruji/features/Home/presentation/widgets/home_search_bar.dart';
 import 'package:arjun_guruji/features/Home/presentation/widgets/today_card.dart';
@@ -55,8 +56,14 @@ class HomePageContent extends StatelessWidget {
       {
         "title": "Events",
         "subtitle": "Events",
-        "imagePath": 'assets/maingallery.png',
+        "imagePath": 'assets/maincalendar.png',
         "page": const EventsPage(),
+      },
+      {
+        "title": "Gallery",
+        "subtitle": "Gallery",
+        "imagePath": 'assets/maingallery.png',
+        "page": const GalleryPage(),
       },
       {
         "title": "Connect",

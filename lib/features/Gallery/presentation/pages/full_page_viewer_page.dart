@@ -2,15 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
+import 'package:share_plus/share_plus.dart';
 
 class FullScreenImageViewer extends StatefulWidget {
   final List<String> imageUrls;
   final int initialIndex;
 
+  /// Shows a Share button for photos that live on the web (not bundled ones).
+  final bool canShare;
+
   const FullScreenImageViewer({
     super.key,
     required this.imageUrls,
     required this.initialIndex,
+    this.canShare = false,
   });
 
   @override
@@ -19,11 +24,13 @@ class FullScreenImageViewer extends StatefulWidget {
 
 class FullScreenImageViewerState extends State<FullScreenImageViewer> {
   bool _showControls = true; // ✅ Controls Visibility Toggle
+  late int _current = widget.initialIndex;
 
   // Created once here. A controller made inside build() starts again at the
   // first photo on every rebuild (for example when tapping to hide controls).
-  late final PageController _pageController =
-      PageController(initialPage: widget.initialIndex);
+  late final PageController _pageController = PageController(
+    initialPage: widget.initialIndex,
+  );
 
   @override
   void dispose() {
@@ -39,15 +46,18 @@ class FullScreenImageViewerState extends State<FullScreenImageViewer> {
         children: [
           /// 🖼 Full-Screen Image Viewer with Swipe & Zoom
           GestureDetector(
-            onTap: () => setState(() =>
-                _showControls = !_showControls), // 👆 Tap to Hide/Show Controls
+            onTap: () => setState(
+              () => _showControls = !_showControls,
+            ), // 👆 Tap to Hide/Show Controls
             child: PhotoViewGallery.builder(
               itemCount: widget.imageUrls.length,
               pageController: _pageController,
+              onPageChanged: (i) => setState(() => _current = i),
               builder: (context, index) {
                 return PhotoViewGalleryPageOptions(
-                  imageProvider:
-                      CachedNetworkImageProvider(widget.imageUrls[index]),
+                  imageProvider: widget.imageUrls[index].startsWith('assets/')
+                      ? AssetImage(widget.imageUrls[index]) as ImageProvider
+                      : CachedNetworkImageProvider(widget.imageUrls[index]),
                   minScale: PhotoViewComputedScale.contained,
                   maxScale: PhotoViewComputedScale.covered * 2.5,
                   heroAttributes: PhotoViewHeroAttributes(tag: "hero_$index"),
@@ -69,28 +79,56 @@ class FullScreenImageViewerState extends State<FullScreenImageViewer> {
               ),
             ),
 
-          /// 📥 Download & 📤 Share Floating Buttons
-          if (_showControls)
+          if (_showControls && widget.imageUrls.length > 1)
+            Positioned(
+              top: 40,
+              left: 20,
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 48),
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(
+                  color: Colors.black54,
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Text(
+                  'Photo ${_current + 1} of ${widget.imageUrls.length}',
+                  style: const TextStyle(color: Colors.white, fontSize: 16),
+                ),
+              ),
+            ),
+
+          /// 📤 Share (web photos only)
+          if (_showControls &&
+              widget.canShare &&
+              !widget.imageUrls[_current].startsWith('assets/'))
             Positioned(
               bottom: 30,
               right: 20,
-              child: Column(
-                children: [
-                  // Removed download button
-                  // FloatingActionButton(
-                  //   heroTag: "download_full",
-                  //   onPressed: () =>
-                  //       _saveImage(widget.imageUrls[widget.initialIndex]),
-                  //   backgroundColor:
-                  //       Colors.white.withAlpha((0.8 * 255).toInt()),
-                  //   child: const Icon(Icons.download, color: Colors.black),
-                  // ),
-                ],
+              child: FilledButton.icon(
+                onPressed: () => _share(widget.imageUrls[_current]),
+                icon: const Icon(Icons.share),
+                label: const Text('Share'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: Colors.amber[400],
+                  foregroundColor: Colors.black,
+                  minimumSize: const Size(48, 48),
+                  textStyle: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ),
         ],
       ),
     );
+  }
+
+  Future<void> _share(String url) async {
+    try {
+      await Share.shareUri(Uri.parse(url));
+    } catch (_) {}
   }
 
   // Removed save image method
