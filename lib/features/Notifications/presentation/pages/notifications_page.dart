@@ -325,14 +325,14 @@ class _Photo extends StatelessWidget {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(12),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48, maxHeight: 260),
+            constraints: const BoxConstraints(minHeight: 48),
             child: Stack(
               alignment: Alignment.bottomRight,
               children: [
                 Image.network(
                   url,
                   width: double.infinity,
-                  fit: BoxFit.cover,
+                  fit: BoxFit.fitWidth,
                   errorBuilder: (_, __, ___) => Container(
                     height: 120,
                     color: const Color(0xFFE8E8F2),

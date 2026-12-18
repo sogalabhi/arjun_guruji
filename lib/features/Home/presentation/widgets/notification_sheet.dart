@@ -90,15 +90,12 @@ class NotificationSheet extends StatelessWidget {
                     const SizedBox(height: 12),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(16),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxHeight: 200),
-                        child: Image.network(
-                          image,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                          excludeFromSemantics: true,
-                          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                        ),
+                      child: Image.network(
+                        image,
+                        width: double.infinity,
+                        fit: BoxFit.fitWidth,
+                        excludeFromSemantics: true,
+                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
                       ),
                     ),
                   ],

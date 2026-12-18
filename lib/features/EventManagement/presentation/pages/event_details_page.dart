@@ -108,8 +108,8 @@ class EventDetailsPage extends StatelessWidget {
                                   children: [
                                     EventImage(
                                       url: photos.first,
-                                      height: 260,
                                       width: double.infinity,
+                                      fit: BoxFit.fitWidth,
                                     ),
                                     Positioned(
                                       right: 10,

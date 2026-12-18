@@ -409,19 +409,23 @@ class EventImage extends StatelessWidget {
 
   /// Decode width in pixels, to keep thumbnails small in memory.
   final int? cacheWidth;
+  /// How the picture fills its box; [BoxFit.fitWidth] with no [height] shows
+  /// the whole picture at its own shape.
+  final BoxFit fit;
   const EventImage({
     super.key,
     required this.url,
     this.width,
     this.height,
     this.cacheWidth,
+    this.fit = BoxFit.cover,
   });
 
   @override
   Widget build(BuildContext context) {
     final box = Container(
       width: width,
-      height: height,
+      height: height ?? (fit == BoxFit.fitWidth ? 260 : null),
       color: _blockFill,
       alignment: Alignment.center,
       child: const Icon(Icons.image_outlined, color: _white70),
@@ -430,7 +434,7 @@ class EventImage extends StatelessWidget {
       imageUrl: url,
       width: width,
       height: height,
-      fit: BoxFit.cover,
+      fit: fit,
       memCacheWidth: cacheWidth,
       fadeInDuration: Motion.duration(context, const Duration(milliseconds: 200)),
       placeholder: (_, __) => box,
