@@ -8,41 +8,42 @@ class HomeSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32),
-      child: Semantics(
-        button: true,
-        label: 'Search books, audio, lyrics',
-        excludeSemantics: true,
-        child: Material(
-          color: Colors.white.withAlpha((0.14 * 255).toInt()),
-          shape: const StadiumBorder(side: BorderSide(color: Colors.white38)),
-          child: InkWell(
-            customBorder: const StadiumBorder(),
-            onTap: () {
-              Haptics.tap();
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const SearchPage()),
-              );
-            },
-            child: const SizedBox(
-              height: 56,
-              child: Row(
-                children: [
-                  SizedBox(width: 16),
-                  Icon(Icons.search_rounded, color: Colors.white, size: 26),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'Search books, audio, lyrics…',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: Colors.white, fontSize: 16),
-                    ),
+    return Semantics(
+      button: true,
+      label: 'Search books, audio, lyrics',
+      excludeSemantics: true,
+      child: Material(
+        color: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: Colors.white38),
+        ),
+        child: InkWell(
+          customBorder:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          onTap: () {
+            Haptics.tap();
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const SearchPage()),
+            );
+          },
+          child: const SizedBox(
+            height: 52,
+            child: Row(
+              children: [
+                SizedBox(width: 16),
+                Icon(Icons.search_rounded, color: Colors.white70, size: 22),
+                SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Search books, audio, lyrics…',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: Colors.white70, fontSize: 17),
                   ),
-                  SizedBox(width: 16),
-                ],
-              ),
+                ),
+                SizedBox(width: 16),
+              ],
             ),
           ),
         ),

@@ -97,9 +97,9 @@ class _AnimatedGridItemState extends State<AnimatedGridItem>
           transitionType: ContainerTransitionType.fadeThrough,
           transitionDuration: Motion.duration(context, Motion.emphasis),
           closedColor: _tileColor,
-          closedElevation: 1,
+          closedElevation: 0,
           closedShape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(16),
           ),
           openColor: const Color(0xFF010036),
           middleColor: const Color(0xFF010036),
@@ -119,16 +119,17 @@ class _AnimatedGridItemState extends State<AnimatedGridItem>
               children: [
                 Image.asset(
                   item['imagePath'],
-                  height: 50,
-                  width: 50,
+                  height: 40,
+                  width: 40,
                   fit: BoxFit.contain,
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 Text(
                   item['title'],
                   style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF010036),
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],

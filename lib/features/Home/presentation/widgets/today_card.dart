@@ -111,7 +111,6 @@ class _TodayCardState extends State<TodayCard> {
     final ist = DateTime.fromMillisecondsSinceEpoch(nowMs + istMs, isUtc: true);
     final dateLine = '${englishWeekdays[ist.weekday % 7]}, ${ist.day} ${englishMonths[ist.month - 1]} · IST';
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
