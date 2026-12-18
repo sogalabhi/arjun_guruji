@@ -34,8 +34,11 @@ const String gurudaariCoverUrl =
 /// The bundled cover.
 const String gurudaariCoverAsset = 'assets/bookgurudaari.png';
 
-String audiobookAudioUrl(String bookId, String file) =>
-    '$audiobookStorageBase${Uri.encodeComponent('Audiobooks/$bookId/$file')}?alt=media';
+/// The MP3 address: [file] as is when it is a full address, otherwise the file in
+/// Firebase Storage under `Audiobooks/<bookId>/`.
+String audiobookAudioUrl(String bookId, String file) => file.startsWith('http')
+    ? file
+    : '$audiobookStorageBase${Uri.encodeComponent('Audiobooks/$bookId/$file')}?alt=media';
 
 /// Last chapter number that is also a chapter of the written book.
 const int _lastBookChapter = 37;
@@ -46,12 +49,63 @@ class Audiobook {
   final String subtitle;
   final List<AudiobookChapter> chapters;
 
+  /// Cover address (lock screen, and in the app when there is no [coverAsset]).
+  final String coverUrl;
+
+  /// A cover bundled with the app, used in the app when set.
+  final String? coverAsset;
+
+  /// The title of the same book in Books, when it has one: its contents get a
+  /// "Listen to this book" card and its chapters "Listen to this chapter".
+  final String? writtenBook;
+
+  /// Audio chapter n is chapter n + [bookChapterOffset] of the written book.
+  final int bookChapterOffset;
+
+  /// The last audio chapter that has a written chapter goes with this written
+  /// chapter; later audio chapters are audio only. Null: no limit.
+  final int? lastBookChapter;
+
+  /// Where the chapter timing files are on the website, when they are there.
+  final Uri? timingBase;
+
   const Audiobook({
     required this.id,
     required this.title,
     required this.subtitle,
     required this.chapters,
+    this.coverUrl = gurudaariCoverUrl,
+    this.coverAsset,
+    this.writtenBook,
+    this.bookChapterOffset = 1,
+    this.lastBookChapter,
+    this.timingBase,
   });
+
+  /// The written book's chapter (1-based) for audio chapter [n], or null when
+  /// the chapter exists only as audio (or the book has no written copy).
+  int? bookChapterFor(int n) {
+    if (writtenBook == null) return null;
+    final chapter = n + bookChapterOffset;
+    if (chapter < 1) return null;
+    final last = lastBookChapter;
+    if (last != null && chapter > last) return null;
+    return chapter;
+  }
+
+  /// Audio chapter for a written book chapter (1-based).
+  int audioChapterFor(int bookChapter) => bookChapter - bookChapterOffset;
+
+  /// Is this Books entry the written copy of this audiobook? The app's book
+  /// list has no ids, so this goes by the title (and the id in the cover address).
+  bool isWrittenBook({required String title, String imageUrl = ''}) {
+    final written = writtenBook;
+    if (written == null) return false;
+    final t = title.toLowerCase();
+    return t.contains(written.trim().toLowerCase()) ||
+        t.contains(id.toLowerCase()) ||
+        imageUrl.toLowerCase().contains(id.toLowerCase());
+  }
 
   /// The id of the player queue that carries this book.
   String get categoryId => 'audiobook:$id';
@@ -73,7 +127,7 @@ class Audiobook {
   CategoryEntity get queue => CategoryEntity(
         id: categoryId,
         name: title,
-        imageUrl: gurudaariCoverUrl,
+        imageUrl: coverUrl,
         audios: [for (final c in chapters) _track(c)],
       );
 
@@ -81,7 +135,7 @@ class Audiobook {
         id: 'ch${c.n}',
         title: c.title,
         audioUrl: audiobookAudioUrl(id, c.audioFile),
-        imageUrl: gurudaariCoverUrl,
+        imageUrl: coverUrl,
         lyrics: '',
         category: '$title · ಅಧ್ಯಾಯ ${c.n}',
         kind: AudioKind.audiobook,
@@ -90,12 +144,16 @@ class Audiobook {
       );
 }
 
-/// The written book's chapter (1-based) for audio chapter [n], or null when the
-/// chapter exists only as audio.
+/// Gurudaari's written chapter for audio chapter [n] (see [Audiobook.bookChapterFor]).
 int? bookChapterFor(int n) => n + 1 <= _lastBookChapter ? n + 1 : null;
 
-/// Audio chapter for a written book chapter (1-based).
+/// Gurudaari's audio chapter for a written chapter (see [Audiobook.audioChapterFor]).
 int audioChapterFor(int bookChapter) => bookChapter - 1;
+
+/// Gurudaari as the app knows it before the website's list has loaded.
+const String gurudaariTitle = 'ಗುರುದಾರಿ';
+const String gurudaariSubtitle = 'ಶ್ರೀ ಅರ್ಜುನ ಗುರೂಜಿಯವರ ಚರಿತ್ರೆ';
+const int gurudaariLastBookChapter = _lastBookChapter;
 
 /// "4 h 22 min" / "35 min" style lengths for lists.
 String lengthLabel(Duration d) {

@@ -4,6 +4,7 @@ import 'package:arjun_guruji/features/Audiobooks/domain/audiobook.dart';
 import 'package:arjun_guruji/features/Audiobooks/domain/audiobook_progress.dart';
 import 'package:arjun_guruji/features/Audiobooks/presentation/audiobook_nav.dart';
 import 'package:arjun_guruji/features/Audiobooks/presentation/widgets/audiobook_scaffold.dart';
+import 'package:arjun_guruji/features/Audiobooks/presentation/widgets/audiobook_cover.dart';
 import 'package:flutter/material.dart';
 
 /// The audiobook shelf (`/audiobooks`): each book with its length, how much of it has
@@ -95,8 +96,7 @@ class _BookCard extends StatelessWidget {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12),
-                  child: Image.asset(gurudaariCoverAsset,
-                      width: 100, height: 150, fit: BoxFit.cover),
+                  child: AudiobookCover(book: book, width: 100, height: 150),
                 ),
                 const SizedBox(width: 16),
                 Expanded(

@@ -12,14 +12,18 @@ import 'package:arjun_guruji/features/Audiobooks/presentation/audiobook_nav.dart
 import 'package:arjun_guruji/features/Books/domain/entity/book.dart';
 import 'package:flutter/material.dart';
 
-/// The reader for [book] when it is the Gurudaari book, with the audiobook links added:
-/// a card on its contents screen and a "Listen to this chapter" link at the end of each
-/// chapter. Null for any other book (and for a PDF), which opens as before.
-ReaderPage? audiobookReaderFor(Book book, {int? openAtSection}) {
-  if (!isGurudaariBook(title: book.title, imageUrl: book.imageUrl)) return null;
+/// The reader for [book] when it is the written copy of an audiobook, with the
+/// audiobook links added: a card on its contents screen and a "Listen to this
+/// chapter" link at the end of each chapter. Null for any other book (and for a
+/// PDF), which opens as before.
+ReaderPage? audiobookReaderFor(Book book,
+    {int? openAtSection, AudiobookCatalog? catalog}) {
+  final audiobook = (catalog ?? AudiobookCatalog.instance)
+      .forWrittenBook(title: book.title, imageUrl: book.imageUrl);
+  if (audiobook == null) return null;
   Widget footer(BuildContext context, int number, ReadingPalette p) =>
-      ListenToChapterLink(bookChapter: number, palette: p);
-  const lead = AudiobookCard();
+      ListenToChapterLink(bookChapter: number, palette: p, audiobook: audiobook);
+  final lead = AudiobookCard(bookId: audiobook.id);
   if (book.bookType == 'chapters' && book.chapters != null) {
     final chapters = [
       for (final c in book.chapters!)
@@ -56,14 +60,18 @@ ReaderPage? audiobookReaderFor(Book book, {int? openAtSection}) {
 class ListenToChapterLink extends StatelessWidget {
   final int bookChapter;
   final ReadingPalette palette;
+  final Audiobook audiobook;
   const ListenToChapterLink(
-      {super.key, required this.bookChapter, required this.palette});
+      {super.key,
+      required this.bookChapter,
+      required this.palette,
+      this.audiobook = AudiobookCatalog.gurudaari});
 
   @override
   Widget build(BuildContext context) {
-    final audio = audioChapterFor(bookChapter);
-    // The last audio chapter has no written chapter, and the book may have more sections.
-    if (bookChapterFor(audio) == null || audio < 0) {
+    final audio = audiobook.audioChapterFor(bookChapter);
+    // Some audio chapters have no written chapter, and the book may have more sections.
+    if (audiobook.bookChapterFor(audio) == null || audio < 0) {
       return const SizedBox.shrink();
     }
     return Padding(
@@ -72,7 +80,7 @@ class ListenToChapterLink extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
-          onTap: () => openListen(context, AudiobookCatalog.gurudaariId, audio),
+          onTap: () => openListen(context, audiobook.id, audio),
           child: Container(
             constraints: const BoxConstraints(minHeight: 56),
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -104,13 +112,14 @@ class ListenToChapterLink extends StatelessWidget {
 
 /// "Audiobook · 3 h 30 min · text follows the voice" on the book's contents screen.
 class AudiobookCard extends StatelessWidget {
-  const AudiobookCard({super.key});
+  final String bookId;
+  const AudiobookCard({super.key, this.bookId = AudiobookCatalog.gurudaariId});
 
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<Audiobook?>(
       future: AudiobookCatalog.instance
-          .book(AudiobookCatalog.gurudaariId)
+          .book(bookId)
           .then<Audiobook?>((b) => b, onError: (_) => null),
       builder: (context, snap) {
         final book = snap.data;
@@ -120,7 +129,7 @@ class AudiobookCard extends StatelessWidget {
           color: Colors.transparent,
           child: InkWell(
             borderRadius: BorderRadius.circular(16),
-            onTap: () => openAudiobook(context, AudiobookCatalog.gurudaariId),
+            onTap: () => openAudiobook(context, bookId),
             child: Container(
               constraints: const BoxConstraints(minHeight: 64),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -162,22 +171,29 @@ class AudiobookCard extends StatelessWidget {
   }
 }
 
-/// "Read this chapter without audio": opens the written Gurudaari book at the chapter
-/// that goes with audio chapter [audioChapter].
-Future<void> openWrittenBook(BuildContext context, int audioChapter) async {
+/// "Read this chapter without audio": opens audiobook [bookId]'s written book at
+/// the chapter that goes with audio chapter [audioChapter].
+Future<void> openWrittenBook(
+    BuildContext context, String bookId, int audioChapter) async {
   final navigator = Navigator.of(context);
   final messenger = ScaffoldMessenger.maybeOf(context);
   Book? found;
+  Audiobook? audiobook;
   try {
+    audiobook = await AudiobookCatalog.instance.book(bookId);
     final result = await sl<FetchBooksUseCase>()(NoParams());
     final books = result.fold((_) => <Book>[], (list) => list);
     for (final b in books) {
-      if (isGurudaariBook(title: b.title, imageUrl: b.imageUrl)) found = b;
+      if (audiobook != null &&
+          audiobook.isWrittenBook(title: b.title, imageUrl: b.imageUrl)) {
+        found = b;
+      }
     }
   } catch (_) {}
-  final page = found == null
+  final page = found == null || audiobook == null
       ? null
-      : audiobookReaderFor(found, openAtSection: bookChapterFor(audioChapter));
+      : audiobookReaderFor(found,
+          openAtSection: audiobook.bookChapterFor(audioChapter));
   if (page == null) {
     messenger?.showSnackBar(const SnackBar(
       content: Text(

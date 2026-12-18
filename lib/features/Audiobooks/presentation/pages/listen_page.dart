@@ -48,7 +48,8 @@ class ListenPage extends StatefulWidget {
   final AudiobookProgressStore? store;
 
   /// Opens the written book ("Read this chapter without audio"). Set by the app.
-  final void Function(BuildContext context, int audioChapter)? onRead;
+  final void Function(BuildContext context, String bookId, int audioChapter)?
+      onRead;
 
   const ListenPage({
     super.key,
@@ -431,7 +432,7 @@ class _ListenPageState extends State<ListenPage>
     final palette = ReadingPalette.of(settings.readingTheme);
     final book = _book;
     final text = _text;
-    final bookChapter = bookChapterFor(_n);
+    final bookChapter = book?.bookChapterFor(_n);
 
     return BlocListener<GlobalAudioPlayerBloc, GlobalAudioPlayerState>(
       listener: (_, s) => _onPlayer(s),
@@ -465,7 +466,7 @@ class _ListenPageState extends State<ListenPage>
           actions: [
             if (bookChapter != null && (widget.onRead != null))
               TextButton.icon(
-                onPressed: () => widget.onRead!(context, _n),
+                onPressed: () => widget.onRead!(context, widget.bookId, _n),
                 icon: const Icon(Icons.menu_book_outlined, size: 22),
                 label: const Text('Read', style: TextStyle(fontSize: 16)),
                 style: TextButton.styleFrom(

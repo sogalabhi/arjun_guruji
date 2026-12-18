@@ -7,6 +7,7 @@ import 'package:arjun_guruji/features/Audiobooks/domain/audiobook_progress.dart'
 import 'package:arjun_guruji/features/Audiobooks/presentation/audiobook_nav.dart';
 import 'package:arjun_guruji/features/Audiobooks/presentation/widgets/audiobook_scaffold.dart';
 import 'package:arjun_guruji/features/Audiobooks/presentation/widgets/ring.dart';
+import 'package:arjun_guruji/features/Audiobooks/presentation/widgets/audiobook_cover.dart';
 import 'package:flutter/material.dart';
 
 /// One audiobook (`/audiobooks/<bookId>`): cover, Continue, and every chapter with
@@ -78,8 +79,7 @@ class _BookBody extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: Image.asset(gurudaariCoverAsset,
-                  width: 100, height: 150, fit: BoxFit.cover),
+              child: AudiobookCover(book: book, width: 100, height: 150),
             ),
             const SizedBox(width: 16),
             Expanded(
