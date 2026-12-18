@@ -1,0 +1,10 @@
+What's new in 2.4.0
+• Audiobooks: listen to Gurudaari with the text following along
+• Search across books, audio, lyrics and Astottara, in English or Kannada
+• Panchang: full daily Panchanga for 69 cities, works offline
+• New Home with today's Panchanga and the next programme
+• Gallery of Guruji's photos
+• One Contact page, and a privacy policy link
+• PDF books reopen where you left off
+• Full posters on events and announcements
+• Better with large text, and bug fixes
