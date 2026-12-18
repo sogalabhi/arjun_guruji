@@ -69,7 +69,7 @@ class _Grid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final photos = result.photos;
-    final columns = MediaQuery.of(context).size.width > 600 ? 4 : 2;
+    final columns = MediaQuery.of(context).size.width > 600 ? 5 : 3;
     return Column(
       children: [
         if (result.isStale)
@@ -78,8 +78,8 @@ class _Grid extends StatelessWidget {
           child: MasonryGridView.count(
             padding: const EdgeInsets.all(8),
             crossAxisCount: columns,
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
+            mainAxisSpacing: 6,
+            crossAxisSpacing: 6,
             itemCount: photos.length,
             itemBuilder: (context, index) => _Tile(
               photo: photos[index],
@@ -175,7 +175,7 @@ class _Loading extends StatelessWidget {
       label: 'Loading photos',
       child: GridView.count(
         padding: const EdgeInsets.all(8),
-        crossAxisCount: MediaQuery.of(context).size.width > 600 ? 4 : 2,
+        crossAxisCount: MediaQuery.of(context).size.width > 600 ? 5 : 3,
         mainAxisSpacing: 8,
         crossAxisSpacing: 8,
         children: List.generate(

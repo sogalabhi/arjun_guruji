@@ -443,7 +443,7 @@ class EventImage extends StatelessWidget {
   }
 }
 
-/// Two-column grid of square photos, built lazily (a festival can have
+/// Grid of square photos, three across on phones, built lazily (a festival can have
 /// a hundred); a tap opens the full-screen viewer.
 class SliverEventPhotoGrid extends StatelessWidget {
   final List<String> photos;
@@ -453,10 +453,10 @@ class SliverEventPhotoGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SliverGrid(
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: MediaQuery.of(context).size.width > 600 ? 5 : 3,
+        mainAxisSpacing: 6,
+        crossAxisSpacing: 6,
       ),
       delegate: SliverChildBuilderDelegate(
         childCount: photos.length,
