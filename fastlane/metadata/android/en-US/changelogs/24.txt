@@ -1,0 +1,5 @@
+What's new in 2.4.1
+• The app is now available in Kannada: tap "ಕನ್ನಡ" on the Home screen, or choose Language in Settings
+• Starts in Kannada on phones set to Kannada
+• Dates and times shown in Kannada when Kannada is chosen
+• Small fixes
