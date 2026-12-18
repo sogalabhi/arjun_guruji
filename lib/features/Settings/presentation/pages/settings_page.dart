@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/notifications/push_permission.dart';
 import '../../../../core/reader/reading_palette.dart';
 import '../../../../core/widgets/gradient_background.dart';
@@ -12,11 +13,17 @@ import '../bloc/settings_event.dart';
 import '../bloc/settings_state.dart';
 import 'package:arjun_guruji/injection_container.dart';
 
+/// The website's privacy page (its /privacy route).
+final Uri privacyPolicyUrl = Uri.parse('https://arjunguruji.vercel.app/privacy');
+
 class SettingsPage extends StatefulWidget {
   /// Notification permission. The app's own unless given (tests do).
   final PushPermissionService? permissions;
 
-  const SettingsPage({super.key, this.permissions});
+  /// Opens a web page in the browser. The phone's own unless given (tests do).
+  final Future<bool> Function(Uri url)? openUrl;
+
+  const SettingsPage({super.key, this.permissions, this.openUrl});
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -89,6 +96,23 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
       action: SnackBarAction(label: 'Open settings', onPressed: _permissions.openSettings),
     ));
   }
+
+  Future<void> _openPrivacyPolicy() async {
+    var opened = false;
+    try {
+      opened = await (widget.openUrl ?? _openInBrowser)(privacyPolicyUrl);
+    } catch (_) {
+      // Told below, like any other page that would not open.
+    }
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Could not open the privacy policy.', style: TextStyle(fontSize: 16)),
+      ));
+    }
+  }
+
+  static Future<bool> _openInBrowser(Uri url) =>
+      launchUrl(url, mode: LaunchMode.externalApplication);
 
   Future<void> _loadPackageInfo() async {
     final info = await PackageInfo.fromPlatform();
@@ -252,6 +276,12 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
                         onTap: () {
                           Share.share('Check out Arjun Guruji app: https://play.google.com/store/apps/details?id=org.snsds.arjunguruji');
                         },
+                      ),
+                      ListTile(
+                        leading: const Icon(Icons.privacy_tip_outlined, color: Colors.teal),
+                        title: const Text('Privacy Policy'),
+                        trailing: const Icon(Icons.open_in_new, size: 20),
+                        onTap: _openPrivacyPolicy,
                       ),
                       ListTile(
                         leading: const Icon(Icons.info, color: Colors.grey),
