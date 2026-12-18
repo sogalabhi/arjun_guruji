@@ -88,16 +88,9 @@ void main() {
       {'full': '/gallery/2.webp'},
     ]);
 
-    test('fetches the website list and saves it', () async {
-      Uri? asked;
-      final repo = GalleryRepository(
-        fetch: (url) async {
-          asked = url;
-          return good;
-        },
-      );
+    test('loads the list and saves it', () async {
+      final repo = GalleryRepository(load: () async => good);
       final result = await repo.load();
-      expect(asked.toString(), 'https://arjunguruji.vercel.app/gallery.json');
       expect(result.source, GallerySource.network);
       expect(result.isStale, isFalse);
       expect(result.photos, hasLength(2));
@@ -110,9 +103,9 @@ void main() {
     });
 
     test('offline: shows the last good list', () async {
-      await GalleryRepository(fetch: (_) async => good).load();
+      await GalleryRepository(load: () async => good).load();
       final result = await GalleryRepository(
-        fetch: (_) async => throw Exception('offline'),
+        load: () async => throw Exception('offline'),
       ).load();
       expect(result.source, GallerySource.saved);
       expect(result.isStale, isTrue);
@@ -121,16 +114,16 @@ void main() {
 
     test('offline with nothing saved: shows the bundled photos', () async {
       final result = await GalleryRepository(
-        fetch: (_) async => throw Exception('offline'),
+        load: () async => throw Exception('offline'),
       ).load();
       expect(result.source, GallerySource.bundled);
       expect(result.photos, bundledGalleryPhotos);
     });
 
     test('a broken or empty list never replaces the saved one', () async {
-      await GalleryRepository(fetch: (_) async => good).load();
+      await GalleryRepository(load: () async => good).load();
       for (final bad in ['<html>404</html>', '{"photos": []}']) {
-        final result = await GalleryRepository(fetch: (_) async => bad).load();
+        final result = await GalleryRepository(load: () async => bad).load();
         expect(result.source, GallerySource.saved, reason: bad);
         expect(result.photos, hasLength(2));
       }
@@ -147,7 +140,7 @@ void main() {
         GalleryRepository.cacheKey: 'garbage',
       });
       final result = await GalleryRepository(
-        fetch: (_) async => throw Exception('offline'),
+        load: () async => throw Exception('offline'),
       ).load();
       expect(result.source, GallerySource.bundled);
     });

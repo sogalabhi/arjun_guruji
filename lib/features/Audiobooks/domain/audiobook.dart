@@ -67,9 +67,6 @@ class Audiobook {
   /// chapter; later audio chapters are audio only. Null: no limit.
   final int? lastBookChapter;
 
-  /// Where the chapter timing files are on the website, when they are there.
-  final Uri? timingBase;
-
   const Audiobook({
     required this.id,
     required this.title,
@@ -80,7 +77,6 @@ class Audiobook {
     this.writtenBook,
     this.bookChapterOffset = 1,
     this.lastBookChapter,
-    this.timingBase,
   });
 
   /// The written book's chapter (1-based) for audio chapter [n], or null when
@@ -151,7 +147,7 @@ int? bookChapterFor(int n) => n + 1 <= _lastBookChapter ? n + 1 : null;
 /// Gurudaari's audio chapter for a written chapter (see [Audiobook.audioChapterFor]).
 int audioChapterFor(int bookChapter) => bookChapter - 1;
 
-/// Gurudaari as the app knows it before the website's list has loaded.
+/// Gurudaari as the app knows it before the list has loaded.
 const String gurudaariTitle = 'ಗುರುದಾರಿ';
 const String gurudaariSubtitle = 'ಶ್ರೀ ಅರ್ಜುನ ಗುರೂಜಿಯವರ ಚರಿತ್ರೆ';
 const int gurudaariLastBookChapter = _lastBookChapter;

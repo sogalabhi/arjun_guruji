@@ -43,15 +43,10 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  test('reads every book from the website list and keeps a copy', () async {
-    final asked = <Uri>[];
-    final catalog = AudiobookCatalog(fetch: (url) async {
-      asked.add(url);
-      return _index;
-    });
+  test('reads every book from the list and keeps a copy', () async {
+    final catalog = AudiobookCatalog(load: () async => _index);
     final books = await catalog.books();
     expect(books.map((b) => b.id), ['gurudaari', 'laghugurucharitre']);
-    expect(asked.single, audiobookIndexUrl);
     final laghu = books[1];
     expect(laghu.coverAsset, isNull);
     expect(laghu.coverUrl, 'https://example.org/laghu.jpg');
@@ -65,45 +60,52 @@ void main() {
 
   test('offline: uses the saved list, then the bundled Gurudaari', () async {
     SharedPreferences.setMockInitialValues({AudiobookCatalog.indexKey: _index});
-    final saved = AudiobookCatalog(fetch: (_) async => throw Exception('offline'));
+    final saved = AudiobookCatalog(load: () async => throw Exception('offline'));
     expect((await saved.books()).length, 2);
 
     SharedPreferences.setMockInitialValues({});
-    final none = AudiobookCatalog(fetch: (_) async => throw Exception('offline'));
+    final none = AudiobookCatalog(load: () async => throw Exception('offline'));
     final books = await none.books();
     expect(books.single.id, 'gurudaari');
     expect(books.single.chapters.length, 38);
   });
 
-  test('a new book gets its timing files from the website, then from the saved copy', () async {
-    var online = true;
+  test('a new book gets its timing files from Storage, then from the saved copy', () async {
     final asked = <Uri>[];
-    final catalog = AudiobookCatalog(fetch: (url) async {
-      asked.add(url);
-      if (!online) throw Exception('offline');
-      return url.path.endsWith('index.json') ? _index : _timing;
-    });
+    final catalog = AudiobookCatalog(
+      load: () async => _index,
+      fetch: (url) async {
+        asked.add(url);
+        return _timing;
+      },
+    );
     final text = await catalog.chapterText('laghugurucharitre', 1);
     expect(text!.segments.single.text, 'ಒಂದು ವಾಕ್ಯ.');
-    expect(asked.last.toString(), 'https://arjunguruji.vercel.app/audiobooks/laghugurucharitre/chap1.json');
+    expect(asked.last.toString(),
+        'https://firebasestorage.googleapis.com/v0/b/arjun-guruji-app.appspot.com/o/Audiobooks%2Flaghugurucharitre%2Fchap1.json?alt=media');
 
-    online = false;
-    final again = AudiobookCatalog(fetch: (url) async => url.path.endsWith('index.json') ? _index : throw Exception('offline'));
+    final again = AudiobookCatalog(
+      load: () async => _index,
+      fetch: (_) async => throw Exception('offline'),
+    );
     expect((await again.chapterText('laghugurucharitre', 1))!.segments, isNotEmpty);
   });
 
   test('Gurudaari timings come from the app, with no download', () async {
     final asked = <Uri>[];
-    final catalog = AudiobookCatalog(fetch: (url) async {
-      asked.add(url);
-      return _index;
-    });
+    final catalog = AudiobookCatalog(
+      load: () async => _index,
+      fetch: (url) async {
+        asked.add(url);
+        return _timing;
+      },
+    );
     expect((await catalog.chapterText('gurudaari', 0))!.segments, isNotEmpty);
-    expect(asked, [audiobookIndexUrl]);
+    expect(asked, isEmpty);
   });
 
   test('written-book links follow each book\'s chapter numbering', () async {
-    final catalog = AudiobookCatalog(fetch: (_) async => _index);
+    final catalog = AudiobookCatalog(load: () async => _index);
     // Before the list loads, only Gurudaari is known.
     expect(catalog.forWrittenBook(title: 'ಲಘು ಗುರುಚರಿತ್ರೆ'), isNull);
     expect(catalog.forWrittenBook(title: 'ಗುರುದಾರಿ')!.id, 'gurudaari');

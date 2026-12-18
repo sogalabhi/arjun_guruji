@@ -4,6 +4,7 @@ import 'package:arjun_guruji/features/Audiobooks/domain/audiobook.dart';
 import 'package:arjun_guruji/features/Audiobooks/domain/segments.dart';
 import 'package:arjun_guruji/features/Gallery/data/gallery_repository.dart'
     show TextFetcher, fetchTextWithDio;
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -14,37 +15,73 @@ class ChapterText {
   const ChapterText(this.chapter, this.segments);
 }
 
-/// The audiobook list on the website: every book, its chapters and where its
-/// files are. Adding a book there adds it to the app, with no app update.
-final Uri audiobookIndexUrl =
-    Uri.parse('https://arjunguruji.vercel.app/audiobooks/index.json');
+/// Gets the audiobook list as JSON: `{"books": [{id, title, subtitle, cover,
+/// writtenBook, bookChapterOffset, lastBookChapter, chapters: [...]}]}`.
+typedef AudiobookListLoader = Future<String> Function();
+
+/// The audiobook list from Firestore: the `Audiobooks` collection, one
+/// document per book (its id is the book id), hidden ones left out, in
+/// `order`. Adding a book there adds it to the app, with no app update.
+Future<String> loadAudiobooksFromFirestore() async {
+  final snap = await FirebaseFirestore.instance
+      .collection('Audiobooks')
+      .get()
+      .timeout(const Duration(seconds: 12));
+  final docs = [
+    for (final d in snap.docs)
+      if (d.data()['visible'] != false && d.data()['chapters'] is List)
+        {...d.data(), 'id': d.id},
+  ]..sort((a, b) =>
+      ((a['order'] as num?) ?? 0).compareTo((b['order'] as num?) ?? 0));
+  return jsonEncode({
+    'books': [
+      for (final d in docs)
+        {
+          for (final k in const [
+            'id',
+            'title',
+            'subtitle',
+            'cover',
+            'writtenBook',
+            'bookChapterOffset',
+            'lastBookChapter',
+            'chapters',
+          ])
+            if (d[k] != null) k: d[k],
+        },
+    ],
+  });
+}
 
 /// Reads the audiobook list and chapter timings. The app's catalogue
-/// ([instance]) gets them from the website and keeps the last good copy; with
+/// ([instance]) gets the list from Firestore and the timing files from
+/// Storage (`Audiobooks/<id>/`), keeping the last good copy of each; with
 /// neither, it uses the Gurudaari copy bundled in `assets/audiobooks/`. A
-/// catalogue made without [fetch] (as in tests) reads only the bundled copy.
+/// catalogue made without [load] (as in tests) reads only the bundled copy.
 class AudiobookCatalog {
   final AssetBundle _bundle;
   final String _folder;
+  final AudiobookListLoader? _load;
   final TextFetcher? _fetch;
   final Future<SharedPreferences> Function() _prefs;
-  final Uri _indexUrl;
 
   AudiobookCatalog({
     AssetBundle? bundle,
     String folder = 'assets/audiobooks/gurudaari',
+    AudiobookListLoader? load,
     TextFetcher? fetch,
     Future<SharedPreferences> Function()? prefs,
-    Uri? indexUrl,
   })  : _bundle = bundle ?? rootBundle,
         _folder = folder,
+        _load = load,
         _fetch = fetch,
-        _prefs = prefs ?? SharedPreferences.getInstance,
-        _indexUrl = indexUrl ?? audiobookIndexUrl;
+        _prefs = prefs ?? SharedPreferences.getInstance;
 
   /// The app's catalogue. Tests can build their own.
-  static final AudiobookCatalog instance =
-      AudiobookCatalog(fetch: fetchTextWithDio);
+  static final AudiobookCatalog instance = AudiobookCatalog(
+    load: loadAudiobooksFromFirestore,
+    fetch: fetchTextWithDio,
+  );
 
   static const String gurudaariId = 'gurudaari';
   static const String gurudaariSubtitle = 'ಶ್ರೀ ಅರ್ಜುನ ಗುರೂಜಿಯವರ ಚರಿತ್ರೆ';
@@ -99,18 +136,17 @@ class AudiobookCatalog {
   }
 
   Future<List<Audiobook>> _loadList() async {
-    final fetch = _fetch;
-    if (fetch != null) {
+    final load = _load;
+    if (load != null) {
       try {
-        final text =
-            await fetch(_indexUrl).timeout(const Duration(seconds: 10));
+        final text = await load().timeout(const Duration(seconds: 15));
         final books = parseIndex(text);
         if (books.isNotEmpty) {
           await (await _prefs()).setString(indexKey, text);
           return books;
         }
       } catch (_) {
-        // Offline, or the site is down: use the saved list.
+        // Offline: use the saved list.
       }
       try {
         final saved = (await _prefs()).getString(indexKey);
@@ -123,7 +159,7 @@ class AudiobookCatalog {
     return [await _bundledGurudaari()];
   }
 
-  /// Reads the website's list (see [audiobookIndexUrl]).
+  /// Reads the list (see [AudiobookListLoader]).
   List<Audiobook> parseIndex(String text) {
     final json = jsonDecode(text) as Map<String, dynamic>;
     return [
@@ -144,7 +180,6 @@ class AudiobookCatalog {
       writtenBook: (written == null || written.trim().isEmpty) ? null : written,
       bookChapterOffset: (b['bookChapterOffset'] as num?)?.toInt() ?? 1,
       lastBookChapter: (b['lastBookChapter'] as num?)?.toInt(),
-      timingBase: _indexUrl.resolve('$id/'),
       chapters: [
         for (final c in b['chapters'] as List) _chapterFromJson(c as Map),
       ],
@@ -198,7 +233,7 @@ class AudiobookCatalog {
     ]);
   }
 
-  /// Gurudaari's bundled file first (no download), then the website, then the
+  /// Gurudaari's bundled file first (no download), then Storage, then the
   /// copy saved the last time it downloaded.
   Future<String> _timingText(Audiobook b, String file) async {
     if (b.id == gurudaariId) {
@@ -207,13 +242,12 @@ class AudiobookCatalog {
       } catch (_) {}
     }
     final fetch = _fetch;
-    final base = b.timingBase;
-    if (fetch == null || base == null) {
+    if (fetch == null) {
       throw StateError('No timing file for ${b.id}/$file');
     }
     final key = timingKey(b.id, file);
     try {
-      final text = await fetch(base.resolve(file));
+      final text = await fetch(Uri.parse(audiobookAudioUrl(b.id, file)));
       jsonDecode(text); // only keep a file that reads
       await (await _prefs()).setString(key, text);
       return text;

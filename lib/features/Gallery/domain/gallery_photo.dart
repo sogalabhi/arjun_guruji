@@ -1,8 +1,7 @@
 import 'dart:convert';
 
-/// The website that publishes the photo list (`/gallery.json`).
+/// Relative photo paths in a list are read against this address.
 final Uri gallerySite = Uri.parse('https://arjunguruji.vercel.app/');
-final Uri galleryListUrl = gallerySite.resolve('/gallery.json');
 
 /// One photo. For a bundled photo [full] and [thumb] are asset paths
 /// (`assets/img1.jpeg`); otherwise they are absolute web addresses.
@@ -111,7 +110,7 @@ int _size(Object? v) {
 
 String _text(Object? v) => v is String ? v.trim() : '';
 
-/// Reads the website's `gallery.json` text into photos. Addresses starting
+/// Reads the photo list (`{"photos": [...]}`) into photos. Addresses starting
 /// with `/` (or any relative path) are resolved against [base]. Entries
 /// without a usable `full` address are skipped; a missing `thumb` falls back
 /// to the full photo. Throws [FormatException] when the document is not

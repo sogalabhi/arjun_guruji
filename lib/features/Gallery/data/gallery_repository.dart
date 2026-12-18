@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:arjun_guruji/features/Gallery/domain/gallery_photo.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -19,7 +22,7 @@ class GalleryResult {
   final GallerySource source;
   const GalleryResult(this.photos, this.source);
 
-  /// True when the list may be older than the website's.
+  /// True when the list may be older than the one in Firestore.
   bool get isStale => source != GallerySource.network;
 }
 
@@ -44,26 +47,54 @@ Future<String> fetchTextWithDio(Uri url) async {
   return body;
 }
 
-/// Loads the photo list from the website, remembers the last good one, and
-/// falls back to it (then to the bundled photos) when the fetch fails.
-class GalleryRepository {
-  static const cacheKey = 'gallery_list_v1';
+/// Gets the photo list as JSON (`{"photos": [{full, thumb, width, height, caption}]}`).
+typedef GalleryListLoader = Future<String> Function();
 
-  final TextFetcher _fetch;
+/// The photo list from Firestore: the `Gallery` collection, one document per
+/// photo ({full, thumb, width, height, caption, order}), the images in Storage.
+Future<String> loadGalleryFromFirestore() async {
+  final snap = await FirebaseFirestore.instance
+      .collection('Gallery')
+      .get()
+      .timeout(const Duration(seconds: 12));
+  final docs = [
+    for (final d in snap.docs)
+      if (d.data()['full'] is String) d.data(),
+  ]..sort((a, b) => ((a['order'] as num?) ?? 0).compareTo((b['order'] as num?) ?? 0));
+  return jsonEncode({
+    'photos': [
+      for (final d in docs)
+        {
+          'full': d['full'],
+          'thumb': d['thumb'] ?? d['full'],
+          'width': (d['width'] as num?)?.toInt() ?? 0,
+          'height': (d['height'] as num?)?.toInt() ?? 0,
+          'caption': d['caption'] ?? '',
+        },
+    ],
+  });
+}
+
+/// Loads the photo list from Firestore, remembers the last good one, and
+/// falls back to it (then to the bundled photos) when loading fails.
+class GalleryRepository {
+  static const cacheKey = 'gallery_list_v2';
+
+  final GalleryListLoader _load;
   final Future<SharedPreferences> Function() _prefs;
   final List<GalleryPhoto> _bundled;
 
   GalleryRepository({
-    TextFetcher? fetch,
+    GalleryListLoader? load,
     Future<SharedPreferences> Function()? prefs,
     List<GalleryPhoto> bundled = bundledGalleryPhotos,
-  })  : _fetch = fetch ?? fetchTextWithDio,
+  })  : _load = load ?? loadGalleryFromFirestore,
         _prefs = prefs ?? SharedPreferences.getInstance,
         _bundled = bundled;
 
   Future<GalleryResult> load() async {
     try {
-      final text = await _fetch(galleryListUrl);
+      final text = await _load();
       final photos = parseGalleryJson(text);
       if (photos.isEmpty) {
         throw const FormatException('The gallery list is empty');
