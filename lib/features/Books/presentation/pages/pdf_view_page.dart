@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:arjun_guruji/features/Books/data/pdf_page_store.dart';
 import 'package:arjun_guruji/features/Books/domain/entity/book.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pdfview/flutter_pdfview.dart';
@@ -11,7 +12,10 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 class PDFViewerPage extends StatefulWidget {
   final Book book;
 
-  const PDFViewerPage({super.key, required this.book});
+  /// Where the last page is remembered. The app's own unless given (tests do).
+  final PdfPageStore? pageStore;
+
+  const PDFViewerPage({super.key, required this.book, this.pageStore});
 
   @override
   PdfViewerPageState createState() => PdfViewerPageState();
@@ -27,10 +31,48 @@ class PdfViewerPageState extends State<PDFViewerPage> {
   double _downloadProgress = 0.0;
   bool _isDownloading = false;
 
+  late final PdfPageStore _pageStore = widget.pageStore ?? PdfPageStore();
+
+  /// The page the book was left on, 0-based. The view opens there.
+  int _startPage = 0;
+
+  /// True from opening until the view reports the saved page. Some platforms
+  /// report page 0 first while they jump, which must not replace the saved one.
+  bool _awaitingStart = false;
+
   @override
   void initState() {
     super.initState();
-    showOrStreamPDF();
+    _openAtSavedPage();
+  }
+
+  Future<void> _openAtSavedPage() async {
+    final saved = await _pageStore.load(widget.book.title);
+    if (!mounted) return;
+    _startPage = saved;
+    _awaitingStart = saved > 0;
+    setState(() => _currentPage = saved);
+    await showOrStreamPDF();
+  }
+
+  /// The view reports a page, from reading or from the slider. Remember it,
+  /// except for a jump that has not reached the saved page yet.
+  void _pageChanged(int page, int total) {
+    setState(() {
+      _currentPage = page;
+      _totalPages = total;
+    });
+    if (_awaitingStart) {
+      if (page != _startPage) return;
+      _awaitingStart = false;
+    }
+    _pageStore.save(widget.book.title, page);
+  }
+
+  /// A page chosen by hand: from now on every page is remembered.
+  void _goTo(int page) {
+    _awaitingStart = false;
+    _pdfController?.setPage(page);
   }
 
   @override
@@ -234,9 +276,7 @@ class PdfViewerPageState extends State<PDFViewerPage> {
                                   (_totalPages > 0 ? _totalPages - 1 : 1)
                                       .toDouble()),
                               onChanged: (value) {
-                                if (_pdfController != null) {
-                                  _pdfController!.setPage(value.toInt());
-                                }
+                                _goTo(value.toInt());
                               },
                             ),
                           ),
@@ -267,9 +307,8 @@ class PdfViewerPageState extends State<PDFViewerPage> {
                               final page = int.tryParse(_jumpController.text);
                               if (page != null &&
                                   page > 0 &&
-                                  page <= _totalPages &&
-                                  _pdfController != null) {
-                                _pdfController!.setPage(page - 1);
+                                  page <= _totalPages) {
+                                _goTo(page - 1);
                               }
                             },
                             style: ElevatedButton.styleFrom(
@@ -289,20 +328,21 @@ class PdfViewerPageState extends State<PDFViewerPage> {
                         swipeHorizontal: false,
                         autoSpacing: true,
                         pageFling: true,
+                        defaultPage: _startPage,
                         onRender: (pages) {
                           setState(() {
                             _totalPages = pages ?? 0;
+                            // A book now shorter than the saved page opens on its last page.
+                            if (_totalPages > 0 && _startPage >= _totalPages) {
+                              _startPage = _totalPages - 1;
+                            }
                           });
                         },
                         onViewCreated: (controller) {
                           _pdfController = controller;
                         },
-                        onPageChanged: (page, total) {
-                          setState(() {
-                            _currentPage = page ?? 0;
-                            _totalPages = total ?? _totalPages;
-                          });
-                        },
+                        onPageChanged: (page, total) =>
+                            _pageChanged(page ?? 0, total ?? _totalPages),
                       ),
                     ),
                   ],
