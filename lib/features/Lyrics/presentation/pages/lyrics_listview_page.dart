@@ -104,6 +104,8 @@ class LyricsListPageState extends State<LyricsListPage> {
                                   width: 48,
                                   height: 48,
                                   fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) =>
+                                      const SizedBox(width: 48, height: 48),
                                 ),
                                 title: Text(
                                   data.title,

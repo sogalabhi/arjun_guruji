@@ -180,6 +180,9 @@ class AllLyricsPageState extends State<AllLyricsPage> {
                                         Image.network(
                                           lyricsCategoryImage(category),
                                           fit: BoxFit.cover,
+                                          errorBuilder: (_, __, ___) =>
+                                              const ColoredBox(
+                                                  color: Color(0xFF332FFF)),
                                         ),
                                         Container(
                                           decoration: BoxDecoration(

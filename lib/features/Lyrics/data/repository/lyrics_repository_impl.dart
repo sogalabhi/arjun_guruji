@@ -62,4 +62,16 @@ class LyricsRepositoryImpl implements LyricsRepository {
       return Left(e.toString());
     }
   }
+
+  @override
+  List<Lyrics> getCachedLyrics() {
+    try {
+      return Hive.box<LyricsModel>('lyricsBox')
+          .values
+          .map((model) => LyricsModel.toEntity(model))
+          .toList();
+    } catch (_) {
+      return const [];
+    }
+  }
 }

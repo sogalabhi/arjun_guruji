@@ -3,4 +3,7 @@ import 'package:dartz/dartz.dart';
 
 abstract class LyricsRepository {
   Future<Either<String, List<Lyrics>>> fetchAllLyrics();
+
+  /// What was saved on this phone by the last load; empty if nothing yet.
+  List<Lyrics> getCachedLyrics();
 }
