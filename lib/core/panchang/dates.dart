@@ -1,6 +1,9 @@
 /// Date helpers of the website's `dates.js` (all calendar days are IST).
 library;
 
+import 'package:arjun_guruji/core/i18n/format.dart';
+import 'package:arjun_guruji/core/i18n/tr.dart';
+
 const int msPerDay = 86400000;
 const int istMs = 19800000;
 const String minDateKey = '1900-01-01';
@@ -30,11 +33,10 @@ bool validDate(String key) => dateMillis(key) != null && key.compareTo(minDateKe
 
 String addDays(String key, int days) => dateKeyOf(dateMillis(key)! + days * msPerDay);
 
-/// "6:29 AM" for [ms] in IST, or "—".
-String formatTime(num? ms) {
+/// "6:29 AM" ("ಬೆಳಿಗ್ಗೆ 6:29" in Kannada) for [ms] in IST, or "—".
+String formatTime(num? ms, [Tr tr = Tr.en]) {
   if (ms == null || !ms.isFinite) return '—';
-  final d = DateTime.fromMillisecondsSinceEpoch(ms.floor() + istMs, isUtc: true);
-  return '${d.hour % 12 == 0 ? 12 : d.hour % 12}:${_two(d.minute)} ${d.hour >= 12 ? 'PM' : 'AM'}';
+  return formatClock(tr, ms.floor() + istMs);
 }
 
-String formatPeriod(num? start, num? end) => '${formatTime(start)} – ${formatTime(end)}';
+String formatPeriod(num? start, num? end, [Tr tr = Tr.en]) => '${formatTime(start, tr)} – ${formatTime(end, tr)}';

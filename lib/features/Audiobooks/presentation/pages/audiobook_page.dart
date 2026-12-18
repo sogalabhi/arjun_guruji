@@ -9,6 +9,7 @@ import 'package:arjun_guruji/features/Audiobooks/presentation/widgets/audiobook_
 import 'package:arjun_guruji/features/Audiobooks/presentation/widgets/ring.dart';
 import 'package:arjun_guruji/features/Audiobooks/presentation/widgets/audiobook_cover.dart';
 import 'package:flutter/material.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 /// One audiobook (`/audiobooks/<bookId>`): cover, Continue, and every chapter with
 /// a ring that fills as it is heard.
@@ -34,18 +35,18 @@ class _AudiobookPageState extends State<AudiobookPage> {
       future: _book,
       builder: (context, snap) {
         final book = snap.data;
-        final title = book?.title ?? 'Audiobooks';
+        final title = book?.title ?? context.tr('nav.audiobooks');
         Widget body;
         if (snap.hasError) {
           body = AudiobookMessage(
-            text: "Couldn't open this audiobook.",
+            text: context.tr('ab.openBookError'),
             onRetry: () =>
                 setState(() => _book = _deps.catalog.book(widget.bookId)),
           );
         } else if (snap.connectionState != ConnectionState.done) {
           body = const Center(child: CircularProgressIndicator());
         } else if (book == null) {
-          body = const AudiobookMessage(text: 'Audiobook not found');
+          body = AudiobookMessage(text: context.tr('ab.notFound'));
         } else {
           body = AnimatedBuilder(
             animation: _deps.store,
@@ -86,12 +87,12 @@ class _BookBody extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('AUDIOBOOK',
+                  Text(context.tr('ab.label').toUpperCase(),
                       style: TextStyle(
                           color: Brand.yellow,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          letterSpacing: 1.4)),
+                          letterSpacing: context.tr.isKannada ? 0 : 1.4)),
                   Text(book.title,
                       style: const TextStyle(
                           fontFamily: 'notosanskannada',
@@ -105,7 +106,7 @@ class _BookBody extends StatelessWidget {
                           fontSize: 16)),
                   const SizedBox(height: 4),
                   Text(
-                    '${book.chapters.length} chapters · ${lengthLabel(book.totalLength)}',
+                    context.tr('ab.chapterCount', {'n': book.chapters.length, 'length': lengthLabel(book.totalLength, context.tr)}),
                     style: const TextStyle(color: Colors.white70, fontSize: 14),
                   ),
                 ],
@@ -141,8 +142,8 @@ class _BookBody extends StatelessWidget {
                         children: [
                           Text(
                               resume == null
-                                  ? 'Start listening'
-                                  : 'Continue listening',
+                                  ? context.tr('ab.start')
+                                  : context.tr('ab.continue'),
                               style: const TextStyle(
                                   color: Brand.navy,
                                   fontSize: 18,
@@ -150,7 +151,10 @@ class _BookBody extends StatelessWidget {
                           Text(
                             resume == null
                                 ? first.title
-                                : 'Chapter ${target.n} · ${formatTime(Duration(seconds: (target.duration - resume.position).round()))} left',
+                                : context.tr('ab.chapterLeft', {
+                                    'n': target.n,
+                                    'time': formatTime(Duration(seconds: (target.duration - resume.position).round())),
+                                  }),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -167,14 +171,14 @@ class _BookBody extends StatelessWidget {
             ),
           ),
         ),
-        const Padding(
-          padding: EdgeInsets.only(top: 24, bottom: 8),
-          child: Text('CHAPTERS',
+        Padding(
+          padding: const EdgeInsets.only(top: 24, bottom: 8),
+          child: Text(context.tr('ab.chapters').toUpperCase(),
               style: TextStyle(
                   color: Colors.white70,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  letterSpacing: 1.4)),
+                  letterSpacing: context.tr.isKannada ? 0 : 1.4)),
         ),
         for (final c in book.chapters)
           _ChapterRow(
@@ -206,14 +210,15 @@ class _ChapterRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final pos = progress.of(chapter.n);
     final heard = isHeard(pos, chapter.duration);
+    final tr = context.tr;
     final status = heard
-        ? 'Heard'
+        ? tr('ab.heard')
         : pos > 0
-            ? '${formatTime(Duration(seconds: (chapter.duration - pos).round()))} left'
+            ? tr('ab.left', {'time': formatTime(Duration(seconds: (chapter.duration - pos).round()))})
             : formatTime(chapter.length);
     return Semantics(
       button: true,
-      label: 'Chapter ${chapter.n}, ${chapter.title}, $status',
+      label: tr('ab.rowSr', {'n': chapter.n, 'title': chapter.title, 'status': status}),
       excludeSemantics: true,
       child: InkWell(
         onTap: () => openListen(context, book.id, chapter.n, deps: deps),

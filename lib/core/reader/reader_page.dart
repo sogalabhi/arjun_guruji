@@ -19,6 +19,7 @@ import 'reader_search.dart';
 import 'reader_widgets.dart';
 import 'reading_palette.dart';
 import 'section_parser.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 /// The text sizes A- / A+ step through.
 const readerFontSteps = [16.0, 18.0, 20.0, 22.0, 25.0, 28.0, 32.0];
@@ -27,10 +28,10 @@ const readerFontSteps = [16.0, 18.0, 20.0, 22.0, 25.0, 28.0, 32.0];
 const _readingLine = 0.3;
 
 const _themeCycle = ['light', 'sepia', 'dark'];
-const _themeNames = {
-  'light': 'Light background',
-  'sepia': 'Sepia background',
-  'dark': 'Dark background',
+const _themeNameKeys = {
+  'light': 'reader.theme.light',
+  'sepia': 'reader.theme.sepia',
+  'dark': 'reader.theme.dark',
 };
 
 /// A place the next layout should confirm: section [index], [r] of the way
@@ -97,8 +98,8 @@ class ReaderPage extends StatefulWidget {
 
 class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin {
   late final List<ReaderSection> _sections = widget.chapters == null
-      ? parseSections(widget.content)
-      : parseChapters(widget.chapters!);
+      ? parseSections(widget.content, LanguageScope.read(context))
+      : parseChapters(widget.chapters!, LanguageScope.read(context));
   late final bool _multi = _sections.length >= 2;
   late final SectionWeights _weights = SectionWeights.of(_sections);
   late final ReaderPositionStore _store;
@@ -542,7 +543,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin {
   void _cycleTheme(String current) {
     final next = _themeCycle[(_themeCycle.indexOf(current) + 1) % 3];
     context.read<SettingsBloc>().add(UpdateTheme(next));
-    _showToast(_themeNames[next]!);
+    _showToast(context.tr(_themeNameKeys[next]!));
   }
 
   int _nearestStep(double size) {
@@ -559,7 +560,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin {
   void _stepFont(double size, int by) {
     final k = (_nearestStep(size) + by).clamp(0, readerFontSteps.length - 1);
     context.read<SettingsBloc>().add(UpdateFontSize(readerFontSteps[k]));
-    _showToast('Text size ${k + 1} of ${readerFontSteps.length}');
+    _showToast(context.tr('reader.textSize', {'n': k + 1, 'm': readerFontSteps.length}));
   }
 
   Future<void> _openSearch(ReadingPalette palette) async {
@@ -744,7 +745,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin {
         children: [
           Icon(Icons.error_outline, color: p.muted, size: 40),
           const SizedBox(height: 8),
-          Text('Failed to load content',
+          Text(context.tr('reader.failed'),
               style: TextStyle(color: p.ink, fontSize: 16)),
           const SizedBox(height: 8),
           ElevatedButton(
@@ -753,7 +754,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin {
               foregroundColor: p.onAccent,
             ),
             onPressed: () => setState(() {}),
-            child: const Text('Retry'),
+            child: Text(context.tr('common.retry')),
           ),
         ],
       ),
@@ -847,8 +848,8 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin {
                         NextCard(
                           palette: p,
                           label: _sections[i + 1].label == null
-                              ? 'Next'
-                              : 'Next · ${_sections[i + 1].label}',
+                              ? context.tr('common.next')
+                              : context.tr('reader.nextPlace', {'place': _sections[i + 1].label}),
                           title: _sections[i + 1].title,
                           icon: Icons.chevron_right,
                           onTap: () => _goTo(i + 1),
@@ -856,8 +857,8 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin {
                       else
                         NextCard(
                           palette: p,
-                          label: 'End of book',
-                          title: 'Back to contents',
+                          label: context.tr('reader.endOfBook'),
+                          title: context.tr('reader.backToContents'),
                           icon: Icons.keyboard_arrow_up,
                           onTap: _openContents,
                         ),

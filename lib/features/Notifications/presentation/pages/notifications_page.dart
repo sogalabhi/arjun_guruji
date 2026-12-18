@@ -17,11 +17,8 @@ import 'package:shimmer/shimmer.dart';
 import '../bloc/notification_bloc.dart';
 import '../bloc/notification_event.dart';
 import '../bloc/notification_state.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
-const String emptyTitle = 'No announcements yet';
-const String emptyHint = 'New programmes and notices will appear here.';
-const String errorText =
-    "Couldn't load announcements. Check your internet and try again.";
 
 /// Announcements, newest first, grouped Today / This week / Earlier.
 /// Opening the page marks them all as read.
@@ -101,16 +98,16 @@ class _NotificationsPageState extends State<NotificationsPage> {
     return BlocProvider.value(
       value: _bloc,
       child: Scaffold(
-        appBar: const GradientAppBar(title: 'Announcements'),
+        appBar: GradientAppBar(title: context.tr('home.announcements')),
         body: GradientBackground(
           child: BlocConsumer<NotificationBloc, NotificationState>(
             listener: (context, state) {
               if (state is NotificationLoaded) {
                 _onLoaded(state.notifications);
                 if (state.refreshFailed) {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                    content: Text("Couldn't refresh. Showing the last list.",
-                        style: TextStyle(fontSize: 16)),
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(context.tr('notices.refreshFailed'),
+                        style: const TextStyle(fontSize: 16)),
                   ));
                 }
               }
@@ -150,14 +147,14 @@ class _NotificationsPageState extends State<NotificationsPage> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             children: [
               for (final group in groups) ...[
-                _GroupHeader(group.label),
+                _GroupHeader(groupTitle(group.label, context.tr)),
                 for (final n in group.items)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: _NoticeCard(
                       notification: n,
                       isNew: _newIds.contains(n.id),
-                      when: relativeTime(n.dateTime, now),
+                      when: relativeTime(n.dateTime, now, context.tr),
                       onOpen: n.onTapLink == null ? null : () => _open(n),
                       onEnlarge: n.image == null ? null : () => _enlarge(n.image!),
                     ),
@@ -237,9 +234,9 @@ class _NoticeCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 6),
-                    const Text(
-                      'New',
-                      style: TextStyle(
+                    Text(
+                      context.tr('notices.new'),
+                      style: const TextStyle(
                         color: Brand.royal,
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
@@ -291,7 +288,7 @@ class _NoticeCard extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: onOpen,
                     icon: const Icon(Icons.open_in_new),
-                    label: const Text('Open'),
+                    label: Text(context.tr('common.open')),
                     style: FilledButton.styleFrom(
                       backgroundColor: Brand.royal,
                       foregroundColor: Colors.white,
@@ -318,7 +315,7 @@ class _Photo extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Photo. Double tap to see it full screen',
+      label: context.tr('notices.photoSr'),
       excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,
@@ -353,13 +350,13 @@ class _Photo extends StatelessWidget {
                     color: Brand.navy.withAlpha(200),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.zoom_in, color: Colors.white, size: 20),
-                      SizedBox(width: 4),
-                      Text('Enlarge',
-                          style: TextStyle(color: Colors.white, fontSize: 14)),
+                      const Icon(Icons.zoom_in, color: Colors.white, size: 20),
+                      const SizedBox(width: 4),
+                      Text(context.tr('notices.enlarge'),
+                          style: const TextStyle(color: Colors.white, fontSize: 14)),
                     ],
                   ),
                 ),
@@ -405,21 +402,21 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
+    return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.notifications_none, color: Brand.yellow, size: 64),
-        SizedBox(height: 16),
+        const Icon(Icons.notifications_none, color: Brand.yellow, size: 64),
+        const SizedBox(height: 16),
         Text(
-          emptyTitle,
+          context.tr('notices.emptyTitle'),
           textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
+          style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
         ),
-        SizedBox(height: 8),
+        const SizedBox(height: 8),
         Text(
-          emptyHint,
+          context.tr('notices.emptyHint'),
           textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.white70, fontSize: 16, height: 1.4),
+          style: const TextStyle(color: Colors.white70, fontSize: 16, height: 1.4),
         ),
       ],
     );
@@ -437,16 +434,16 @@ class _ErrorState extends StatelessWidget {
       children: [
         const Icon(Icons.cloud_off, color: Brand.yellow, size: 64),
         const SizedBox(height: 16),
-        const Text(
-          errorText,
+        Text(
+          context.tr('notices.error'),
           textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.white, fontSize: 18, height: 1.4),
+          style: const TextStyle(color: Colors.white, fontSize: 18, height: 1.4),
         ),
         const SizedBox(height: 20),
         FilledButton.icon(
           onPressed: onRetry,
           icon: const Icon(Icons.refresh),
-          label: const Text('Try again'),
+          label: Text(context.tr('common.tryAgain')),
           style: FilledButton.styleFrom(
             backgroundColor: Brand.yellow,
             foregroundColor: Brand.navy,
@@ -529,7 +526,7 @@ class _LoadingSkeleton extends StatelessWidget {
         );
 
     return Semantics(
-      label: 'Loading announcements',
+      label: context.tr('notices.loadingSr'),
       child: ExcludeSemantics(
         child: Align(
           alignment: Alignment.topCenter,

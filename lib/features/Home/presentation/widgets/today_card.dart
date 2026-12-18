@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:arjun_guruji/core/motion/motion.dart';
+import 'package:arjun_guruji/core/i18n/format.dart' as i18n;
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
+import 'package:arjun_guruji/core/i18n/tr.dart';
 import 'package:arjun_guruji/core/panchang/cities.dart';
 import 'package:arjun_guruji/core/panchang/dates.dart' as pd;
 import 'package:arjun_guruji/core/panchang/kannada.dart';
@@ -109,7 +112,10 @@ class _TodayCardState extends State<TodayCard> {
     final nowMs = _now.millisecondsSinceEpoch;
     final dateKey = pd.dateKeyOf(nowMs);
     final ist = DateTime.fromMillisecondsSinceEpoch(nowMs + istMs, isUtc: true);
-    final dateLine = '${englishWeekdays[ist.weekday % 7]}, ${ist.day} ${englishMonths[ist.month - 1]} · IST';
+    final tr = context.tr;
+    final dateLine = tr('today.dateIst', {
+      'date': '${i18n.weekdayName(tr, ist.weekday % 7)}, ${ist.day} ${i18n.monthName(tr, ist.month - 1)}',
+    });
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -133,7 +139,7 @@ class _TodayCardState extends State<TodayCard> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Semantics(header: true, child: const Text('Today', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
+                        Semantics(header: true, child: Text(tr('today.title'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
                         Text(dateLine, style: const TextStyle(fontSize: 16, color: _white80)),
                       ],
                     ),
@@ -170,12 +176,12 @@ class _TodayCardState extends State<TodayCard> {
           future: _panchangFor(dateKey, city),
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const _Skeleton(label: 'Loading Panchang');
+              return _Skeleton(label: context.tr('today.loadingPanchang'));
             }
             final day = snapshot.data;
             if (snapshot.hasError || day == null) {
               return _Failure(
-                message: 'Could not load Panchang.',
+                message: context.tr('today.panchangError'),
                 onRetry: () => setState(() => _panchangKey = null),
               );
             }
@@ -191,7 +197,7 @@ class _TodayCardState extends State<TodayCard> {
         ),
         const Spacer(),
         _MoreLink(
-          label: 'Panchang',
+          label: context.tr('nav.panchang'),
           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PanchangPage())),
         ),
       ],
@@ -205,12 +211,12 @@ class _TodayCardState extends State<TodayCard> {
       future: _events,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const _Skeleton(label: 'Loading next programme');
+          return _Skeleton(label: context.tr('today.loadingProgramme'));
         }
         final events = snapshot.data;
         if (events == null) {
           return _Failure(
-            message: 'Could not load the next programme.',
+            message: context.tr('today.programmeError'),
             onRetry: () => setState(() => _events = _fetchEvents()),
           );
         }
@@ -220,9 +226,9 @@ class _TodayCardState extends State<TodayCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (programme == null)
-              const Padding(
-                padding: EdgeInsets.only(top: 2),
-                child: Text('No upcoming programmes announced yet.', style: TextStyle(fontSize: 16, color: _white85)),
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(context.tr('today.none'), style: const TextStyle(fontSize: 16, color: _white85)),
               )
             else
               _ProgrammeTile(
@@ -235,7 +241,7 @@ class _TodayCardState extends State<TodayCard> {
             if (live.length > 1) ...[
               const Spacer(),
               _MoreLink(
-                label: '+${live.length - 1} more happening now',
+                label: context.tr('today.moreLive', {'n': live.length - 1}),
                 arrow: false,
                 onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EventsPage())),
               ),
@@ -258,12 +264,13 @@ class _Almanac extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tr = context.tr;
     final end = day.tithiEnd;
     final ends = end == null
         ? ''
         : istDay(end) > istDay(nowMs)
-            ? 'ನಾಳೆ ${formatTime(end)} ವರೆಗೆ'
-            : '${formatTime(end)} ವರೆಗೆ';
+            ? 'ನಾಳೆ ${formatTime(end, tr)} ವರೆಗೆ'
+            : '${formatTime(end, tr)} ವರೆಗೆ';
     final plain = [
       _n(day.samvatsara, 'samvatsara'),
       _n(day.ayana),
@@ -272,7 +279,7 @@ class _Almanac extends StatelessWidget {
       _n(day.paksha),
     ].join(', ');
     return Semantics(
-      label: "Today's Panchanga",
+      label: tr('today.panchangaLabel'),
       child: Text.rich(
         TextSpan(
           style: const TextStyle(fontFamily: 'notosanskannada', fontSize: 16, height: 1.5, color: Colors.white),
@@ -294,27 +301,30 @@ class _ProgrammeTile extends StatelessWidget {
   final VoidCallback onTap;
   const _ProgrammeTile({required this.programme, required this.now, required this.onTap});
 
-  static String _short(int ms) => shortDate(ms).replaceFirst(',', '');
+  static String _short(int ms, Tr tr) => shortDate(ms, tr).replaceFirst(',', '');
 
   /// Short enough for half the card: "Until 1:00 PM", "Today · 6:00 PM",
   /// "Thu 15 Oct · Weekly", "Sat 17 Oct – Sun 18 Oct".
-  static String when(Programme p, DateTime nowTime) {
+  static String when(Programme p, DateTime nowTime, [Tr tr = Tr.en]) {
     final e = p.event;
     final now = nowTime.millisecondsSinceEpoch;
     if (p.live) {
-      if (p.dateOnly) return istDay(e.endMs) > istDay(now) ? 'Until ${_short(e.endMs)}' : 'All day today';
-      return istDay(e.endMs) > istDay(now) ? 'Until ${_short(e.endMs)}' : 'Until ${formatTime(e.endMs)}';
+      if (p.dateOnly) {
+        return istDay(e.endMs) > istDay(now) ? tr('today.until', {'when': _short(e.endMs, tr)}) : tr('today.allDayToday');
+      }
+      return tr('today.until', {'when': istDay(e.endMs) > istDay(now) ? _short(e.endMs, tr) : formatTime(e.endMs, tr)});
     }
-    final day = p.today ? 'Today' : _short(p.occurrence);
+    final day = p.today ? tr('common.today') : _short(p.occurrence, tr);
     final multiDay = !p.recurring && istDay(e.startMs) != istDay(e.endMs);
-    if (multiDay) return '$day – ${_short(e.endMs)}';
-    if (p.recurring) return '$day · Weekly';
-    return p.dateOnly ? day : '$day · ${formatTime(e.startMs)}';
+    if (multiDay) return '$day – ${_short(e.endMs, tr)}';
+    if (p.recurring) return tr('today.weekly', {'day': day});
+    return p.dateOnly ? day : '$day · ${formatTime(e.startMs, tr)}';
   }
 
   @override
   Widget build(BuildContext context) {
-    final label = programme.live ? 'Happening now' : (programme.today ? "Today's programme" : 'Next programme');
+    final tr = context.tr;
+    final label = programme.live ? tr('today.happeningNow') : (programme.today ? tr('today.todaysProgramme') : tr('today.nextProgramme'));
     return Semantics(
       button: true,
       child: InkWell(
@@ -341,9 +351,9 @@ class _ProgrammeTile extends StatelessWidget {
                 style: const TextStyle(fontFamily: 'notosanskannada', fontSize: 17, fontWeight: FontWeight.w600, height: 1.3),
               ),
               const SizedBox(height: 4),
-              Text(when(programme, now), style: const TextStyle(fontSize: 16, color: _white85)),
+              Text(when(programme, now, tr), style: const TextStyle(fontSize: 16, color: _white85)),
               const SizedBox(height: 4),
-              const _MoreLink(label: 'Details', onTap: null),
+              _MoreLink(label: tr('today.details'), onTap: null),
             ],
           ),
         ),
@@ -456,7 +466,7 @@ class _Failure extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh, size: 20),
-            label: const Text('Try again', style: TextStyle(fontSize: 16)),
+            label: Text(context.tr('common.tryAgain'), style: const TextStyle(fontSize: 16)),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size(48, 48),
               foregroundColor: Colors.white,

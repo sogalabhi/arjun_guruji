@@ -11,6 +11,7 @@ import 'package:arjun_guruji/features/Audiobooks/domain/audiobook.dart';
 import 'package:arjun_guruji/features/Audiobooks/presentation/audiobook_nav.dart';
 import 'package:arjun_guruji/features/Books/domain/entity/book.dart';
 import 'package:flutter/material.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 /// The reader for [book] when it is the written copy of an audiobook, with the
 /// audiobook links added: a card on its contents screen and a "Listen to this
@@ -94,7 +95,7 @@ class ListenToChapterLink extends StatelessWidget {
                     color: palette.accentLine, size: 26),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text('Listen to this chapter',
+                  child: Text(context.tr('ab.listenChapter'),
                       style: TextStyle(
                           color: palette.ink,
                           fontSize: 17,
@@ -123,8 +124,10 @@ class AudiobookCard extends StatelessWidget {
           .then<Audiobook?>((b) => b, onError: (_) => null),
       builder: (context, snap) {
         final book = snap.data;
-        final length =
-            book == null ? '' : ' · ${lengthLabel(book.totalLength)}';
+        final tr = context.tr;
+        final sub = book == null
+            ? tr('books.listenSubNoLength')
+            : tr('books.listenSub', {'length': lengthLabel(book.totalLength, tr)});
         return Material(
           color: Colors.transparent,
           child: InkWell(
@@ -149,12 +152,12 @@ class AudiobookCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Listen to this book',
-                            style: TextStyle(
+                        Text(tr('books.listen'),
+                            style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 18,
                                 fontWeight: FontWeight.w600)),
-                        Text('Audiobook$length · text follows the voice',
+                        Text(sub,
                             style: const TextStyle(
                                 color: Colors.white70, fontSize: 14)),
                       ],
@@ -177,6 +180,7 @@ Future<void> openWrittenBook(
     BuildContext context, String bookId, int audioChapter) async {
   final navigator = Navigator.of(context);
   final messenger = ScaffoldMessenger.maybeOf(context);
+  final failedText = context.tr('books.openError');
   Book? found;
   Audiobook? audiobook;
   try {
@@ -195,10 +199,8 @@ Future<void> openWrittenBook(
       : audiobookReaderFor(found,
           openAtSection: audiobook.bookChapterFor(audioChapter));
   if (page == null) {
-    messenger?.showSnackBar(const SnackBar(
-      content: Text(
-          "Couldn't open the book. Check your internet and try again.",
-          style: TextStyle(fontSize: 16)),
+    messenger?.showSnackBar(SnackBar(
+      content: Text(failedText, style: const TextStyle(fontSize: 16)),
     ));
     return;
   }

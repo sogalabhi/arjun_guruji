@@ -1,6 +1,7 @@
 import 'package:arjun_guruji/core/notifications/push_permission.dart';
 import 'package:arjun_guruji/core/widgets/brand_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 /// The short explanation shown before the system permission dialog.
 /// Pops `true` for Allow and `false` for Not now.
@@ -11,16 +12,15 @@ class PushPermissionPrompt extends StatelessWidget {
   Widget build(BuildContext context) {
     return AlertDialog(
       icon: const Icon(Icons.notifications_active, size: 40, color: Brand.royal),
-      title: const Text(
-        'Get notified about programmes and announcements',
+      title: Text(
+        context.tr('push.title'),
         textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Brand.navy),
+        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Brand.navy),
       ),
-      content: const Text(
-        'We will send a short notice when there is a new programme or announcement. '
-        'You can turn this off any time in Settings.',
+      content: Text(
+        context.tr('push.text'),
         textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 16, height: 1.45),
+        style: const TextStyle(fontSize: 16, height: 1.45),
       ),
       actionsAlignment: MainAxisAlignment.center,
       actionsOverflowAlignment: OverflowBarAlignment.center,
@@ -32,12 +32,12 @@ class PushPermissionPrompt extends StatelessWidget {
             minimumSize: const Size(120, 48),
             textStyle: const TextStyle(fontSize: 18),
           ),
-          child: const Text('Not now'),
+          child: Text(context.tr('push.notNow')),
         ),
         FilledButton.icon(
           onPressed: () => Navigator.of(context).pop(true),
           icon: const Icon(Icons.check),
-          label: const Text('Allow'),
+          label: Text(context.tr('common.allow')),
           style: FilledButton.styleFrom(
             backgroundColor: Brand.royal,
             minimumSize: const Size(120, 48),
@@ -56,6 +56,7 @@ Future<void> showPushPermissionPrompt(
   PushPermissionService permissions,
 ) async {
   final messenger = ScaffoldMessenger.maybeOf(context);
+  final tr = LanguageScope.read(context);
   final allow = await showDialog<bool>(
     context: context,
     builder: (_) => const PushPermissionPrompt(),
@@ -68,11 +69,11 @@ Future<void> showPushPermissionPrompt(
   if (result != PushPermission.granted) {
     messenger?.showSnackBar(SnackBar(
       duration: const Duration(seconds: 8),
-      content: const Text(
-        'Notifications are off. You can turn them on in your phone settings.',
-        style: TextStyle(fontSize: 16),
+      content: Text(
+        tr('push.off'),
+        style: const TextStyle(fontSize: 16),
       ),
-      action: SnackBarAction(label: 'Open settings', onPressed: permissions.openSettings),
+      action: SnackBarAction(label: tr('settings.openSettings'), onPressed: permissions.openSettings),
     ));
   }
 }

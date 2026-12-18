@@ -8,6 +8,7 @@ import 'package:arjun_guruji/features/Gallery/presentation/pages/full_page_viewe
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 /// Brand colours used by the Events screens.
 const Color eventTile = Color(0xFFFFD146);
@@ -174,7 +175,7 @@ class EventDateBlock extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(weekdayShort(ms).toUpperCase(), style: small),
+            Text(weekdayShort(ms, context.tr).toUpperCase(), style: small),
             Text(
               dayNumber(ms),
               style: const TextStyle(
@@ -184,7 +185,7 @@ class EventDateBlock extends StatelessWidget {
                 height: 1.2,
               ),
             ),
-            Text(monthShort(ms).toUpperCase(), style: small),
+            Text(monthShort(ms, context.tr).toUpperCase(), style: small),
           ],
         ),
       ),
@@ -291,7 +292,8 @@ class EventRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final when = whenText(event);
+    final tr = context.tr;
+    final when = whenText(event, tr);
     final photos = mode == EventRowMode.past ? event.photos.length : 0;
     // A weekly programme's dates bound its schedule; they are not a span to show.
     final multiDay = !weekly && istDay(event.startMs) != istDay(event.endMs);
@@ -300,23 +302,23 @@ class EventRow extends StatelessWidget {
     final meta = [
       if (!weekly && (mode != EventRowMode.time || multiDay)) when,
       venueName(event),
-      if (photos > 0) plural(photos, 'photo'),
+      if (photos > 0) tr.plural('events.photoCount', photos),
     ].where((part) => part.isNotEmpty).join(' · ');
 
     final Widget lead;
     if (mode == EventRowMode.time) {
       lead = EventTextBlock(weekly
-          ? ['Weekly']
+          ? [tr('events.weekly')]
           : event.isDateOnly || multiDay
-              ? ['All', 'day']
-              : formatTime(event.startMs).split(' '));
+              ? tr('events.allDay').split(' ')
+              : formatTime(event.startMs, tr).split(' '));
     } else {
       lead = EventDateBlock(ms: event.startMs);
     }
     final badge = event.isCancelled
-        ? const _Badge('Cancelled')
+        ? _Badge(tr('events.cancelled'))
         : live
-            ? const _Badge('Happening now', dot: true)
+            ? _Badge(tr('events.happeningNow'), dot: true)
             : null;
     return EventRowTile(
       onTap: () => nav.openEvent(context, event),
@@ -345,16 +347,17 @@ class WeeklyRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tr = context.tr;
     final nextMs = next.millisecondsSinceEpoch;
     final days = istDay(nextMs) - istDay(now.millisecondsSinceEpoch);
     final when = days == 0
-        ? 'Today'
+        ? tr('common.today')
         : days == 1
-            ? 'Tomorrow'
-            : 'Next: ${dayMonth(nextMs)}';
+            ? tr('common.tomorrow')
+            : tr('events.next', {'date': dayMonth(nextMs, tr)});
     return EventRowTile(
       onTap: () => nav.openEvent(context, event),
-      lead: EventTextBlock([weekdayShort(nextMs)]),
+      lead: EventTextBlock([weekdayShort(nextMs, tr)]),
       title: event.name,
       meta: [when, venueName(event)].where((p) => p.isNotEmpty).join(' · '),
     );
@@ -377,12 +380,13 @@ class SeriesRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tr = context.tr;
     final started =
         istDay(series.startMs) <= istDay(now.millisecondsSinceEpoch);
     final meta = [
-      formatRange(series.startMs, series.endMs),
-      plural(series.events.length, 'programme'),
-      if (past && series.photos.isNotEmpty) plural(series.photos.length, 'photo'),
+      formatRange(series.startMs, series.endMs, tr),
+      tr.plural('events.programmeCount', series.events.length),
+      if (past && series.photos.isNotEmpty) tr.plural('events.photoCount', series.photos.length),
     ].join(' · ');
     return EventRowTile(
       onTap: () => nav.openSeries(context, series),
@@ -396,7 +400,7 @@ class SeriesRow extends StatelessWidget {
           : EventDateBlock(ms: series.startMs),
       title: series.name,
       meta: meta,
-      badge: !past && started ? const _Badge('Under way') : null,
+      badge: !past && started ? _Badge(tr('events.underWay')) : null,
     );
   }
 }
@@ -462,7 +466,7 @@ class SliverEventPhotoGrid extends StatelessWidget {
         childCount: photos.length,
         (context, index) => Semantics(
           button: true,
-          label: '$label, photo ${index + 1} of ${photos.length}. Open photo',
+          label: context.tr('events.photoGridSr', {'label': label, 'i': index + 1, 'n': photos.length}),
           onTap: () => openEventPhotos(context, photos, index),
           excludeSemantics: true,
           child: ClipRRect(
@@ -529,7 +533,7 @@ class EventsSkeleton extends StatelessWidget {
       ],
     );
     return Semantics(
-      label: 'Loading programmes',
+      label: context.tr('events.loadingSr'),
       child: ExcludeSemantics(
         child: Motion.reduced(context)
             ? Opacity(opacity: 0.12, child: list)
@@ -545,11 +549,12 @@ class EventsSkeleton extends StatelessWidget {
 
 /// Message with a "Try again" button.
 class EventsErrorState extends StatelessWidget {
-  final String message;
+  /// Defaults to the standard "could not load" text in the app language.
+  final String? message;
   final VoidCallback onRetry;
   const EventsErrorState({
     super.key,
-    this.message = 'Could not load programmes. Please check your internet connection.',
+    this.message,
     required this.onRetry,
   });
 
@@ -562,7 +567,7 @@ class EventsErrorState extends StatelessWidget {
           const Icon(Icons.cloud_off, color: _white70, size: 48),
           const SizedBox(height: 16),
           Text(
-            message,
+            message ?? context.tr('events.loadError'),
             textAlign: TextAlign.center,
             style: const TextStyle(color: Colors.white, fontSize: 18),
           ),
@@ -570,7 +575,7 @@ class EventsErrorState extends StatelessWidget {
           FilledButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh),
-            label: const Text('Try again'),
+            label: Text(context.tr('common.tryAgain')),
             style: eventPrimaryButtonStyle,
           ),
         ],

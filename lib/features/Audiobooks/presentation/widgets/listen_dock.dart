@@ -10,6 +10,7 @@ import 'package:arjun_guruji/features/Audiobooks/domain/sleep_timer.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 /// The controls under the text: progress bar and times, previous chapter, back 10 s,
 /// play/pause, forward 10 s, next chapter, then speed, sleep timer and the chapter list.
@@ -92,15 +93,15 @@ class ListenDock extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: Text(
-                                    "Couldn't play. Check your internet.",
+                                    context.tr('ab.checkInternet'),
                                     style: TextStyle(
                                         color: palette.ink, fontSize: 16)),
                               ),
                               TextButton.icon(
                                 onPressed: onRetry,
                                 icon: const Icon(Icons.refresh),
-                                label: const Text('Try again',
-                                    style: TextStyle(fontSize: 16)),
+                                label: Text(context.tr('common.tryAgain'),
+                                    style: const TextStyle(fontSize: 16)),
                                 style: TextButton.styleFrom(
                                     foregroundColor: palette.accentLine,
                                     minimumSize: const Size(48, 48)),
@@ -122,11 +123,11 @@ class ListenDock extends StatelessWidget {
                         children: [
                           for (final c in [
                             _ControlSpec(
-                                'Previous chapter',
-                                'Prev',
+                                context.tr('ab.prevChapter'),
+                                context.tr('ab.prevShort'),
                                 Icons.skip_previous_rounded,
                                 prev == null ? null : () => onChapter(prev.n)),
-                            _ControlSpec('Back 10 seconds', '−10 s',
+                            _ControlSpec(context.tr('audio.skipBackSr'), context.tr('audio.skipBack'),
                                 Icons.replay_10_rounded, () => onSkip(-10)),
                           ])
                             _Control(spec: c, palette: palette),
@@ -136,11 +137,11 @@ class ListenDock extends StatelessWidget {
                               loading: loading,
                               onPressed: () => onToggle(playing)),
                           for (final c in [
-                            _ControlSpec('Forward 10 seconds', '+10 s',
+                            _ControlSpec(context.tr('audio.skipForwardSr'), context.tr('audio.skipForward'),
                                 Icons.forward_10_rounded, () => onSkip(10)),
                             _ControlSpec(
-                                'Next chapter',
-                                'Next',
+                                context.tr('ab.nextChapter'),
+                                context.tr('ab.nextShort'),
                                 Icons.skip_next_rounded,
                                 next == null ? null : () => onChapter(next.n)),
                           ])
@@ -153,28 +154,29 @@ class ListenDock extends StatelessWidget {
                           Expanded(
                             child: _Tool(
                               palette: palette,
-                              semantics:
-                                  'Speed ${speedLabel(s.audiobookSpeed)}. Change speed',
+                              semantics: context.tr('ab.speedLabel', {
+                                'x': speedLabel(s.audiobookSpeed).replaceAll('×', ''),
+                              }),
                               top: Text(speedLabel(s.audiobookSpeed),
                                   style: TextStyle(
                                       color: palette.ink,
                                       fontSize: 18,
                                       fontWeight: FontWeight.w700)),
-                              label: 'Speed',
+                              label: context.tr('ab.speed'),
                               onTap: () => onSpeed(s.audiobookSpeed),
                             ),
                           ),
                           Expanded(
                             child: _Tool(
                               palette: palette,
-                              semantics: 'Sleep timer',
+                              semantics: context.tr('ab.sleepTimer'),
                               on: s.sleep != null,
                               top: Icon(Icons.bedtime_outlined,
                                   size: 24,
                                   color: s.sleep != null
                                       ? palette.accentLine
                                       : palette.muted),
-                              label: s.sleep == null ? 'Sleep' : null,
+                              label: s.sleep == null ? context.tr('ab.sleep') : null,
                               labelWidget: s.sleep == null
                                   ? null
                                   : _SleepLabel(
@@ -185,10 +187,10 @@ class ListenDock extends StatelessWidget {
                           Expanded(
                             child: _Tool(
                               palette: palette,
-                              semantics: 'All chapters',
+                              semantics: context.tr('ab.allChapters'),
                               top: Icon(Icons.format_list_numbered_rounded,
                                   size: 24, color: palette.muted),
-                              label: 'Chapters',
+                              label: context.tr('ab.chapters'),
                               onTap: onChapters,
                             ),
                           ),
@@ -269,7 +271,7 @@ class _PlayButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: playing ? 'Pause' : 'Play',
+      label: playing ? context.tr('audio.pause') : context.tr('audio.play'),
       excludeSemantics: true,
       child: SizedBox(
         width: 72,
@@ -388,7 +390,7 @@ class _SleepLabelState extends State<_SleepLabel> {
   Widget build(BuildContext context) {
     final left = widget.sleep.remaining(DateTime.now());
     return Text(
-      left == null ? 'End of ch.' : sleepCountdown(left),
+      left == null ? context.tr('ab.endOfChShort') : sleepCountdown(left),
       style: TextStyle(
           color: widget.palette.accentLine,
           fontSize: 14,
@@ -444,9 +446,11 @@ class _ProgressBar extends StatelessWidget {
                       trackShape: const RoundedRectSliderTrackShape(),
                     ),
                     child: Semantics(
-                      label: 'Position in chapter',
-                      value:
-                          '${spokenTime(Duration(seconds: t.floor()))} of ${spokenTime(Duration(seconds: duration.floor()))}',
+                      label: context.tr('ab.position'),
+                      value: context.tr('audio.seekValue', {
+                        'a': spokenTime(Duration(seconds: t.floor()), context.tr),
+                        'b': spokenTime(Duration(seconds: duration.floor()), context.tr),
+                      }),
                       child: Slider(
                         min: 0,
                         max: duration,

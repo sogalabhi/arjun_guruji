@@ -8,6 +8,8 @@ import 'package:arjun_guruji/core/widgets/gradient_background.dart';
 import 'package:arjun_guruji/features/Search/data/search_sources.dart';
 import 'package:arjun_guruji/features/Search/domain/search_source.dart';
 import 'package:flutter/material.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
+import 'package:arjun_guruji/core/i18n/tr.dart';
 
 /// One box that searches the titles of every book, astottara, audio track and
 /// lyric, best matches first (the website's /search).
@@ -118,7 +120,7 @@ class _SearchPageState extends State<SearchPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: GradientAppBar(title: 'Search'),
+      appBar: GradientAppBar(title: context.tr('nav.search')),
       body: GradientBackground(
         child: SafeArea(
           top: false,
@@ -152,8 +154,8 @@ class _SearchPageState extends State<SearchPage> {
     if (allFailed) {
       return _Message(
         icon: Icons.cloud_off_rounded,
-        title: 'Could not load the search.',
-        message: 'Check your internet and try again.',
+        title: context.tr('search.loadFailTitle'),
+        message: context.tr('search.loadFailMessage'),
         action: _TryAgain(onPressed: () {
           if (_setupError != null) {
             setState(() {
@@ -174,10 +176,10 @@ class _SearchPageState extends State<SearchPage> {
     }
 
     if (!searching) {
-      return const _Message(
+      return _Message(
         icon: Icons.search_rounded,
-        title: 'Search books, astottara, audio and lyrics',
-        message: 'Type in Kannada or in English letters, like guru, sai or sreedhara.',
+        title: context.tr('search.emptyTitle'),
+        message: context.tr('search.emptyMessage'),
       );
     }
 
@@ -188,19 +190,19 @@ class _SearchPageState extends State<SearchPage> {
 
     if (found.isEmpty) {
       if (loading) {
-        return const _Message(
+        return _Message(
           icon: Icons.hourglass_empty_rounded,
-          title: 'Searching…',
-          message: 'Loading the lists.',
+          title: context.tr('search.searching'),
+          message: context.tr('search.loadingLists'),
           busy: true,
         );
       }
       return ListView(
         children: [
           for (final s in failed) _FailedSource(state: s, onRetry: () => _load(s)),
-          const _Message(
+          _Message(
             icon: Icons.search_off_rounded,
-            title: 'Nothing found. Try a different word or spelling.',
+            title: context.tr('search.nothingFound'),
           ),
         ],
       );
@@ -222,7 +224,7 @@ class _SearchPageState extends State<SearchPage> {
               children: [
                 Expanded(
                   child: Text(
-                    found.length == 1 ? '1 result' : '${found.length} results',
+                    context.tr.plural('search.count', found.length),
                     style: const TextStyle(color: Colors.white70, fontSize: 14),
                   ),
                 ),
@@ -267,7 +269,7 @@ class _SearchField extends StatelessWidget {
       onChanged: onChanged,
       style: const TextStyle(color: Colors.white, fontSize: 18),
       decoration: InputDecoration(
-        hintText: 'Search books, audio, lyrics…',
+        hintText: context.tr('home.search'),
         hintStyle: const TextStyle(color: Colors.white60, fontSize: 18),
         prefixIcon: const Icon(Icons.search_rounded, color: Colors.white70, size: 26),
         suffixIcon: ValueListenableBuilder<TextEditingValue>(
@@ -275,7 +277,7 @@ class _SearchField extends StatelessWidget {
           builder: (context, value, _) => value.text.isEmpty
               ? const SizedBox.shrink()
               : IconButton(
-                  tooltip: 'Clear',
+                  tooltip: context.tr('common.clear'),
                   constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                   icon: const Icon(Icons.close_rounded, color: Colors.white),
                   onPressed: onClear,
@@ -293,6 +295,28 @@ class _SearchField extends StatelessWidget {
   }
 }
 
+/// "Audio · Arati": the kind of thing in the app language, then the category
+/// as it is in the data.
+String _sectionText(String section, Tr tr) {
+  final cut = section.indexOf(' · ');
+  final kind = cut < 0 ? section : section.substring(0, cut);
+  final key = switch (kind) {
+    'Book' => 'search.sec.book',
+    'Astottara' => 'search.sec.astottara',
+    'Audio' => 'search.sec.audio',
+    'Lyrics' => 'search.sec.lyrics',
+    _ => null,
+  };
+  if (key == null) return section;
+  return cut < 0 ? tr(key) : '${tr(key)}${section.substring(cut)}';
+}
+
+String _sourceName(SearchSource source, Tr tr) {
+  final key = 'search.src.${source.id}';
+  final text = tr(key);
+  return text == key ? source.label : text;
+}
+
 class _ResultRow extends StatelessWidget {
   final SearchEntry entry;
   const _ResultRow({required this.entry});
@@ -301,7 +325,7 @@ class _ResultRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: '${entry.title}, ${entry.section}',
+      label: '${entry.title}, ${_sectionText(entry.section, context.tr)}',
       excludeSemantics: true,
       child: InkWell(
         onTap: () {
@@ -338,7 +362,7 @@ class _ResultRow extends StatelessWidget {
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
-                            entry.section,
+                            _sectionText(entry.section, context.tr),
                             style: const TextStyle(color: Colors.white70, fontSize: 14),
                           ),
                         ),
@@ -446,7 +470,7 @@ class _TryAgain extends StatelessWidget {
     return FilledButton.icon(
       onPressed: onPressed,
       icon: const Icon(Icons.refresh_rounded),
-      label: const Text('Try again', style: TextStyle(fontSize: 18)),
+      label: Text(context.tr('common.tryAgain'), style: const TextStyle(fontSize: 18)),
       style: FilledButton.styleFrom(
         backgroundColor: Brand.yellow,
         foregroundColor: Brand.navy,
@@ -475,15 +499,15 @@ class _FailedSource extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              'Could not load ${state.source.label}.',
+              context.tr('search.sectionError', {'section': _sourceName(state.source, context.tr)}),
               style: const TextStyle(color: Colors.white, fontSize: 16),
             ),
           ),
           TextButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh_rounded, color: Brand.yellow),
-            label: const Text('Try again',
-                style: TextStyle(color: Brand.yellow, fontSize: 16)),
+            label: Text(context.tr('common.tryAgain'),
+                style: const TextStyle(color: Brand.yellow, fontSize: 16)),
             style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
           ),
         ],

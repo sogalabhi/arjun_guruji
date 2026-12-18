@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:arjun_guruji/features/AudioPlayer/presentation/bloc/audio_bloc.dart';
 import 'package:arjun_guruji/core/widgets/gradient_app_bar.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 class AudioCategoriesPage extends StatelessWidget {
   const AudioCategoriesPage({super.key});
@@ -14,7 +15,7 @@ class AudioCategoriesPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: GradientAppBar(
-        title: 'Audio Categories',
+        title: context.tr('audio.categoriesTitle'),
       ),
       body: BlocProvider(
         create: (context) => sl<AudioBloc>()..add(const FetchAllAudio()),
@@ -35,9 +36,8 @@ class AudioCategoriesPage extends StatelessWidget {
                         final categories = state.audios;
                         if (categories.isEmpty) {
                           return _AudioMessage(
-                            title: 'No audio yet',
-                            message:
-                                'Audio needs an internet connection. Check your internet and try again.',
+                            title: context.tr('audio.noneTitle'),
+                            message: context.tr('audio.needsInternetRetry'),
                             onRetry: () => context
                                 .read<AudioBloc>()
                                 .add(const FetchAllAudio()),
@@ -59,7 +59,7 @@ class AudioCategoriesPage extends StatelessWidget {
                             return Semantics(
                               button: true,
                               label:
-                                  '${category.name}, ${category.trackCountLabel}',
+                                  '${category.name}, ${context.tr.plural('audio.tracks', category.audios.length)}',
                               excludeSemantics: true,
                               child: GestureDetector(
                                 onTap: () {
@@ -122,7 +122,7 @@ class AudioCategoriesPage extends StatelessWidget {
                                                 ),
                                               ),
                                               Text(
-                                                category.trackCountLabel,
+                                                context.tr.plural('audio.tracks', category.audios.length),
                                                 style: const TextStyle(
                                                   fontSize: 16,
                                                   color: Colors.white,
@@ -141,17 +141,16 @@ class AudioCategoriesPage extends StatelessWidget {
                         );
                       } else if (state is Error) {
                         return _AudioMessage(
-                          title: state.message,
-                          message:
-                              'Audio is online-only. Connect to the internet to load tracks.',
+                          title: context.tr('audio.noneTitle'),
+                          message: context.tr('audio.onlineOnly'),
                           onRetry: () => context
                               .read<AudioBloc>()
                               .add(const FetchAllAudio()),
                         );
                       } else {
-                        return const Center(
-                            child: Text('Something went wrong!',
-                                style: TextStyle(color: Colors.white)));
+                        return Center(
+                            child: Text(context.tr('common.somethingWrong'),
+                                style: const TextStyle(color: Colors.white)));
                       }
                     },
                   ),
@@ -211,9 +210,9 @@ class _AudioMessage extends StatelessWidget {
                   foregroundColor: const Color.fromARGB(255, 1, 0, 54),
                   padding: const EdgeInsets.symmetric(horizontal: 32),
                 ),
-                child: const Text('Try again',
-                    style:
-                        TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                child: Text(context.tr('common.tryAgain'),
+                    style: const TextStyle(
+                        fontSize: 18, fontWeight: FontWeight.bold)),
               ),
             ),
           ],

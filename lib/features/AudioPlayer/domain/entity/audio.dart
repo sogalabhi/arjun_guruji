@@ -1,3 +1,5 @@
+import 'package:arjun_guruji/core/i18n/tr.dart';
+
 /// Shown where a track has no title (one live track has an empty title).
 const String untitledTrack = 'Untitled track';
 
@@ -36,6 +38,10 @@ class AudioEntity {
   /// The title to show and to put on the lock screen: never empty.
   String get displayTitle =>
       title.trim().isEmpty ? untitledTrack : title.trim();
+
+  /// [displayTitle] with the fallback in the app language.
+  String displayTitleIn(Tr tr) =>
+      title.trim().isEmpty ? tr('audio.untitled') : title.trim();
 
   bool get hasLyrics => lyrics.trim().isNotEmpty;
 

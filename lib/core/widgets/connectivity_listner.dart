@@ -2,6 +2,7 @@ import 'package:arjun_guruji/core/widgets/top_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:arjun_guruji/core/services/connectivity_service.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 class ConnectivityListener extends StatefulWidget {
   final Widget child;
@@ -24,6 +25,8 @@ class ConnectivityListenerState extends State<ConnectivityListener> {
 
   void _listenForConnectivityChanges() {
     _connectivity.onConnectivityChanged.listen((result) {
+      if (!mounted) return;
+      final tr = LanguageScope.read(context);
       final online = result.isNotEmpty && result.first != ConnectivityResult.none;
       ConnectivityService.isOnline.value = online;
       
@@ -42,7 +45,7 @@ class ConnectivityListenerState extends State<ConnectivityListener> {
             // No internet: stay visible until connectivity returns.
             TopSnackbar.show(
               overlayState: overlayState,
-              message: 'No internet connection',
+              message: tr('net.offline'),
               backgroundColor: Colors.red.shade700,
               icon: Icons.wifi_off,
               autoDismiss: null,
@@ -51,7 +54,7 @@ class ConnectivityListenerState extends State<ConnectivityListener> {
             // Back online: the same pill turns green, then slides away.
             TopSnackbar.show(
               overlayState: overlayState,
-              message: 'Back online',
+              message: tr('net.online'),
               backgroundColor: Colors.green.shade800,
               icon: Icons.check_circle,
               autoDismiss: const Duration(seconds: 2),

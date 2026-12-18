@@ -1,3 +1,5 @@
+import 'package:arjun_guruji/core/i18n/tr.dart';
+
 // Pure queue rules for the audio player, matching the website's `queue.js`.
 // No Flutter, just_audio or Firebase imports, so plain `dart test` can load it.
 //
@@ -16,10 +18,10 @@ AudioRepeat nextRepeat(AudioRepeat mode) =>
     AudioRepeat.values[(mode.index + 1) % AudioRepeat.values.length];
 
 /// Words for the Repeat button: Off / All / One.
-String repeatLabel(AudioRepeat mode) => switch (mode) {
-      AudioRepeat.off => 'Off',
-      AudioRepeat.all => 'All',
-      AudioRepeat.one => 'One',
+String repeatLabel(AudioRepeat mode, [Tr tr = Tr.en]) => switch (mode) {
+      AudioRepeat.off => tr('audio.repeatOff'),
+      AudioRepeat.all => tr('audio.repeatAll'),
+      AudioRepeat.one => tr('audio.repeatOne'),
     };
 
 // The app has always stored just_audio's LoopMode index (off 0, one 1, all 2).
@@ -168,16 +170,15 @@ String formatTime(Duration d) {
 }
 
 /// "1 minute 20 seconds", for screen readers.
-String spokenTime(Duration d) {
+String spokenTime(Duration d, [Tr tr = Tr.en]) {
   final total = d.isNegative ? 0 : d.inSeconds;
-  String unit(int n, String name) => '$n $name${n == 1 ? '' : 's'}';
   final h = total ~/ 3600;
   final m = (total % 3600) ~/ 60;
   final s = total % 60;
   final parts = <String>[
-    if (h > 0) unit(h, 'hour'),
-    if (m > 0) unit(m, 'minute'),
-    if (s > 0 || (h == 0 && m == 0)) unit(s, 'second'),
+    if (h > 0) tr.plural('time.hour', h),
+    if (m > 0) tr.plural('time.minute', m),
+    if (s > 0 || (h == 0 && m == 0)) tr.plural('time.second', s),
   ];
   return parts.join(' ');
 }

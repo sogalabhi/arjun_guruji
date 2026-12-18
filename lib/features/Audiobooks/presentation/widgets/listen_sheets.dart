@@ -8,6 +8,7 @@ import 'package:arjun_guruji/features/Audiobooks/domain/audiobook_progress.dart'
 import 'package:arjun_guruji/features/Audiobooks/domain/sleep_timer.dart';
 import 'package:arjun_guruji/features/Audiobooks/presentation/widgets/ring.dart';
 import 'package:flutter/material.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 Future<void> _sheet(BuildContext context, ReadingPalette p, String title,
     String? subtitle, Widget Function(BuildContext) body) {
@@ -60,7 +61,8 @@ Future<void> _sheet(BuildContext context, ReadingPalette p, String title,
 /// The sleep timer sheet: 5 to 60 minutes or the end of this chapter.
 Future<void> showSleepSheet(
     BuildContext context, ReadingPalette p, GlobalAudioPlayerBloc bloc) {
-  return _sheet(context, p, 'Sleep timer', 'Playback fades out and pauses',
+  final tr = context.tr;
+  return _sheet(context, p, tr('ab.sleepTimer'), tr('ab.sleepSubtitle'),
       (sheetContext) {
     void pick(SetSleepTimer e) {
       bloc.add(e);
@@ -95,11 +97,11 @@ Future<void> showSleepSheet(
       shrinkWrap: true,
       children: [
         for (final m in sleepMinutes)
-          option('$m minutes', SetSleepTimer(minutes: m)),
-        option('End of this chapter', const SetSleepTimer(endOfChapter: true),
+          option(tr('ab.minutesOption', {'m': m}), SetSleepTimer(minutes: m)),
+        option(tr('ab.endOfChapter'), const SetSleepTimer(endOfChapter: true),
             active: sleep?.isEndOfChapter ?? false),
         if (sleep != null)
-          option('Turn off sleep timer', const SetSleepTimer.off()),
+          option(tr('ab.turnOffSleep'), const SetSleepTimer.off()),
       ],
     );
   });
@@ -115,8 +117,9 @@ Future<void> showChapterSheet(
     ValueChanged<int> onPick) {
   const rowHeight = 68.0;
   final at = book.indexOf(current);
-  return _sheet(context, p, 'Chapters',
-      '${book.title} · ${book.chapters.length} chapters', (sheetContext) {
+  final tr = context.tr;
+  return _sheet(context, p, tr('ab.chapters'),
+      tr('ab.subtitle', {'book': book.title, 'n': book.chapters.length}), (sheetContext) {
     return AnimatedBuilder(
       animation: store,
       builder: (context, _) {
@@ -132,16 +135,16 @@ Future<void> showChapterSheet(
             final isCurrent = c.n == current;
             final pos = progress.of(c.n);
             final status = isCurrent
-                ? 'This chapter'
+                ? tr('ab.thisChapter')
                 : isHeard(pos, c.duration)
-                    ? 'Heard'
+                    ? tr('ab.heard')
                     : pos > 0
-                        ? '${formatTime(Duration(seconds: (c.duration - pos).round()))} left'
+                        ? tr('ab.left', {'time': formatTime(Duration(seconds: (c.duration - pos).round()))})
                         : formatTime(c.length);
             return Semantics(
               button: true,
               selected: isCurrent,
-              label: 'Chapter ${c.n}, ${c.title}, $status',
+              label: tr('ab.rowSr', {'n': c.n, 'title': c.title, 'status': status}),
               excludeSemantics: true,
               child: InkWell(
                 onTap: () {

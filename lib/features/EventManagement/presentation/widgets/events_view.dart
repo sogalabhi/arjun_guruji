@@ -4,6 +4,8 @@ import 'package:arjun_guruji/features/EventManagement/domain/services/event_sche
 import 'package:arjun_guruji/features/Panchang/presentation/pages/panchang_page.dart';
 import 'package:arjun_guruji/features/EventManagement/presentation/widgets/event_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
+import 'package:arjun_guruji/core/i18n/format.dart' as i18n;
 
 enum EventsViewMode { list, calendar }
 
@@ -135,8 +137,8 @@ class _ModeSwitch extends StatelessWidget {
       ),
       child: Row(
         children: [
-          segment(EventsViewMode.list, 'List', Icons.view_list),
-          segment(EventsViewMode.calendar, 'Calendar', Icons.calendar_month),
+          segment(EventsViewMode.list, context.tr('events.list'), Icons.view_list),
+          segment(EventsViewMode.calendar, context.tr('events.calendar'), Icons.calendar_month),
         ],
       ),
     );
@@ -199,7 +201,7 @@ class _AgendaSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (plan.today.isNotEmpty) ...[
-          EventSectionTitle('Today · ${shortDate(nowMs)}',
+          EventSectionTitle(context.tr('events.todayHeading', {'date': shortDate(nowMs, context.tr)}),
               padding: const EdgeInsets.only(top: 8, bottom: 4)),
           EventRowList(children: [
             for (final item in plan.today)
@@ -213,7 +215,7 @@ class _AgendaSection extends StatelessWidget {
               ),
           ]),
         ],
-        EventSectionTitle('Coming up',
+        EventSectionTitle(context.tr('events.comingUp'),
             padding:
                 EdgeInsets.only(top: plan.today.isEmpty ? 8 : 28, bottom: 4)),
         if (plan.upcoming.isNotEmpty)
@@ -223,14 +225,14 @@ class _AgendaSection extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
             child: Text(
-              'No special programmes announced yet.'
-              '${plan.weekly.isNotEmpty ? ' Weekly programmes continue as usual.' : ''}',
+              '${context.tr('events.noSpecial')}'
+              '${plan.weekly.isNotEmpty ? ' ${context.tr('events.weeklyContinue')}' : ''}',
               style: const TextStyle(
                   color: Colors.white, fontSize: 17, height: 1.4),
             ),
           ),
         if (plan.weekly.isNotEmpty) ...[
-          const EventSectionTitle('Every week'),
+          EventSectionTitle(context.tr('events.everyWeek')),
           EventRowList(children: [
             for (final group in plan.weekly)
               for (final event in group.events)
@@ -244,7 +246,7 @@ class _AgendaSection extends StatelessWidget {
           ]),
         ],
         if (plan.pastCount > 0) ...[
-          const EventSectionTitle('Past programmes'),
+          EventSectionTitle(context.tr('events.past')),
           for (final year in pastShown) ...[
             if (plan.past.length > 1 || year.year != currentYear)
               Padding(
@@ -270,8 +272,8 @@ class _AgendaSection extends StatelessWidget {
                 style: eventSecondaryButtonStyle,
                 icon: Icon(showAllPast ? Icons.expand_less : Icons.expand_more),
                 label: Text(showAllPast
-                    ? 'Show fewer'
-                    : 'Show older programmes (${plan.pastCount - _pastShown})'),
+                    ? context.tr('events.showFewer')
+                    : context.tr('events.showOlder', {'n': plan.pastCount - _pastShown})),
               ),
             ),
         ],
@@ -283,8 +285,6 @@ class _AgendaSection extends StatelessWidget {
 // ---------------------------------------------------------------------------
 // Calendar
 // ---------------------------------------------------------------------------
-
-const _weekdayHeads = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 class _CalendarSection extends StatelessWidget {
   final List<EventEntity> events;
@@ -316,7 +316,8 @@ class _CalendarSection extends StatelessWidget {
     final thisMonth = _sameMonth(selectedDay, today);
     final prev = shiftMonth(selectedDay, -1);
     final next = shiftMonth(selectedDay, 1);
-    final selectedLong = formatDayLong(selectedDay);
+    final tr = context.tr;
+    final selectedLong = formatDayLong(selectedDay, tr);
 
     Widget navButton(String label, IconData icon, int target, bool enabled) =>
         SizedBox(
@@ -357,13 +358,13 @@ class _CalendarSection extends StatelessWidget {
       children: [
         Row(
           children: [
-            navButton(
-                'Previous month', Icons.chevron_left, prev, prev >= _minDay),
+            navButton(tr('events.prevMonth'), Icons.chevron_left, prev,
+                prev >= _minDay),
             Expanded(
               child: Semantics(
                 liveRegion: true,
                 child: Text(
-                  monthTitle(selectedDay),
+                  monthTitle(selectedDay, tr),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: Colors.white,
@@ -373,19 +374,20 @@ class _CalendarSection extends StatelessWidget {
                 ),
               ),
             ),
-            navButton('Next month', Icons.chevron_right, next, next <= _maxDay),
+            navButton(tr('events.nextMonth'), Icons.chevron_right, next,
+                next <= _maxDay),
           ],
         ),
         const SizedBox(height: 4),
         ExcludeSemantics(
           child: Row(
             children: [
-              for (final head in _weekdayHeads)
+              for (var wd = 0; wd < 7; wd++)
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Text(
-                      head,
+                      i18n.weekdayName(tr, wd, short: true),
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                           color: Color(0xB3FFFFFF), fontSize: 15),
@@ -405,7 +407,7 @@ class _CalendarSection extends StatelessWidget {
                 onPressed: () => onSelect(today),
                 style: eventSecondaryButtonStyle,
                 icon: const Icon(Icons.today),
-                label: const Text('Back to today'),
+                label: Text(tr('events.backToToday')),
               ),
             ),
           ),
@@ -451,9 +453,12 @@ class _DayCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = '${formatDayLong(day)}, '
-        '${count == 0 ? 'no programmes' : plural(count, 'programme')}'
-        '${isToday ? ', today' : ''}';
+    final tr = context.tr;
+    final date = formatDayLong(day, tr);
+    final label = (count == 0
+            ? tr('events.dayNone', {'date': date})
+            : tr.plural('events.dayCount', count, {'date': date})) +
+        (isToday ? tr('events.dayToday') : '');
     final textColor = selected ? eventNavy : Colors.white;
     return Semantics(
       button: true,
@@ -536,13 +541,13 @@ class _EmptyDay extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'No programmes on this day.',
-            style: TextStyle(color: Colors.white, fontSize: 17),
+          Text(
+            context.tr('events.dayEmpty'),
+            style: const TextStyle(color: Colors.white, fontSize: 17),
           ),
           if (next != null)
             _UnderlinedLink(
-              label: 'Next programme: ${formatDateShort(istDayStart(next))}',
+              label: context.tr('events.nextProgrammeOn', {'date': formatDateShort(istDayStart(next), context.tr)}),
               onTap: () => onPick(next),
             ),
         ],
@@ -561,7 +566,7 @@ class _PanchangLink extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: _UnderlinedLink(
-        label: 'Panchang for this day',
+        label: context.tr('events.panchangForDay'),
         trailing: Icons.chevron_right,
         onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
           builder: (_) => PanchangPage(date: DateTime(d.year, d.month, d.day)),

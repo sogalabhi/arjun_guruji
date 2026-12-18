@@ -6,6 +6,7 @@ import 'package:arjun_guruji/features/AudioPlayer/presentation/bloc/global_audio
 import 'package:arjun_guruji/features/AudioPlayer/presentation/bloc/global_audio_player_event.dart';
 import 'package:arjun_guruji/features/AudioPlayer/presentation/bloc/global_audio_player_state.dart';
 import 'package:arjun_guruji/features/AudioPlayer/presentation/widgets/audio_widgets.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 const Color _navy = Color.fromARGB(255, 1, 0, 54);
 
@@ -52,9 +53,10 @@ class _PlayerSeekBarState extends State<PlayerSeekBar> {
                 min: 0,
                 max: known ? total : 1,
                 value: known ? position.toDouble() : 0,
-                semanticFormatterCallback: (v) =>
-                    '${spokenTime(Duration(milliseconds: v.round()))} of '
-                    '${spokenTime(state.totalDuration)}',
+                semanticFormatterCallback: (v) => context.tr('audio.seekValue', {
+                  'a': spokenTime(Duration(milliseconds: v.round()), context.tr),
+                  'b': spokenTime(state.totalDuration, context.tr),
+                }),
                 onChanged: known ? (v) => setState(() => _drag = v) : null,
                 onChangeEnd: known
                     ? (v) {
@@ -86,12 +88,12 @@ class _PlayerSeekBarState extends State<PlayerSeekBar> {
                 runSpacing: 4,
                 children: [
                   _SkipButton(
-                    label: 'Back 10 s',
+                    label: context.tr('audio.backSkip'),
                     icon: Icons.replay_10_rounded,
                     onPressed: () => bloc.add(SkipAudio(-skipInterval)),
                   ),
                   _SkipButton(
-                    label: 'Forward 10 s',
+                    label: context.tr('audio.forwardSkip'),
                     icon: Icons.forward_10_rounded,
                     iconAfter: true,
                     onPressed: () => bloc.add(const SkipAudio(skipInterval)),
@@ -163,8 +165,9 @@ class PlayerControls extends StatelessWidget {
           a.repeatMode != b.repeatMode,
       builder: (context, state) {
         final playing = state.isPlaying && !state.hasError;
-        final playLabel =
-            state.hasError ? 'Try again' : (playing ? 'Pause' : 'Play');
+        final playLabel = state.hasError
+            ? context.tr('common.tryAgain')
+            : (playing ? context.tr('audio.pause') : context.tr('audio.play'));
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -173,7 +176,7 @@ class PlayerControls extends StatelessWidget {
                 Expanded(
                   child: _SideButton(
                     icon: Icons.skip_previous_rounded,
-                    label: 'Previous',
+                    label: context.tr('audio.previous'),
                     onPressed: () => bloc.add(PlayPreviousAudio()),
                   ),
                 ),
@@ -189,7 +192,7 @@ class PlayerControls extends StatelessWidget {
                 Expanded(
                   child: _SideButton(
                     icon: Icons.skip_next_rounded,
-                    label: 'Next',
+                    label: context.tr('audio.next'),
                     onPressed: () => bloc.add(PlayNextAudio()),
                   ),
                 ),
@@ -201,7 +204,9 @@ class PlayerControls extends StatelessWidget {
                 Expanded(
                   child: _TogglePill(
                     icon: Icons.shuffle_rounded,
-                    label: 'Shuffle: ${state.isShuffleEnabled ? 'On' : 'Off'}',
+                    label: context.tr('audio.shuffleState', {
+                      'state': context.tr(state.isShuffleEnabled ? 'common.on' : 'common.off'),
+                    }),
                     on: state.isShuffleEnabled,
                     onPressed: () => bloc.add(ToggleShuffleMode()),
                   ),
@@ -212,7 +217,9 @@ class PlayerControls extends StatelessWidget {
                     icon: state.repeatMode == AudioRepeat.one
                         ? Icons.repeat_one_rounded
                         : Icons.repeat_rounded,
-                    label: 'Repeat: ${repeatLabel(state.repeatMode)}',
+                    label: context.tr('audio.repeatState', {
+                      'state': repeatLabel(state.repeatMode, context.tr),
+                    }),
                     on: state.repeatMode != AudioRepeat.off,
                     onPressed: () => bloc.add(ToggleLoopMode()),
                   ),

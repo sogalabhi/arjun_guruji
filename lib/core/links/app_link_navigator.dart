@@ -33,6 +33,7 @@ import 'package:arjun_guruji/injection_container.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 /// Loads the programmes, or null if that failed.
 typedef EventsLoader = Future<List<EventEntity>?> Function();
@@ -252,8 +253,8 @@ class AppLinkNavigator {
     if (!ok) {
       final ctx = _navigatorKey.currentContext;
       if (ctx != null && ctx.mounted) {
-        ScaffoldMessenger.maybeOf(ctx)?.showSnackBar(const SnackBar(
-          content: Text('Could not open the link.', style: TextStyle(fontSize: 16)),
+        ScaffoldMessenger.maybeOf(ctx)?.showSnackBar(SnackBar(
+          content: Text(ctx.tr('events.openLinkError'), style: const TextStyle(fontSize: 16)),
         ));
       }
     }
@@ -317,15 +318,15 @@ class _OpeningDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Dialog(
+    return Dialog(
       child: Padding(
-        padding: EdgeInsets.all(24),
+        padding: const EdgeInsets.all(24),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 3)),
-            SizedBox(width: 20),
-            Flexible(child: Text('Opening...', style: TextStyle(fontSize: 18))),
+            const SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 3)),
+            const SizedBox(width: 20),
+            Flexible(child: Text(context.tr('links.opening'), style: const TextStyle(fontSize: 18))),
           ],
         ),
       ),

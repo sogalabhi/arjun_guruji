@@ -7,6 +7,7 @@ import 'package:arjun_guruji/features/Gallery/presentation/pages/full_page_viewe
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 /// Photos of Guruji: one grid, tap for the full screen viewer.
 class GalleryPage extends StatefulWidget {
@@ -31,7 +32,7 @@ class _GalleryPageState extends State<GalleryPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const GradientAppBar(title: 'Gallery'),
+      appBar: GradientAppBar(title: context.tr('nav.gallery')),
       body: GradientBackground(
         child: FutureBuilder<GalleryResult>(
           future: _result,
@@ -41,16 +42,16 @@ class _GalleryPageState extends State<GalleryPage> {
             }
             if (snapshot.hasError || snapshot.data == null) {
               return _Message(
-                title: 'Could not load the photos',
-                text: 'Please check your internet connection and try again.',
+                title: context.tr('gallery.errorTitle'),
+                text: context.tr('gallery.errorText'),
                 onRetry: _reload,
               );
             }
             final result = snapshot.data!;
             if (result.photos.isEmpty) {
-              return const _Message(
-                title: 'No photos yet',
-                text: 'Photos will appear here soon.',
+              return _Message(
+                title: context.tr('gallery.emptyTitle'),
+                text: context.tr('gallery.emptyMessage'),
               );
             }
             return _Grid(result: result, onRetry: _reload);
@@ -116,9 +117,10 @@ class _Tile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tr = context.tr;
     final label = photo.caption.isEmpty
-        ? 'Photo ${index + 1} of $total'
-        : 'Photo ${index + 1} of $total: ${photo.caption}';
+        ? tr('gallery.open', {'i': index + 1, 'n': total})
+        : tr('gallery.openCaption', {'i': index + 1, 'n': total, 'caption': photo.caption});
     final box = AspectRatio(
       aspectRatio: photo.aspectRatio ?? 1,
       child: photo.isAsset
@@ -142,7 +144,7 @@ class _Tile extends StatelessWidget {
     );
     return Semantics(
       button: true,
-      label: 'Open $label',
+      label: label,
       excludeSemantics: true,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
@@ -172,7 +174,7 @@ class _Loading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Loading photos',
+      label: context.tr('gallery.loading'),
       child: GridView.count(
         padding: const EdgeInsets.all(8),
         crossAxisCount: MediaQuery.of(context).size.width > 600 ? 5 : 3,
@@ -213,8 +215,8 @@ class _StaleBanner extends StatelessWidget {
           Expanded(
             child: Text(
               saved
-                  ? 'You are offline. Showing the photos saved earlier.'
-                  : 'You are offline. Showing the photos in the app.',
+                  ? context.tr('gallery.offlineSaved')
+                  : context.tr('gallery.offlineApp'),
               style: const TextStyle(color: Colors.white, fontSize: 16),
             ),
           ),
@@ -228,7 +230,7 @@ class _StaleBanner extends StatelessWidget {
                 fontWeight: FontWeight.w600,
               ),
             ),
-            child: const Text('Try again'),
+            child: Text(context.tr('common.tryAgain')),
           ),
         ],
       ),
@@ -278,7 +280,7 @@ class _Message extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                child: const Text('Try again'),
+                child: Text(context.tr('common.tryAgain')),
               ),
             ],
           ],

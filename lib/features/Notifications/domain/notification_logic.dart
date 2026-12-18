@@ -1,3 +1,5 @@
+import 'package:arjun_guruji/core/i18n/tr.dart';
+
 import 'notification.dart';
 
 /// What the app remembers about announcements the user has dealt with.
@@ -95,26 +97,30 @@ List<NotificationGroup> groupNotifications(
   ];
 }
 
-const _months = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-];
+/// The heading for a group made by [groupNotifications], in the app language.
+String groupTitle(String label, Tr tr) => switch (label) {
+      groupToday => tr('notices.group.today'),
+      groupThisWeek => tr('notices.group.week'),
+      groupEarlier => tr('notices.group.earlier'),
+      _ => label,
+    };
 
-/// "12 Dec 2026".
-String formatNoticeDate(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
+/// "12 Dec 2026" / "12 ಡಿಸೆಂ 2026".
+String formatNoticeDate(DateTime d, [Tr tr = Tr.en]) =>
+    '${d.day} ${tr('date.month.short.${_monthKeys[d.month - 1]}')} ${d.year}';
 
-String _plural(int n, String unit) => '$n $unit${n == 1 ? '' : 's'} ago';
+const _monthKeys = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
 /// "Just now", "5 minutes ago", "2 hours ago", "Yesterday", then a date.
-String relativeTime(DateTime when, DateTime now) {
+String relativeTime(DateTime when, DateTime now, [Tr tr = Tr.en]) {
   final days = _daysAgo(when, now);
-  if (days < 0) return 'Just now';
+  if (days < 0) return tr('time.justNow');
   if (days == 0) {
     final diff = now.difference(when);
-    if (diff.inMinutes < 1) return 'Just now';
-    if (diff.inMinutes < 60) return _plural(diff.inMinutes, 'minute');
-    return _plural(diff.inHours, 'hour');
+    if (diff.inMinutes < 1) return tr('time.justNow');
+    if (diff.inMinutes < 60) return tr.plural('time.minutesAgo', diff.inMinutes);
+    return tr.plural('time.hoursAgo', diff.inHours);
   }
-  if (days == 1) return 'Yesterday';
-  return formatNoticeDate(when);
+  if (days == 1) return tr('time.yesterday');
+  return formatNoticeDate(when, tr);
 }

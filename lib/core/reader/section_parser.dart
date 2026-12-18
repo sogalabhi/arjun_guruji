@@ -2,6 +2,7 @@ import 'dart:convert' show HtmlEscape;
 import 'dart:math' show max;
 
 import 'package:html/parser.dart' show parseFragment;
+import 'package:arjun_guruji/core/i18n/tr.dart';
 
 class ReaderSection {
   /// 1-based position in the book; identifies the section.
@@ -45,16 +46,16 @@ extension ReaderSectionList on List<ReaderSection> {
 
   /// The section's number, or where an unnumbered piece sits:
   /// "Before 1" for front matter, "After 33" for anything later.
-  String placeOf(int index) {
+  String placeOf(int index, [Tr tr = Tr.en]) {
     final own = this[index].label;
     if (own != null) return '$own';
     for (var i = index - 1; i >= 0; i--) {
       final l = this[i].label;
-      if (l != null) return 'After $l';
+      if (l != null) return tr('reader.after', {'n': l});
     }
     final next = skip(index)
         .firstWhere((s) => s.label != null, orElse: () => this[index]);
-    return 'Before ${next.label ?? 1}';
+    return tr('reader.before', {'n': next.label ?? 1});
   }
 }
 
@@ -74,7 +75,7 @@ final _typedNumber = RegExp(r'^\s*([0-9೦-೯]+)\s*[.)]\s*');
 /// or `<h4>`, else a one-line opening `<p>`, else the first line of its first
 /// `<p>`. When most names start with a typed number, those numbers become
 /// the section numbers.
-List<ReaderSection> parseSections(String html) {
+List<ReaderSection> parseSections(String html, [Tr tr = Tr.en]) {
   final pieces = html
       .split(_hrSplit)
       .map((s) => s.trim())
@@ -82,14 +83,14 @@ List<ReaderSection> parseSections(String html) {
       .toList();
 
   return _number(
-      pieces.map(_draft).toList(), [for (final p in pieces) p.length]);
+      pieces.map(_draft).toList(), [for (final p in pieces) p.length], tr);
 }
 
 /// A book stored as a list of chapters: each chapter is one section, named
 /// by its chapter name. A heading at the top of the content that repeats the
 /// name is dropped. Printed numbers work as in [parseSections].
 List<ReaderSection> parseChapters(
-    List<({String name, String content})> chapters) {
+    List<({String name, String content})> chapters, [Tr tr = Tr.en]) {
   final drafts = <_Draft>[];
   for (final c in chapters) {
     var body = c.content.trim();
@@ -103,10 +104,10 @@ List<ReaderSection> parseChapters(
         ? _draft(body)
         : _Draft(title, const HtmlEscape().convert(name), body));
   }
-  return _number(drafts, [for (final c in chapters) c.content.length]);
+  return _number(drafts, [for (final c in chapters) c.content.length], tr);
 }
 
-List<ReaderSection> _number(List<_Draft> drafts, List<int> lengths) {
+List<ReaderSection> _number(List<_Draft> drafts, List<int> lengths, Tr tr) {
   final printed =
       drafts.where((d) => d.typed != null).length * 2 > drafts.length;
 
@@ -126,7 +127,7 @@ List<ReaderSection> _number(List<_Draft> drafts, List<int> lengths) {
     sections.add(ReaderSection(
       number: number,
       label: printed ? typed : number,
-      title: title.isEmpty ? 'Section ${typed ?? number}' : title,
+      title: title.isEmpty ? tr('reader.sectionN', {'n': typed ?? number}) : title,
       headingHtml: headingHtml,
       bodyHtml: d.bodyHtml,
       length: lengths[i],

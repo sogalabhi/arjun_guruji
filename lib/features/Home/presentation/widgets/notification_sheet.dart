@@ -2,6 +2,7 @@ import 'package:arjun_guruji/core/motion/motion.dart';
 import 'package:arjun_guruji/core/widgets/brand_colors.dart';
 import 'package:arjun_guruji/features/Notifications/domain/notification.dart';
 import 'package:flutter/material.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 /// The latest announcement as a bottom sheet over Home: photo, title,
 /// description, then View and Close. [onView] runs after the sheet closes.
@@ -73,12 +74,12 @@ class NotificationSheet extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   Row(
-                    children: const [
-                      Icon(Icons.campaign, color: Brand.yellow, size: 22),
-                      SizedBox(width: 8),
+                    children: [
+                      const Icon(Icons.campaign, color: Brand.yellow, size: 22),
+                      const SizedBox(width: 8),
                       Text(
-                        'New announcement',
-                        style: TextStyle(
+                        context.tr('notices.popupLabel'),
+                        style: const TextStyle(
                           color: Brand.yellow,
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -130,7 +131,7 @@ class NotificationSheet extends StatelessWidget {
                         child: OutlinedButton.icon(
                           onPressed: onClose,
                           icon: const Icon(Icons.close),
-                          label: const Text('Close'),
+                          label: Text(context.tr('common.close')),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: Colors.white,
                             side: const BorderSide(color: Colors.white70, width: 1.5),
@@ -144,7 +145,7 @@ class NotificationSheet extends StatelessWidget {
                         child: FilledButton.icon(
                           onPressed: onView,
                           icon: const Icon(Icons.arrow_forward),
-                          label: const Text('View'),
+                          label: Text(context.tr('notices.view')),
                           style: FilledButton.styleFrom(
                             backgroundColor: Brand.yellow,
                             foregroundColor: Brand.navy,

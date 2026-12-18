@@ -19,15 +19,16 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 /// The sentence being read sits this far down the screen.
 const double readLine = 0.34;
 
 const _themeCycle = ['light', 'sepia', 'dark'];
-const _themeNames = {
-  'light': 'Light background',
-  'sepia': 'Sepia background',
-  'dark': 'Dark background',
+const _themeNameKeys = {
+  'light': 'reader.theme.light',
+  'sepia': 'reader.theme.sepia',
+  'dark': 'reader.theme.dark',
 };
 
 class _Span {
@@ -451,7 +452,7 @@ class _ListenPageState extends State<ListenPage>
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(book?.title ?? 'Audiobook',
+              Text(book?.title ?? context.tr('ab.label'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -459,7 +460,7 @@ class _ListenPageState extends State<ListenPage>
                       color: palette.ink,
                       fontSize: 18,
                       fontWeight: FontWeight.w600)),
-              Text('Chapter $_n',
+              Text(context.tr('ab.chapter', {'n': _n}),
                   style: TextStyle(color: palette.muted, fontSize: 14)),
             ],
           ),
@@ -468,13 +469,13 @@ class _ListenPageState extends State<ListenPage>
               TextButton.icon(
                 onPressed: () => widget.onRead!(context, widget.bookId, _n),
                 icon: const Icon(Icons.menu_book_outlined, size: 22),
-                label: const Text('Read', style: TextStyle(fontSize: 16)),
+                label: Text(context.tr('common.read'), style: const TextStyle(fontSize: 16)),
                 style: TextButton.styleFrom(
                     foregroundColor: palette.ink,
                     minimumSize: const Size(48, 48)),
               ),
             IconButton(
-              tooltip: _themeNames[settings.readingTheme] ?? 'Background',
+              tooltip: context.tr(_themeNameKeys[settings.readingTheme] ?? 'settings.background'),
               onPressed: () => _cycleTheme(settings.readingTheme),
               icon: Icon(switch (settings.readingTheme) {
                 'dark' => Icons.dark_mode_outlined,
@@ -526,15 +527,15 @@ class _ListenPageState extends State<ListenPage>
           children: [
             Text(
                 _error is String
-                    ? _error as String
-                    : "Couldn't open this chapter.",
+                    ? context.tr('ab.chapterNotFound')
+                    : context.tr('ab.openError'),
                 style: TextStyle(color: palette.ink, fontSize: 18)),
             const SizedBox(height: 16),
             if (_error is! String)
               OutlinedButton.icon(
                 onPressed: () => _enter(_n, null),
                 icon: const Icon(Icons.refresh),
-                label: const Text('Try again', style: TextStyle(fontSize: 16)),
+                label: Text(context.tr('common.tryAgain'), style: const TextStyle(fontSize: 16)),
                 style: OutlinedButton.styleFrom(
                     foregroundColor: palette.ink,
                     minimumSize: const Size(48, 48)),
@@ -574,7 +575,7 @@ class _ListenPageState extends State<ListenPage>
                         child: Padding(
                           padding: const EdgeInsets.only(bottom: 8),
                           child: Text(
-                              'Chapter $_n · ${(text.chapter.duration / 60).round()} min',
+                              context.tr('ab.chapterMinutes', {'n': _n, 'm': (text.chapter.duration / 60).round()}),
                               style: TextStyle(
                                   color: palette.muted,
                                   fontSize: 14,
@@ -614,7 +615,7 @@ class _ListenPageState extends State<ListenPage>
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          Text('Up next · Chapter ${next.n}',
+                                          Text(context.tr('ab.upNext', {'n': next.n}),
                                               style: TextStyle(
                                                   color: palette.accentLine,
                                                   fontSize: 14)),
@@ -729,7 +730,7 @@ class _BackToNow extends StatelessWidget {
             child: Semantics(
               button: true,
               excludeSemantics: true,
-              label: 'Back to now',
+              label: context.tr('ab.backToNow'),
               child: Material(
                 color: palette.bubbleBg,
                 borderRadius: BorderRadius.circular(28),
@@ -751,7 +752,7 @@ class _BackToNow extends StatelessWidget {
                             color: palette.bubbleFg,
                             size: 22),
                         const SizedBox(width: 8),
-                        Text('Back to now',
+                        Text(context.tr('ab.backToNow'),
                             style: TextStyle(
                                 color: palette.bubbleFg,
                                 fontSize: 16,

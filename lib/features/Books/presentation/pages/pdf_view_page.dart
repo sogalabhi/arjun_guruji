@@ -8,6 +8,7 @@ import 'package:dio/dio.dart';
 import 'package:arjun_guruji/features/Books/data/datasource/books_local_ds.dart';
 import 'package:arjun_guruji/injection_container.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 class PDFViewerPage extends StatefulWidget {
   final Book book;
@@ -23,7 +24,8 @@ class PDFViewerPage extends StatefulWidget {
 
 class PdfViewerPageState extends State<PDFViewerPage> {
   String? localFilePath;
-  String? _errorMessage;
+  /// Table key of the message shown instead of the book (null while all is well).
+  String? _errorKey;
   int _totalPages = 0;
   int _currentPage = 0;
   PDFViewController? _pdfController;
@@ -96,7 +98,7 @@ class PdfViewerPageState extends State<PDFViewerPage> {
         debugPrint('[PDF] Using local file: ${widget.book.pdfFilePath}');
         setState(() {
           localFilePath = widget.book.pdfFilePath;
-          _errorMessage = null;
+          _errorKey = null;
         });
       } else if (widget.book.pdfUrl != null && widget.book.pdfUrl!.isNotEmpty) {
         final dir = await getApplicationDocumentsDirectory();
@@ -105,7 +107,7 @@ class PdfViewerPageState extends State<PDFViewerPage> {
           debugPrint('[PDF] Found local file: $filePath');
           setState(() {
             localFilePath = filePath;
-            _errorMessage = null;
+            _errorKey = null;
           });
           await sl<BooksLocalDataSource>()
               .updatePdfFilePath(widget.book.title, filePath);
@@ -114,17 +116,17 @@ class PdfViewerPageState extends State<PDFViewerPage> {
               '[PDF] Downloading from remote URL: ${widget.book.pdfUrl}');
           setState(() {
             localFilePath = null;
-            _errorMessage = null;
+            _errorKey = null;
           });
           await downloadAndSavePDF(filePath);
         }
       } else {
         debugPrint(
             '[PDF] No local file or remote URL available for this book.');
-        setState(() => _errorMessage = 'No PDF URL available for this book.');
+        setState(() => _errorKey = 'pdf.noUrl');
       }
     } catch (e) {
-      setState(() => _errorMessage = 'Error initializing PDF viewer: $e');
+      setState(() => _errorKey = 'pdf.error');
     }
   }
 
@@ -134,8 +136,7 @@ class PdfViewerPageState extends State<PDFViewerPage> {
       final isOffline = connectivityResult.isEmpty ||
           connectivityResult.first == ConnectivityResult.none;
       if (isOffline) {
-        setState(() => _errorMessage =
-            'No internet connection. Please connect to download the PDF.');
+        setState(() => _errorKey = 'pdf.noInternet');
         return;
       }
       if (widget.book.pdfUrl != null && widget.book.pdfUrl!.isNotEmpty) {
@@ -157,7 +158,7 @@ class PdfViewerPageState extends State<PDFViewerPage> {
         debugPrint('[PDF] Downloaded and saved to: $filePath');
         setState(() {
           localFilePath = filePath;
-          _errorMessage = null;
+          _errorKey = null;
           _isDownloading = false;
         });
         await sl<BooksLocalDataSource>()
@@ -168,8 +169,7 @@ class PdfViewerPageState extends State<PDFViewerPage> {
       }
     } catch (e) {
       debugPrint('[PDF] Error downloading PDF: $e');
-      setState(
-          () => _errorMessage = 'Failed to download PDF. Please try again.');
+      setState(() => _errorKey = 'pdf.downloadFailed');
     }
   }
 
@@ -179,7 +179,7 @@ class PdfViewerPageState extends State<PDFViewerPage> {
       appBar: AppBar(
         title: Text(widget.book.title),
       ),
-      body: _errorMessage != null
+      body: _errorKey != null
           ? Center(
               child: Padding(
                 padding: const EdgeInsets.all(24.0),
@@ -193,7 +193,7 @@ class PdfViewerPageState extends State<PDFViewerPage> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      _errorMessage!,
+                      context.tr(_errorKey!),
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
@@ -205,13 +205,13 @@ class PdfViewerPageState extends State<PDFViewerPage> {
                     ElevatedButton.icon(
                       onPressed: () {
                         setState(() {
-                          _errorMessage = null;
+                          _errorKey = null;
                           localFilePath = null;
                         });
                         showOrStreamPDF();
                       },
                       icon: const Icon(Icons.refresh_rounded),
-                      label: const Text('Try Again'),
+                      label: Text(context.tr('common.tryAgain')),
                       style: ElevatedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 24, vertical: 12),
@@ -233,8 +233,8 @@ class PdfViewerPageState extends State<PDFViewerPage> {
                       const SizedBox(height: 20),
                       Text(
                         _isDownloading
-                            ? "Downloading PDF: ${(_downloadProgress * 100).toStringAsFixed(0)}%"
-                            : "Loading PDF...",
+                            ? context.tr('pdf.downloading', {'p': (_downloadProgress * 100).toStringAsFixed(0)})
+                            : context.tr('pdf.loadingPdf'),
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
@@ -292,10 +292,10 @@ class PdfViewerPageState extends State<PDFViewerPage> {
                             child: TextField(
                               controller: _jumpController,
                               keyboardType: TextInputType.number,
-                              decoration: const InputDecoration(
-                                hintText: 'Pg',
+                              decoration: InputDecoration(
+                                hintText: context.tr('pdf.pageHint'),
                                 isDense: true,
-                                contentPadding: EdgeInsets.symmetric(
+                                contentPadding: const EdgeInsets.symmetric(
                                     vertical: 4, horizontal: 4),
                               ),
                               style: const TextStyle(fontSize: 12),
@@ -314,8 +314,8 @@ class PdfViewerPageState extends State<PDFViewerPage> {
                             style: ElevatedButton.styleFrom(
                                 minimumSize: const Size(40, 28),
                                 padding: EdgeInsets.zero),
-                            child: const Text('Go',
-                                style: TextStyle(fontSize: 12)),
+                            child: Text(context.tr('reader.go'),
+                                style: const TextStyle(fontSize: 12)),
                           ),
                         ],
                       ),

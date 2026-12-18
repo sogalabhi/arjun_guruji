@@ -12,6 +12,7 @@ import 'package:arjun_guruji/features/AudioPlayer/presentation/bloc/global_audio
 import 'package:arjun_guruji/features/AudioPlayer/presentation/bloc/global_audio_player_state.dart';
 import 'package:arjun_guruji/features/AudioPlayer/presentation/pages/audio_player_page.dart';
 import 'package:arjun_guruji/features/AudioPlayer/presentation/widgets/audio_widgets.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 const Color _navy = Color.fromARGB(255, 1, 0, 54);
 
@@ -79,7 +80,7 @@ class AudioListPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      category.trackCountLabel,
+                      context.tr.plural('audio.tracks', category.audios.length),
                       style: const TextStyle(color: Colors.white, fontSize: 16),
                     ),
                     const SizedBox(height: 12),
@@ -89,7 +90,7 @@ class AudioListPage extends StatelessWidget {
                           Expanded(
                             child: _BigButton(
                               icon: Icons.play_arrow_rounded,
-                              label: 'Play all',
+                              label: context.tr('audio.playAll'),
                               filled: true,
                               onPressed: () => _playAll(context),
                             ),
@@ -98,7 +99,7 @@ class AudioListPage extends StatelessWidget {
                           Expanded(
                             child: _BigButton(
                               icon: Icons.shuffle_rounded,
-                              label: 'Shuffle',
+                              label: context.tr('audio.shuffle'),
                               filled: false,
                               onPressed: () => _shuffle(context),
                             ),
@@ -111,15 +112,15 @@ class AudioListPage extends StatelessWidget {
               ),
             ),
             if (audios.isEmpty)
-              const SliverFillRemaining(
+              SliverFillRemaining(
                 hasScrollBody: false,
                 child: Center(
                   child: Padding(
-                    padding: EdgeInsets.all(24),
+                    padding: const EdgeInsets.all(24),
                     child: Text(
-                      'No tracks yet. Please check again soon.',
+                      context.tr('audio.noTracksSoon'),
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.white, fontSize: 18),
+                      style: const TextStyle(color: Colors.white, fontSize: 18),
                     ),
                   ),
                 ),
@@ -253,7 +254,7 @@ class _TrackRow extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            audio.displayTitle,
+                            audio.displayTitleIn(context.tr),
                             style: TextStyle(
                               color: color,
                               fontSize: 17,
@@ -279,6 +280,7 @@ class _TrackRow extends StatelessWidget {
                                         const SizedBox(width: 6),
                                         Text(
                                           nowPlayingLabel(
+                                            tr: context.tr,
                                             isPlaying: state.isPlaying,
                                             isLoading: state.isLoading,
                                             hasError: state.hasError,
@@ -320,8 +322,8 @@ class _LyricsTag extends StatelessWidget {
         border: Border.all(color: Colors.white54),
         borderRadius: BorderRadius.circular(6),
       ),
-      child: const Text('Lyrics',
-          style: TextStyle(color: Colors.white, fontSize: 14)),
+      child: Text(context.tr('audio.hasLyrics'),
+          style: const TextStyle(color: Colors.white, fontSize: 14)),
     );
   }
 }

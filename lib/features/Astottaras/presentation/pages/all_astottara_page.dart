@@ -9,6 +9,7 @@ import 'package:arjun_guruji/injection_container.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 class AllAstottaraPage extends StatefulWidget {
   const AllAstottaraPage({super.key});
@@ -27,7 +28,7 @@ class AllAstottaraPageState extends State<AllAstottaraPage> {
       create: (context) => sl<AstottarasBloc>()..add(const FetchAllAstottaras()),
       child: Scaffold(
         appBar: GradientAppBar(
-          title: 'Astottaras',
+          title: context.tr('astottara.title'),
         ),
         body: GradientBackground(
           child: Padding(
@@ -41,7 +42,7 @@ class AllAstottaraPageState extends State<AllAstottaraPage> {
                       _searchQuery = value;
                     });
                   },
-                  hintText: 'Search astottaras...',
+                  hintText: context.tr('astottara.searchHint'),
                 ),
                 const SizedBox(height: 20),
                 Expanded(
@@ -101,21 +102,21 @@ class AllAstottaraPageState extends State<AllAstottaraPage> {
                               height: 400,
                               child: Center(
                                 child: Text(
-                                  state.message,
+                                  context.tr('common.loadError'),
                                   style: const TextStyle(color: Colors.white),
                                 ),
                               ),
                             ),
                           );
                         } else {
-                          return const SingleChildScrollView(
+                          return SingleChildScrollView(
                             physics: AlwaysScrollableScrollPhysics(),
                             child: SizedBox(
                               height: 400,
                               child: Center(
                                 child: Text(
-                                  'No data available',
-                                  style: TextStyle(color: Colors.white),
+                                  context.tr('common.noData'),
+                                  style: const TextStyle(color: Colors.white),
                                 ),
                               ),
                             ),

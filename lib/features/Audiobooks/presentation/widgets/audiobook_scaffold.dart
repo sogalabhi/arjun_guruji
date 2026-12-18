@@ -4,6 +4,7 @@ import 'package:arjun_guruji/features/Audiobooks/data/audiobook_catalog.dart';
 import 'package:arjun_guruji/features/Audiobooks/domain/audiobook_progress.dart';
 import 'package:arjun_guruji/injection_container.dart';
 import 'package:flutter/material.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 /// The navy-to-blue page used by the shelf and the book page.
 class AudiobookScaffold extends StatelessWidget {
@@ -52,7 +53,7 @@ class AudiobookMessage extends StatelessWidget {
               FilledButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh),
-                label: const Text('Try again', style: TextStyle(fontSize: 16)),
+                label: Text(context.tr('common.tryAgain'), style: const TextStyle(fontSize: 16)),
                 style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
               ),
             ],

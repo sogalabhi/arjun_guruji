@@ -4,6 +4,7 @@ import 'package:html/parser.dart' show parseFragment;
 
 import 'reading_palette.dart';
 import 'section_parser.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 /// A match is always inside a single text node, so the same rule finds it in
 /// the results list and highlights it in the page.
@@ -180,9 +181,10 @@ class _ReaderSearchSheetState extends State<ReaderSearchSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Search',
+          Text(context.tr('nav.search'),
               style: TextStyle(
                   fontFamily: 'poppins',
+                  fontFamilyFallback: const ['notosanskannada'],
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
                   color: p.ink)),
@@ -195,7 +197,7 @@ class _ReaderSearchSheetState extends State<ReaderSearchSheet> {
             style: TextStyle(
                 fontFamily: 'notosanskannada', fontSize: 20, color: p.ink),
             decoration: InputDecoration(
-              hintText: 'Type a word',
+              hintText: context.tr('reader.typeWord'),
               hintStyle: TextStyle(color: p.muted),
               filled: true,
               fillColor: p.surface,
@@ -221,14 +223,14 @@ class _ReaderSearchSheetState extends State<ReaderSearchSheet> {
                 onPressed: () =>
                     Navigator.pop(context, const ReaderSearchResult('', null)),
                 style: TextButton.styleFrom(foregroundColor: p.accentLine),
-                child: const Text('Clear highlights'),
+                child: Text(context.tr('reader.clearHighlights')),
               ),
             ),
           const SizedBox(height: 6),
           if (query.isNotEmpty && _hits.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Text('No matches found.',
+              child: Text(context.tr('reader.noMatches'),
                   style: TextStyle(fontSize: 16, color: p.muted)),
             ),
           Flexible(

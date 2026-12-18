@@ -4,6 +4,7 @@ import 'package:arjun_guruji/features/Contact/data/contact_info.dart';
 import 'package:arjun_guruji/features/Contact/presentation/pages/donate_page.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 /// The one Contact page (the website's /contact): tap to call, WhatsApp or get
 /// directions, the trust's two addresses, the bus to the Ashrama, and the
@@ -25,8 +26,8 @@ class ContactPage extends StatelessWidget {
       // Told below, like any other link that would not open.
     }
     if (!opened && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Could not open that link.', style: TextStyle(fontSize: 16)),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(context.tr('contact.linkError'), style: const TextStyle(fontSize: 16)),
       ));
     }
   }
@@ -40,7 +41,7 @@ class ContactPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final where = ContactInfo.locations;
     return Scaffold(
-      appBar: const GradientAppBar(title: 'Contact', showBackButton: true),
+      appBar: GradientAppBar(title: context.tr('nav.contact'), showBackButton: true),
       body: GradientBackground(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
@@ -58,42 +59,42 @@ class ContactPage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 16),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('SNSDS Trust',
+                        const Text('SNSDS Trust',
                             style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w600)),
-                        SizedBox(height: 4),
-                        Text('Stay connected with Guruji.',
-                            style: TextStyle(color: Colors.white70, fontSize: 16)),
+                        const SizedBox(height: 4),
+                        Text(context.tr('contact.stay'),
+                            style: const TextStyle(color: Colors.white70, fontSize: 16)),
                       ],
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 24),
-              _heading('Tap to contact'),
-              const Padding(
-                padding: EdgeInsets.only(bottom: 12),
-                child: Text('Call · WhatsApp · Directions to Gurunivasa',
-                    style: TextStyle(color: Colors.white70, fontSize: 16)),
+              _heading(context.tr('contact.tap')),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(context.tr('contact.tapSub'),
+                    style: const TextStyle(color: Colors.white70, fontSize: 16)),
               ),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _action(context, Icons.phone, 'Call', ContactInfo.phone, ContactInfo.phoneUrl),
-                  _action(context, Icons.chat, 'WhatsApp', 'Channel', ContactInfo.whatsapp),
-                  _action(context, Icons.directions, 'Directions', where.first.title, where.first.mapUrl),
+                  _action(context, Icons.phone, context.tr('contact.callShort'), ContactInfo.phone, ContactInfo.phoneUrl),
+                  _action(context, Icons.chat, context.tr('contact.whatsappShort'), context.tr('contact.channel'), ContactInfo.whatsapp),
+                  _action(context, Icons.directions, context.tr('contact.directionsShort'), _placeTitle(context, where.first), where.first.mapUrl),
                 ],
               ),
               const SizedBox(height: 28),
-              _heading('Visit us'),
+              _heading(context.tr('contact.visit')),
               const SizedBox(height: 12),
               for (final place in where) _placeCard(context, place),
-              _busCard(),
+              _busCard(context),
               const SizedBox(height: 16),
-              _heading('Online'),
+              _heading(context.tr('contact.online')),
               const SizedBox(height: 12),
               Container(
                 decoration: BoxDecoration(
@@ -105,10 +106,10 @@ class ContactPage extends StatelessWidget {
                 child: Column(
                   children: [
                     for (final link in ContactInfo.social)
-                      _row(context, icon: link.icon, title: link.title, url: link.url, external: true),
+                      _row(context, icon: link.icon, title: link.id == 'website' ? context.tr('contact.social.website') : link.title, url: link.url, external: true),
                     _row(context,
                         icon: Icons.mail_outline,
-                        title: 'Email us',
+                        title: context.tr('contact.email'),
                         subtitle: ContactInfo.email,
                         url: ContactInfo.emailUrl),
                   ],
@@ -124,7 +125,7 @@ class ContactPage extends StatelessWidget {
                 clipBehavior: Clip.antiAlias,
                 child: _row(context,
                     icon: Icons.volunteer_activism,
-                    title: 'Donate',
+                    title: context.tr('contact.donate'),
                     onTap: () => Navigator.push(
                         context, MaterialPageRoute(builder: (_) => const DonatePage()))),
               ),
@@ -134,6 +135,12 @@ class ContactPage extends StatelessWidget {
       ),
     );
   }
+
+  /// The place's name in the app language (the data holds the English one).
+  String _placeTitle(BuildContext context, ContactPlace place) => context.tr('contact.loc.${place.id}');
+
+  String _placeAddress(BuildContext context, ContactPlace place) =>
+      place.id == 'ashrama' ? context.tr('contact.loc.ashramaAddress') : place.address;
 
   Widget _heading(String text) => Text(text,
       style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold));
@@ -195,13 +202,13 @@ class ContactPage extends StatelessWidget {
               Icon(place.icon, color: Colors.amber, size: 24),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(place.title,
+                child: Text(_placeTitle(context, place),
                     style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold)),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          Text(place.address,
+          Text(_placeAddress(context, place),
               style: const TextStyle(color: Colors.white70, fontSize: 16, height: 1.4)),
           if (place.directions != null) ...[
             const SizedBox(height: 12),
@@ -214,8 +221,8 @@ class ContactPage extends StatelessWidget {
             child: ElevatedButton.icon(
               onPressed: () => _open(context, place.mapUrl),
               icon: const Icon(Icons.map_outlined, size: 20, color: Colors.black),
-              label: const Text('Open in Maps',
-                  style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 16)),
+              label: Text(context.tr('contact.openMaps'),
+                  style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 16)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.amber,
                 minimumSize: const Size(48, 48),
@@ -230,7 +237,7 @@ class ContactPage extends StatelessWidget {
     );
   }
 
-  Widget _busCard() {
+  Widget _busCard(BuildContext context) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -239,21 +246,21 @@ class ContactPage extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: _cardEdge),
       ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.directions_bus_outlined, color: Colors.amber, size: 24),
-              SizedBox(width: 12),
+              const Icon(Icons.directions_bus_outlined, color: Colors.amber, size: 24),
+              const SizedBox(width: 12),
               Expanded(
-                child: Text('Bus to the Ashrama',
-                    style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold)),
+                child: Text(context.tr('contact.bus'),
+                    style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold)),
               ),
             ],
           ),
-          SizedBox(height: 12),
-          Text(ContactInfo.bus, style: TextStyle(color: Colors.white70, fontSize: 16, height: 1.4)),
+          const SizedBox(height: 12),
+          const Text(ContactInfo.bus, style: TextStyle(color: Colors.white70, fontSize: 16, height: 1.4)),
         ],
       ),
     );

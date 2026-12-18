@@ -1,3 +1,5 @@
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
+import 'package:arjun_guruji/core/i18n/tr.dart';
 import 'package:arjun_guruji/core/panchang/panchang_engine.dart';
 import 'package:arjun_guruji/features/Panchang/data/panchang_loader.dart';
 import 'package:arjun_guruji/features/Panchang/presentation/pages/panchang_page.dart';
@@ -18,18 +20,22 @@ class _FakeSave implements SaveSettingsUseCase {
   dynamic noSuchMethod(Invocation invocation) => null;
 }
 
-Future<void> pumpPage(WidgetTester tester, {String? dateKey, PanchangLoader? loader, DateTime? now}) async {
+/// [tr] is the app language: the page starts in it.
+Future<void> pumpPage(WidgetTester tester, {String? dateKey, PanchangLoader? loader, DateTime? now, Tr tr = Tr.en}) async {
   tester.view.physicalSize = const Size(390, 2400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(BlocProvider<SettingsBloc>(
     create: (_) => SettingsBloc(getSettingsUseCase: _FakeGet(), saveSettingsUseCase: _FakeSave()),
-    child: MaterialApp(
-      home: PanchangPage(
-        dateKey: dateKey,
-        loader: loader ?? (k, c, {bool detailed = true}) async => PanchangEngine.getForKey(k, c, detailed: detailed),
-        now: () => now ?? DateTime.utc(2026, 10, 10, 6),
+    child: LanguageScope(
+      tr: tr,
+      child: MaterialApp(
+        home: PanchangPage(
+          dateKey: dateKey,
+          loader: loader ?? (k, c, {bool detailed = true}) async => PanchangEngine.getForKey(k, c, detailed: detailed),
+          now: () => now ?? DateTime.utc(2026, 10, 10, 6),
+        ),
       ),
     ),
   ));
@@ -38,8 +44,8 @@ Future<void> pumpPage(WidgetTester tester, {String? dateKey, PanchangLoader? loa
 
 void main() {
   testWidgets('shows the website sections in Kannada, with the city and IST note', (tester) async {
-    await pumpPage(tester, dateKey: '2026-10-10');
-    expect(find.text('Saturday, 10 October 2026'), findsOneWidget);
+    await pumpPage(tester, dateKey: '2026-10-10', tr: Tr.kn);
+    expect(find.text('ಶನಿವಾರ, 10 ಅಕ್ಟೋಬರ್ 2026'), findsOneWidget);
     expect(find.textContaining('ಅಮಾವಾಸ್ಯೆ'), findsWidgets);
     expect(find.text('ದಿನ ಮತ್ತು ಸಂವತ್ಸರ'), findsOneWidget);
     expect(find.text('ಸೂರ್ಯೋದಯದ ಪಂಚಾಂಗ'), findsOneWidget);
@@ -51,8 +57,18 @@ void main() {
     expect(find.text('ಚತುಷ್ಪಾದ'), findsWidgets);
   });
 
-  testWidgets('English and Clock format switch the wording and the times', (tester) async {
+  testWidgets('starts in the app language: English app, English Panchang', (tester) async {
     await pumpPage(tester, dateKey: '2026-10-10');
+    expect(find.text('Date and calendar'), findsOneWidget);
+    expect(find.text('ದಿನ ಮತ್ತು ಸಂವತ್ಸರ'), findsNothing);
+    // The switch on the page still works.
+    await tester.tap(find.text('ಕನ್ನಡ'));
+    await tester.pumpAndSettle();
+    expect(find.text('ದಿನ ಮತ್ತು ಸಂವತ್ಸರ'), findsOneWidget);
+  });
+
+  testWidgets('English and Clock format switch the wording and the times', (tester) async {
+    await pumpPage(tester, dateKey: '2026-10-10', tr: Tr.kn);
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
     expect(find.text('Date and calendar'), findsOneWidget);
@@ -98,7 +114,7 @@ void main() {
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
     expect(calls, 2);
-    expect(find.text('ದಿನ ಮತ್ತು ಸಂವತ್ಸರ'), findsOneWidget);
+    expect(find.text('Date and calendar'), findsOneWidget);
   });
 
   testWidgets('the city button opens the list of 69 cities with search', (tester) async {

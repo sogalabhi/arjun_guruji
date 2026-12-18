@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 /// The trust's published contact details and links. The same text as the
 /// website's src/features/contact/contactInfo.js: change them in both places.
 class ContactPlace {
+  /// Names the translation keys: contact.loc.{id}.
+  final String id;
   final String title;
   final String address;
 
@@ -12,6 +14,7 @@ class ContactPlace {
   final IconData icon;
 
   const ContactPlace({
+    required this.id,
     required this.title,
     required this.address,
     required this.mapUrl,
@@ -21,11 +24,13 @@ class ContactPlace {
 }
 
 class ContactLink {
+  /// Set when the title is translated (contact.social.{id}).
+  final String? id;
   final String title;
   final IconData icon;
   final String url;
 
-  const ContactLink({required this.title, required this.icon, required this.url});
+  const ContactLink({this.id, required this.title, required this.icon, required this.url});
 }
 
 class ContactInfo {
@@ -37,12 +42,14 @@ class ContactInfo {
 
   static const locations = [
     ContactPlace(
+      id: 'gurunivasa',
       title: 'Gurunivasa',
       address: '#36, "ಗೀತನಿಕೇತನ", ಸೋನಾರ್ ಬೀದಿ, ಚಾಮರಾಜ ಮೊಹಲ್ಲಾ, ಮೈಸೂರು - 570024',
       mapUrl: 'https://maps.app.goo.gl/5yZRd4hzX2zH7MTb8',
       icon: Icons.home_outlined,
     ),
     ContactPlace(
+      id: 'ashrama',
       title: 'Shree Venkatarjuna Dhyana Mandira (Ashrama)',
       address:
           'Shree Venkatarjuna Dhyana Mandira, Ranganathapur, Harohalli (J), Karnataka 570028',
@@ -57,7 +64,7 @@ class ContactInfo {
       'ಸಾರಿಗೆ ಸೌಕರ್ಯ ಮಾಹಿತಿ: ಮೈಸೂರು ಬಸ್ ನಿಲ್ದಾಣದಿಂದ ಬನ್ನೂರು ಕಡೆಗೆ ತೆರಳುವ ಬಸ್ ನಂಬರ್: 308, 328, 405. ಇಳಿಯುವ ಸ್ಥಳ: ಬಿದರಹುಂಡಿ ಗೇಟ್.';
 
   static const social = [
-    ContactLink(title: 'Website', icon: Icons.language, url: 'https://sriarjunaavadhoota.org/'),
+    ContactLink(id: 'website', title: 'Website', icon: Icons.language, url: 'https://sriarjunaavadhoota.org/'),
     ContactLink(
         title: 'YouTube',
         icon: Icons.smart_display,

@@ -6,6 +6,7 @@ import 'package:arjun_guruji/features/Audiobooks/presentation/audiobook_nav.dart
 import 'package:arjun_guruji/features/Audiobooks/presentation/widgets/audiobook_scaffold.dart';
 import 'package:arjun_guruji/features/Audiobooks/presentation/widgets/audiobook_cover.dart';
 import 'package:flutter/material.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 /// The audiobook shelf (`/audiobooks`): each book with its length, how much of it has
 /// been heard, and where to carry on.
@@ -26,13 +27,13 @@ class _AudiobooksPageState extends State<AudiobooksPage> {
   @override
   Widget build(BuildContext context) {
     return AudiobookScaffold(
-      title: 'Audiobooks',
+      title: context.tr('nav.audiobooks'),
       child: FutureBuilder<List<Audiobook>>(
         future: _books,
         builder: (context, snap) {
           if (snap.hasError) {
             return AudiobookMessage(
-              text: "Couldn't open the audiobooks.",
+              text: context.tr('ab.openBooksError'),
               onRetry: () => setState(() => _books = _deps.catalog.books()),
             );
           }
@@ -45,11 +46,11 @@ class _AudiobooksPageState extends State<AudiobooksPage> {
             builder: (context, _) => ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
               children: [
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 16),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
                   child: Text(
-                    'Listen to the books, with the text following along.',
-                    style: TextStyle(color: Colors.white, fontSize: 17),
+                    context.tr('ab.intro'),
+                    style: const TextStyle(color: Colors.white, fontSize: 17),
                   ),
                 ),
                 for (final book in books)
@@ -77,13 +78,18 @@ class _BookCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final resume = progress.resume(book);
     final fraction = progress.fraction(book);
+    final tr = context.tr;
     final label = resume == null
-        ? 'Start listening'
-        : 'Continue · Chapter ${resume.chapter.n} at ${_clock(resume.position)}';
+        ? tr('ab.start')
+        : tr('ab.continueAt', {'n': resume.chapter.n, 'at': _clock(resume.position)});
     return Semantics(
       button: true,
-      label: '${book.title}. ${book.chapters.length} chapters, '
-          '${lengthLabel(book.totalLength)}. $label',
+      label: tr('ab.cardSr', {
+        'title': book.title,
+        'count': book.chapters.length,
+        'length': lengthLabel(book.totalLength, tr),
+        'label': label,
+      }),
       excludeSemantics: true,
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -116,7 +122,7 @@ class _BookCard extends StatelessWidget {
                               fontSize: 16)),
                       const SizedBox(height: 4),
                       Text(
-                        '${book.chapters.length} chapters · ${lengthLabel(book.totalLength)}',
+                        tr('ab.chapterCount', {'n': book.chapters.length, 'length': lengthLabel(book.totalLength, tr)}),
                         style: const TextStyle(
                             color: Colors.white70, fontSize: 14),
                       ),

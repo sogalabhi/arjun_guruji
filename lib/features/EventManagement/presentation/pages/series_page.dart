@@ -5,6 +5,7 @@ import 'package:arjun_guruji/features/EventManagement/domain/services/event_form
 import 'package:arjun_guruji/features/EventManagement/domain/services/event_schedule.dart';
 import 'package:arjun_guruji/features/EventManagement/presentation/widgets/event_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 /// A festival or multi-day programme: day by day, then all its photos.
 /// [events] is the one loaded list (used to open programme pages).
@@ -33,7 +34,7 @@ class SeriesPage extends StatelessWidget {
     final year = yearOf(series.endMs);
 
     return Scaffold(
-      appBar: const GradientAppBar(title: 'Events'),
+      appBar: GradientAppBar(title: context.tr('nav.events')),
       body: GradientBackground(
         child: EventsColumn(
           child: CustomScrollView(
@@ -73,13 +74,13 @@ class SeriesPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${formatRange(series.startMs, series.endMs)} $year · '
-                        '${plural(series.events.length, 'programme')}',
+                        '${formatRange(series.startMs, series.endMs, context.tr)} $year · '
+                        '${context.tr.plural('events.programmeCount', series.events.length)}',
                         style: const TextStyle(color: eventTile, fontSize: 17),
                       ),
                       for (var i = 0; i < days.length; i++) ...[
                         EventSectionTitle(
-                          '${days.length > 1 ? 'Day ${i + 1} · ' : ''}${formatDayLong(days[i].$1)}',
+                          '${days.length > 1 ? '${context.tr('events.dayN', {'n': i + 1})} · ' : ''}${formatDayLong(days[i].$1, context.tr)}',
                           padding: const EdgeInsets.only(top: 24, bottom: 4),
                         ),
                         EventRowList(children: [
@@ -93,8 +94,8 @@ class SeriesPage extends StatelessWidget {
                         ]),
                       ],
                       if (series.photos.isNotEmpty)
-                        const EventSectionTitle('Photos',
-                            padding: EdgeInsets.only(top: 32, bottom: 12)),
+                        EventSectionTitle(context.tr('common.photos'),
+                            padding: const EdgeInsets.only(top: 32, bottom: 12)),
                     ],
                   ),
                 ),

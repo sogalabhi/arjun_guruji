@@ -1,6 +1,7 @@
 import 'package:animations/animations.dart';
 import 'package:arjun_guruji/core/motion/motion.dart';
 import 'package:flutter/material.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 /// Home menu tile: staggered entrance (first Home build per session only)
 /// and a small press-down scale.
@@ -118,7 +119,7 @@ class _AnimatedGridItemState extends State<AnimatedGridItem>
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Image.asset(
-                  item['imagePath'],
+                  item['imagePath'] as String,
                   height: 34,
                   width: 34,
                   fit: BoxFit.contain,
@@ -129,7 +130,7 @@ class _AnimatedGridItemState extends State<AnimatedGridItem>
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
-                      item['title'],
+                      context.tr(item['key'] as String),
                       maxLines: 1,
                       style: const TextStyle(
                         color: Color(0xFF010036),

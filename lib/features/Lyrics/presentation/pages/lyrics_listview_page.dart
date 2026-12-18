@@ -8,6 +8,7 @@ import 'package:arjun_guruji/injection_container.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 class LyricsListPage extends StatefulWidget {
   final String category;
@@ -27,7 +28,7 @@ class LyricsListPageState extends State<LyricsListPage> {
       create: (context) => sl<LyricsBloc>()..add(const LyricsEvent.fetchAllLyrics()),
       child: Scaffold(
         appBar: GradientAppBar(
-          title: 'Lyrics',
+          title: context.tr('nav.lyrics'),
         ),
         body: GradientBackground(
           child: Padding(
@@ -37,7 +38,7 @@ class LyricsListPageState extends State<LyricsListPage> {
                 TextField(
                   controller: _searchController,
                   decoration: InputDecoration(
-                    hintText: 'Search lyrics...',
+                    hintText: context.tr('lyrics.searchHint'),
                     hintStyle: TextStyle(color: Colors.grey[400]),
                     prefixIcon: Icon(Icons.search, color: Colors.grey[400]),
                     filled: true,
@@ -126,21 +127,21 @@ class LyricsListPageState extends State<LyricsListPage> {
                               height: 400,
                               child: Center(
                                 child: Text(
-                                  state.toString(),
+                                  context.tr('common.loadError'),
                                   style: const TextStyle(color: Colors.white),
                                 ),
                               ),
                             ),
                           );
                         } else {
-                          return const SingleChildScrollView(
+                          return SingleChildScrollView(
                             physics: AlwaysScrollableScrollPhysics(),
                             child: SizedBox(
                               height: 400,
                               child: Center(
                                 child: Text(
-                                  'No data available',
-                                  style: TextStyle(color: Colors.white),
+                                  context.tr('common.noData'),
+                                  style: const TextStyle(color: Colors.white),
                                 ),
                               ),
                             ),

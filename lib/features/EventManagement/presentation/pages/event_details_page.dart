@@ -9,6 +9,7 @@ import 'package:arjun_guruji/features/EventManagement/presentation/widgets/event
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 /// The page on the website for a programme. The site redirects Firestore ids
 /// to its readable address.
@@ -43,17 +44,19 @@ class EventDetailsPage extends StatelessWidget {
 
   Future<void> _open(BuildContext context, String url) async {
     final messenger = ScaffoldMessenger.of(context);
+    final failed = context.tr('events.openLinkError');
     var ok = false;
     try {
       ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
     } catch (_) {}
     if (!ok) {
-      messenger.showSnackBar(const SnackBar(content: Text('Could not open the link.')));
+      messenger.showSnackBar(SnackBar(content: Text(failed)));
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final tr = context.tr;
     final nowMs = now.millisecondsSinceEpoch;
     final photos = event.photos;
     final videos = event.videos;
@@ -63,13 +66,13 @@ class EventDetailsPage extends StatelessWidget {
     final directions = eventDirectionsUrl(event);
     final multiDay = istDay(event.startMs) != istDay(event.endMs);
     final when = weekly
-        ? 'Every ${weekdayName(event.day)}'
+        ? tr('events.every', {'day': weekdayName(event.day, tr)})
         : multiDay
-            ? '${formatDateLong(event.startMs)} – ${formatDateLong(event.endMs)}'
-            : formatDateLong(event.startMs);
+            ? '${formatDateLong(event.startMs, tr)} – ${formatDateLong(event.endMs, tr)}'
+            : formatDateLong(event.startMs, tr);
     final time = !weekly && !event.isDateOnly
-        ? '${formatTime(event.startMs)}'
-            '${event.endMs > event.startMs && !multiDay ? ' – ${formatTime(event.endMs)}' : ''} IST'
+        ? '${formatTime(event.startMs, tr)}'
+            '${event.endMs > event.startMs && !multiDay ? ' – ${formatTime(event.endMs, tr)}' : ''} IST'
         : '';
     final ended = !weekly && istDay(event.endMs) < istDay(nowMs);
     final series = event.seriesName.isEmpty ? null : findSeries(events, event.seriesName);
@@ -81,7 +84,7 @@ class EventDetailsPage extends StatelessWidget {
     const sectionGap = SizedBox(height: 24);
 
     return Scaffold(
-      appBar: const GradientAppBar(title: 'Event'),
+      appBar: GradientAppBar(title: tr('nav.event')),
       body: GradientBackground(
         child: EventsColumn(
           child: CustomScrollView(
@@ -97,7 +100,7 @@ class EventDetailsPage extends StatelessWidget {
                           padding: const EdgeInsets.only(bottom: 16),
                           child: Semantics(
                             button: true,
-                            label: 'Open photo full screen',
+                            label: tr('events.openPhotoFull'),
                             onTap: () => openEventPhotos(context, photos, 0),
                             excludeSemantics: true,
                             child: ClipRRect(
@@ -121,14 +124,14 @@ class EventDetailsPage extends StatelessWidget {
                                           color: Colors.black.withValues(alpha: 0.6),
                                           borderRadius: BorderRadius.circular(16),
                                         ),
-                                        child: const Row(
+                                        child: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            Icon(Icons.zoom_out_map,
+                                            const Icon(Icons.zoom_out_map,
                                                 color: Colors.white, size: 18),
-                                            SizedBox(width: 6),
-                                            Text('Open photo',
-                                                style: TextStyle(
+                                            const SizedBox(width: 6),
+                                            Text(tr('events.openPhoto'),
+                                                style: const TextStyle(
                                                     color: Colors.white, fontSize: 14)),
                                           ],
                                         ),
@@ -149,9 +152,9 @@ class EventDetailsPage extends StatelessWidget {
                             border: Border.all(color: eventTile),
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Text(
-                            'This programme has been cancelled.',
-                            style: TextStyle(
+                          child: Text(
+                            tr('events.cancelledNote'),
+                            style: const TextStyle(
                               color: eventTile,
                               fontSize: 18,
                               fontWeight: FontWeight.w600,
@@ -205,15 +208,15 @@ class EventDetailsPage extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           istDay(next.millisecondsSinceEpoch) == istDay(nowMs)
-                              ? 'Today'
-                              : 'Next: ${formatDateLong(next.millisecondsSinceEpoch)}',
+                              ? tr('common.today')
+                              : tr('events.next', {'date': formatDateLong(next.millisecondsSinceEpoch, tr)}),
                           style: const TextStyle(color: white85, fontSize: 19),
                         ),
                       ],
                       if (weekly && next == null) ...[
                         const SizedBox(height: 4),
-                        const Text('No longer held every week.',
-                            style: TextStyle(color: white85, fontSize: 19)),
+                        Text(tr('events.noLongerWeekly'),
+                            style: const TextStyle(color: white85, fontSize: 19)),
                       ],
                       if (time.isNotEmpty) ...[
                         const SizedBox(height: 4),
@@ -221,8 +224,8 @@ class EventDetailsPage extends StatelessWidget {
                       ],
                       if (ended) ...[
                         const SizedBox(height: 4),
-                        const Text('This programme has ended.',
-                            style: TextStyle(color: Color(0xB3FFFFFF), fontSize: 16)),
+                        Text(tr('events.ended'),
+                            style: const TextStyle(color: Color(0xB3FFFFFF), fontSize: 16)),
                       ],
                       if (venue.isNotEmpty) ...[
                         const SizedBox(height: 10),
@@ -238,7 +241,7 @@ class EventDetailsPage extends StatelessWidget {
                                 onPressed: () => _open(context, directions),
                                 style: eventPrimaryButtonStyle,
                                 icon: const Icon(Icons.place_outlined),
-                                label: const Text('Directions'),
+                                label: Text(tr('events.directions')),
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -248,20 +251,20 @@ class EventDetailsPage extends StatelessWidget {
                               onPressed: () => Share.share('${event.name}\n${eventWebLink(event, events)}'),
                               style: eventSecondaryButtonStyle,
                               icon: const Icon(Icons.share_outlined),
-                              label: const Text('Share'),
+                              label: Text(tr('events.share')),
                             ),
                           ),
                         ],
                       ),
                       if ((event.guest ?? '').trim().isNotEmpty) ...[
                         const SizedBox(height: 20),
-                        Text('Guest: ${event.guest!.trim()}',
+                        Text(tr('events.guest', {'name': event.guest!.trim()}),
                             style: const TextStyle(color: Colors.white, fontSize: 17)),
                       ],
                       if (description.isNotEmpty) ...[
                         sectionGap,
-                        const EventSectionTitle('About',
-                            padding: EdgeInsets.only(bottom: 8)),
+                        EventSectionTitle(tr('events.about'),
+                            padding: const EdgeInsets.only(bottom: 8)),
                         Text(
                           description,
                           style: const TextStyle(
@@ -278,11 +281,11 @@ class EventDetailsPage extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.baseline,
                           textBaseline: TextBaseline.alphabetic,
                           children: [
-                            const EventSectionTitle('Schedule',
+                            EventSectionTitle(tr('events.schedule'),
                                 padding: EdgeInsets.zero),
                             const SizedBox(width: 8),
-                            const Text('· times in IST',
-                                style: TextStyle(color: Color(0xB3FFFFFF), fontSize: 15)),
+                            Text('· ${tr('events.timesIst')}',
+                                style: const TextStyle(color: Color(0xB3FFFFFF), fontSize: 15)),
                           ],
                         ),
                         EventRowList(children: [
@@ -339,17 +342,17 @@ class EventDetailsPage extends StatelessWidget {
                             child: Align(
                               alignment: Alignment.centerLeft,
                               child: Text.rich(
-                                const TextSpan(
-                                  text: 'For the time, please ',
+                                TextSpan(
+                                  text: '${tr('events.timeContactPre')} ',
                                   children: [
                                     TextSpan(
-                                      text: 'contact the trust',
-                                      style: TextStyle(
+                                      text: tr('events.timeContactLink'),
+                                      style: const TextStyle(
                                         decoration: TextDecoration.underline,
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
-                                    TextSpan(text: '.'),
+                                    const TextSpan(text: '.'),
                                   ],
                                 ),
                                 style: const TextStyle(color: Colors.white, fontSize: 17),
@@ -359,8 +362,8 @@ class EventDetailsPage extends StatelessWidget {
                         ),
                       ],
                       if (photos.length > 1)
-                        const EventSectionTitle('Photos',
-                            padding: EdgeInsets.only(top: 28, bottom: 12)),
+                        EventSectionTitle(tr('common.photos'),
+                            padding: const EdgeInsets.only(top: 28, bottom: 12)),
                     ],
                   ),
                 ),
@@ -378,8 +381,8 @@ class EventDetailsPage extends StatelessWidget {
                       : Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const EventSectionTitle('Videos',
-                                padding: EdgeInsets.only(top: 28, bottom: 8)),
+                            EventSectionTitle(tr('events.videos'),
+                                padding: const EdgeInsets.only(top: 28, bottom: 8)),
                             for (var i = 0; i < videos.length; i++)
                               Padding(
                                 padding: const EdgeInsets.only(bottom: 8),
@@ -387,8 +390,9 @@ class EventDetailsPage extends StatelessWidget {
                                   onPressed: () => _open(context, videos[i]),
                                   style: eventSecondaryButtonStyle,
                                   icon: const Icon(Icons.play_circle_outline),
-                                  label: Text(
-                                      'Watch video${videos.length > 1 ? ' ${i + 1}' : ''}'),
+                                  label: Text(videos.length > 1
+                                      ? tr('events.watchVideoN', {'n': i + 1})
+                                      : tr('events.watchVideo')),
                                 ),
                               ),
                           ],

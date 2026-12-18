@@ -13,6 +13,7 @@ import 'package:arjun_guruji/features/AudioPlayer/presentation/bloc/global_audio
 import 'package:arjun_guruji/features/AudioPlayer/presentation/widgets/audio_widgets.dart';
 import 'package:arjun_guruji/features/AudioPlayer/presentation/widgets/player_controls.dart';
 import 'package:arjun_guruji/features/Settings/presentation/bloc/settings_bloc.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 /// The three things the main panel can show.
 enum PlayerView { image, lyrics, upNext }
@@ -76,7 +77,7 @@ class AudioPlayerPageState extends State<AudioPlayerPage> {
         final playing = loaded && state.isPlaying && !state.hasError;
 
         return Scaffold(
-          appBar: const GradientAppBar(title: 'Audio Player'),
+          appBar: GradientAppBar(title: context.tr('audio.playerTitle')),
           backgroundColor: Colors.black,
           body: Stack(
             children: [
@@ -159,10 +160,10 @@ class ViewSwitch extends StatelessWidget {
 
   const ViewSwitch({super.key, required this.view, required this.onChanged});
 
-  static const _labels = {
-    PlayerView.image: 'Image',
-    PlayerView.lyrics: 'Lyrics',
-    PlayerView.upNext: 'Up next',
+  static const _labelKeys = {
+    PlayerView.image: 'audio.view.art',
+    PlayerView.lyrics: 'audio.view.lyrics',
+    PlayerView.upNext: 'audio.view.queue',
   };
 
   @override
@@ -170,7 +171,7 @@ class ViewSwitch extends StatelessWidget {
     const views = PlayerView.values;
     return Semantics(
       container: true,
-      label: 'Show',
+      label: context.tr('audio.show'),
       child: Container(
         height: 52,
         decoration: BoxDecoration(
@@ -210,7 +211,7 @@ class ViewSwitch extends StatelessWidget {
                         },
                         child: Center(
                           child: Text(
-                            _labels[v]!,
+                            context.tr(_labelKeys[v]!),
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: v == view
@@ -314,7 +315,7 @@ class _ImagePanel extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Text(
-            audio.displayTitle,
+            audio.displayTitleIn(context.tr),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
@@ -354,20 +355,20 @@ class LyricsPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!audio.hasLyrics) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Text(
-            noLyricsMessage,
+            context.tr('audio.noLyrics'),
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white, fontSize: 18),
+            style: const TextStyle(color: Colors.white, fontSize: 18),
           ),
         ),
       );
     }
     return Semantics(
       container: true,
-      label: 'Lyrics',
+      label: context.tr('audio.lyricsRegion'),
       child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         child: SizedBox(
@@ -421,7 +422,7 @@ class _QueuePanelState extends State<QueuePanel> {
           a.hasError != b.hasError,
       builder: (context, state) {
         return Semantics(
-          label: 'Up next',
+          label: context.tr('audio.view.queue'),
           container: true,
           child: ListView.builder(
             controller: _controller,
@@ -452,7 +453,7 @@ class _QueuePanelState extends State<QueuePanel> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              audios[i].displayTitle,
+                              audios[i].displayTitleIn(context.tr),
                               style: TextStyle(
                                   color: color,
                                   fontSize: 17,
@@ -466,6 +467,7 @@ class _QueuePanelState extends State<QueuePanel> {
                             const SizedBox(width: 6),
                             Text(
                               nowPlayingLabel(
+                                tr: context.tr,
                                 isPlaying: state.isPlaying,
                                 isLoading: state.isLoading,
                                 hasError: state.hasError,
@@ -508,9 +510,9 @@ class _ErrorBanner extends StatelessWidget {
         children: [
           Semantics(
             liveRegion: true,
-            child: const Text(
-              errorMessage,
-              style: TextStyle(
+            child: Text(
+              context.tr('audio.trackError'),
+              style: const TextStyle(
                   color: Colors.white,
                   fontSize: 18,
                   fontWeight: FontWeight.w600),
@@ -528,8 +530,9 @@ class _ErrorBanner extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12)),
               ),
-              child: const Text('Try again',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              child: Text(context.tr('common.tryAgain'),
+                  style: const TextStyle(
+                      fontSize: 20, fontWeight: FontWeight.bold)),
             ),
           ),
         ],

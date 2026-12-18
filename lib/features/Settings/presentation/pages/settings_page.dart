@@ -7,6 +7,8 @@ import '../../../../core/notifications/push_permission.dart';
 import '../../../../core/reader/reading_palette.dart';
 import '../../../../core/widgets/gradient_background.dart';
 import '../../../../core/widgets/gradient_app_bar.dart';
+import 'package:arjun_guruji/core/i18n/language_cubit.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 import 'package:arjun_guruji/core/panchang/cities.dart';
 import '../bloc/settings_bloc.dart';
 import '../bloc/settings_event.dart';
@@ -89,11 +91,11 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
   void _showBlockedNote() {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       duration: const Duration(seconds: 8),
-      content: const Text(
-        'Notifications are blocked for this app on your phone.',
-        style: TextStyle(fontSize: 16),
+      content: Text(
+        context.tr('settings.blockedNote'),
+        style: const TextStyle(fontSize: 16),
       ),
-      action: SnackBarAction(label: 'Open settings', onPressed: _permissions.openSettings),
+      action: SnackBarAction(label: context.tr('settings.openSettings'), onPressed: _permissions.openSettings),
     ));
   }
 
@@ -105,8 +107,8 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
       // Told below, like any other page that would not open.
     }
     if (!opened && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Could not open the privacy policy.', style: TextStyle(fontSize: 16)),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(context.tr('settings.privacyError'), style: const TextStyle(fontSize: 16)),
       ));
     }
   }
@@ -126,7 +128,7 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const GradientAppBar(title: 'Settings'),
+      appBar: GradientAppBar(title: context.tr('nav.settings')),
       body: GradientBackground(
         child: BlocBuilder<SettingsBloc, SettingsState>(
           builder: (context, state) {
@@ -135,14 +137,17 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
             return ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                _buildSectionHeader('Appearance'),
+                _buildSectionHeader(context.tr('lang.setting')),
+                _buildCard(child: const _LanguageChoice()),
+                const SizedBox(height: 24),
+                _buildSectionHeader(context.tr('settings.appearance')),
                 _buildCard(
                   child: Column(
                     children: [
                       ListTile(
-                        title: const Text('Reading Theme'),
+                        title: Text(context.tr('settings.readingTheme')),
                         subtitle: Text(
-                          settings.readingTheme.toUpperCase(),
+                          context.tr('settings.theme.${settings.readingTheme}').toUpperCase(),
                           style: TextStyle(color: Colors.amber[700]),
                         ),
                         trailing: Row(
@@ -167,7 +172,7 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Expanded(child: Text('Text Size', style: TextStyle(fontSize: 16))),
+                                Expanded(child: Text(context.tr('settings.textSize'), style: const TextStyle(fontSize: 16))),
                                 Text('${settings.fontSize.toInt()}', style: TextStyle(color: Colors.amber[700], fontWeight: FontWeight.bold)),
                               ],
                             ),
@@ -189,7 +194,7 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
                                 border: Border.all(color: Colors.grey.shade300),
                               ),
                               child: Text(
-                                'ಶ್ರೀ ಗುರುಭ್ಯೋ ನಮಃ\nLive preview of reading text.',
+                                'ಶ್ರೀ ಗುರುಭ್ಯೋ ನಮಃ\n${context.tr('settings.preview')}',
                                 style: TextStyle(
                                   fontSize: settings.fontSize,
                                   fontFamily: settings.fontStyle == 'serif' 
@@ -209,16 +214,16 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
                 ),
                 
                 const SizedBox(height: 24),
-                _buildSectionHeader('Notifications'),
+                _buildSectionHeader(context.tr('settings.notifications')),
                 _buildCard(
                   child: Column(
                     children: [
                       SwitchListTile(
-                        title: const Text('Push Notifications', style: TextStyle(fontSize: 16)),
+                        title: Text(context.tr('settings.push'), style: const TextStyle(fontSize: 16)),
                         subtitle: Text(
                           _blocked
-                              ? 'Blocked in your phone settings'
-                              : 'Receive alerts for events and updates',
+                              ? context.tr('settings.pushBlocked')
+                              : context.tr('settings.pushOn'),
                           style: const TextStyle(fontSize: 14),
                         ),
                         // Honest: on only when the phone allows it too.
@@ -229,10 +234,10 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
                       if (_blocked)
                         ListTile(
                           leading: const Icon(Icons.settings, color: Colors.blue),
-                          title: const Text('Open phone settings', style: TextStyle(fontSize: 16)),
-                          subtitle: const Text(
-                            'Allow notifications for this app, then come back.',
-                            style: TextStyle(fontSize: 14),
+                          title: Text(context.tr('settings.openPhone'), style: const TextStyle(fontSize: 16)),
+                          subtitle: Text(
+                            context.tr('settings.openPhoneNote'),
+                            style: const TextStyle(fontSize: 14),
                           ),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: _permissions.openSettings,
@@ -242,11 +247,11 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
                 ),
 
                 const SizedBox(height: 24),
-                _buildSectionHeader('Panchang'),
+                _buildSectionHeader(context.tr('nav.panchang')),
                 _buildCard(
                   child: ListTile(
                     leading: const Icon(Icons.location_city, color: Colors.deepOrange),
-                    title: const Text('City for Panchang'),
+                    title: Text(context.tr('settings.panchangCity')),
                     subtitle: Text(settings.panchangCity, style: TextStyle(color: Colors.amber[700])),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => _showCityPicker(context, settings.panchangCity),
@@ -254,26 +259,28 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
                 ),
 
                 const SizedBox(height: 24),
-                _buildSectionHeader('About'),
+                _buildSectionHeader(context.tr('settings.about')),
                 _buildCard(
                   child: Column(
                     children: [
                       ListTile(
                         leading: const Icon(Icons.share, color: Colors.blue),
-                        title: const Text('Share App'),
+                        title: Text(context.tr('settings.shareApp')),
                         onTap: () {
-                          Share.share('Check out Arjun Guruji app: https://play.google.com/store/apps/details?id=org.snsds.arjunguruji');
+                          Share.share(context.tr('settings.shareText', {
+                            'url': 'https://play.google.com/store/apps/details?id=org.snsds.arjunguruji',
+                          }));
                         },
                       ),
                       ListTile(
                         leading: const Icon(Icons.privacy_tip_outlined, color: Colors.teal),
-                        title: const Text('Privacy Policy'),
+                        title: Text(context.tr('settings.privacy')),
                         trailing: const Icon(Icons.open_in_new, size: 20),
                         onTap: _openPrivacyPolicy,
                       ),
                       ListTile(
                         leading: const Icon(Icons.info, color: Colors.grey),
-                        title: const Text('App Version'),
+                        title: Text(context.tr('settings.version')),
                         trailing: Text(_version, style: const TextStyle(color: Colors.grey)),
                       ),
                     ],
@@ -283,7 +290,7 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
                 const SizedBox(height: 24),
                 ElevatedButton.icon(
                   icon: const Icon(Icons.restore),
-                  label: const Text('Reset to Defaults'),
+                  label: Text(context.tr('settings.reset')),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.red[50],
                     foregroundColor: Colors.red,
@@ -294,19 +301,19 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
                     showDialog(
                       context: context,
                       builder: (context) => AlertDialog(
-                        title: const Text('Reset Settings?'),
-                        content: const Text('This will restore all preferences to their default values.'),
+                        title: Text(context.tr('settings.resetTitle')),
+                        content: Text(context.tr('settings.resetText')),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(context),
-                            child: const Text('Cancel'),
+                            child: Text(context.tr('common.cancel')),
                           ),
                           TextButton(
                             onPressed: () {
                               context.read<SettingsBloc>().add(ResetSettings());
                               Navigator.pop(context);
                             },
-                            child: const Text('Reset', style: TextStyle(color: Colors.red)),
+                            child: Text(context.tr('settings.resetButton'), style: const TextStyle(color: Colors.red)),
                           ),
                         ],
                       ),
@@ -348,9 +355,9 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
   /// text size is large, where the two would not fit on one line.
   Widget _fontStyleRow(BuildContext context, String fontStyle) {
     final picker = SegmentedButton<String>(
-      segments: const [
-        ButtonSegment(value: 'sans-serif', label: Text('Modern')),
-        ButtonSegment(value: 'serif', label: Text('Classic')),
+      segments: [
+        ButtonSegment(value: 'sans-serif', label: Text(context.tr('settings.font.modern'))),
+        ButtonSegment(value: 'serif', label: Text(context.tr('settings.font.classic'))),
       ],
       selected: {fontStyle},
       onSelectionChanged: (Set<String> newSelection) {
@@ -358,15 +365,16 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
       },
     );
     final large = MediaQuery.textScalerOf(context).scale(16) > 16 * 1.3;
-    if (!large) {
-      return ListTile(title: const Text('Font Style'), trailing: picker);
+    // Kannada names are longer too, so they also get the stacked layout.
+    if (!large && !context.tr.isKannada) {
+      return ListTile(title: Text(context.tr('settings.fontStyle')), trailing: picker);
     }
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Font Style'),
+          Text(context.tr('settings.fontStyle')),
           const SizedBox(height: 8),
           SizedBox(width: double.infinity, child: picker),
         ],
@@ -426,12 +434,12 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
                     ),
                   ),
                   const SizedBox(height: 12),
-                  const Text('Select City', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  Text(context.tr('settings.selectCity'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     child: TextField(
                       decoration: InputDecoration(
-                        hintText: 'Search city...',
+                        hintText: context.tr('settings.searchCityHint'),
                         prefixIcon: const Icon(Icons.search),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
@@ -469,6 +477,40 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
           },
         );
       },
+    );
+  }
+}
+
+/// English / Kannada. Saved on the phone and applied at once, everywhere.
+class _LanguageChoice extends StatelessWidget {
+  const _LanguageChoice();
+
+  @override
+  Widget build(BuildContext context) {
+    final tr = context.tr;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: SizedBox(
+        width: double.infinity,
+        child: SegmentedButton<String>(
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(
+              value: 'en',
+              label: Text(tr('lang.name.en'), style: const TextStyle(fontSize: 18)),
+            ),
+            ButtonSegment(
+              value: 'kn',
+              label: Text(
+                tr('lang.name.kn'),
+                style: const TextStyle(fontFamily: 'notosanskannada', fontSize: 18),
+              ),
+            ),
+          ],
+          selected: {tr.lang},
+          onSelectionChanged: (choice) => context.read<LanguageCubit>().choose(choice.first),
+        ),
+      ),
     );
   }
 }

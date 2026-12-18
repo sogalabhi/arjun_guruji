@@ -16,6 +16,8 @@ import 'package:arjun_guruji/injection_container.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:upgrader/upgrader.dart';
+import 'package:arjun_guruji/core/i18n/language_button.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -127,9 +129,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             appBar: GradientAppBar(
               title: "Arjun Guruji",
               actions: [
+                const LanguageButton(),
                 IconButton(
-                  tooltip: 'Settings',
+                  tooltip: context.tr('nav.settings'),
                   icon: const Icon(Icons.settings),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 44, minHeight: 48),
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => const SettingsPage(),

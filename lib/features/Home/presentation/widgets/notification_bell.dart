@@ -1,5 +1,6 @@
 import 'package:arjun_guruji/core/widgets/brand_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 /// The app bar bell with a yellow badge showing how many announcements are
 /// new. No badge when there are none.
@@ -12,8 +13,8 @@ class NotificationBell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = count > 0
-        ? 'Announcements, $count new'
-        : 'Announcements';
+        ? context.tr('home.announcementsNew', {'n': count})
+        : context.tr('home.announcements');
     return Semantics(
       button: true,
       label: label,

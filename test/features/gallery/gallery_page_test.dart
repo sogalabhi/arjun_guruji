@@ -32,13 +32,13 @@ void main() {
     expect(find.bySemanticsLabel('Loading photos'), findsOneWidget);
     await tester.pumpAndSettle();
     expect(find.text('Gallery'), findsOneWidget);
-    expect(find.bySemanticsLabel('Open Photo 1 of 10'), findsOneWidget);
+    expect(find.bySemanticsLabel('Open photo 1 of 10'), findsOneWidget);
     expect(
       find.textContaining('offline'),
       findsOneWidget,
     ); // bundled = stale banner
 
-    await tester.tap(find.bySemanticsLabel('Open Photo 2 of 10'));
+    await tester.tap(find.bySemanticsLabel('Open photo 2 of 10'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     final viewer = tester.widget<FullScreenImageViewer>(
@@ -73,7 +73,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.textContaining('offline'), findsNothing);
-    expect(find.bySemanticsLabel('Open Photo 1 of 1: Darshan'), findsOneWidget);
+    expect(find.bySemanticsLabel('Open photo 1 of 1: Darshan'), findsOneWidget);
   });
 
   testWidgets('saved list while offline shows the note and Try again reloads', (
@@ -108,7 +108,7 @@ void main() {
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
     expect(find.text('Could not load the photos'), findsNothing);
-    expect(find.bySemanticsLabel('Open Photo 1 of 10'), findsOneWidget);
+    expect(find.bySemanticsLabel('Open photo 1 of 10'), findsOneWidget);
   });
 
   testWidgets('an empty list says so', (tester) async {

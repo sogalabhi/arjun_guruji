@@ -9,6 +9,7 @@ import 'package:arjun_guruji/features/EventManagement/presentation/widgets/event
 import 'package:arjun_guruji/injection_container.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 /// What the Home "Events" tile opens: programmes as a List or a Calendar,
 /// from one fetch.
@@ -69,7 +70,7 @@ class _EventsPageBodyState extends State<_EventsPageBody> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const GradientAppBar(title: 'Events'),
+      appBar: GradientAppBar(title: context.tr('nav.events')),
       body: GradientBackground(
         child: BlocListener<EventBloc, EventState>(
           listener: (context, state) {
@@ -82,8 +83,8 @@ class _EventsPageBodyState extends State<_EventsPageBody> {
             } else if (state is EventsError) {
               if (_events != null) {
                 // Keep showing what we have; just say the refresh failed.
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                  content: Text('Could not refresh. Showing the last list.'),
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  content: Text(context.tr('events.refreshFailed')),
                 ));
               } else {
                 setState(() => _error = state.message);

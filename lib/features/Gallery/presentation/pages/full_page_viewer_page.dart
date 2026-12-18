@@ -3,6 +3,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 class FullScreenImageViewer extends StatefulWidget {
   final List<String> imageUrls;
@@ -72,7 +73,7 @@ class FullScreenImageViewerState extends State<FullScreenImageViewer> {
               top: 40,
               right: 20,
               child: IconButton(
-                tooltip: 'Close photo',
+                tooltip: context.tr('gallery.closePhoto'),
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 icon: const Icon(Icons.close, color: Colors.white, size: 30),
                 onPressed: () => Navigator.pop(context),
@@ -92,7 +93,7 @@ class FullScreenImageViewerState extends State<FullScreenImageViewer> {
                   borderRadius: BorderRadius.circular(24),
                 ),
                 child: Text(
-                  'Photo ${_current + 1} of ${widget.imageUrls.length}',
+                  context.tr('viewer.count', {'i': _current + 1, 'n': widget.imageUrls.length}),
                   style: const TextStyle(color: Colors.white, fontSize: 16),
                 ),
               ),
@@ -108,7 +109,7 @@ class FullScreenImageViewerState extends State<FullScreenImageViewer> {
               child: FilledButton.icon(
                 onPressed: () => _share(widget.imageUrls[_current]),
                 icon: const Icon(Icons.share),
-                label: const Text('Share'),
+                label: Text(context.tr('events.share')),
                 style: FilledButton.styleFrom(
                   backgroundColor: Colors.amber[400],
                   foregroundColor: Colors.black,

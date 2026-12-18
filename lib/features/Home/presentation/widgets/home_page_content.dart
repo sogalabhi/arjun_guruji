@@ -13,6 +13,7 @@ import 'package:arjun_guruji/features/Panchang/presentation/pages/panchang_page.
 import 'package:arjun_guruji/features/Lyrics/presentation/pages/lyrics_categories_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 class HomePageContent extends StatelessWidget {
   const HomePageContent({super.key});
@@ -21,56 +22,47 @@ class HomePageContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final List<Map<String, dynamic>> menuItems = [
       {
-        "title": "Books",
-        "subtitle": "Books",
+        "key": "nav.books",
         "imagePath": 'assets/mainbook.png',
         "page": const AllBooksPage(),
       },
       {
-        "title": "Audiobooks",
-        "subtitle": "Audiobooks",
+        "key": "nav.audiobooks",
         "imagePath": 'assets/mainaudiobook.png',
         "page": const AudiobooksPage(),
       },
       {
-        "title": "Astottara",
-        "subtitle": "Astottara",
+        "key": "nav.astottara",
         "imagePath": 'assets/mainastottaras.png',
         "page": const AllAstottaraPage(),
       },
       {
-        "title": "Audio",
-        "subtitle": "Audio",
+        "key": "nav.audio",
         "imagePath": 'assets/mainaudio.png',
         "page": const AudioCategoriesPage(),
       },
       {
-        "title": "Lyrics",
-        "subtitle": "Lyrics",
+        "key": "nav.lyrics",
         "imagePath": 'assets/mainlyrics.png',
         "page": const AllLyricsPage(),
       },
       {
-        "title": "Events",
-        "subtitle": "Events",
+        "key": "nav.events",
         "imagePath": 'assets/maincalendar.png',
         "page": const EventsPage(),
       },
       {
-        "title": "Panchang",
-        "subtitle": "Panchang",
+        "key": "nav.panchang",
         "imagePath": 'assets/mainpanchang.png',
         "page": const PanchangPage(),
       },
       {
-        "title": "Gallery",
-        "subtitle": "Gallery",
+        "key": "nav.gallery",
         "imagePath": 'assets/maingallery.png',
         "page": const GalleryPage(),
       },
       {
-        "title": "Contact",
-        "subtitle": "Contact",
+        "key": "nav.contact",
         "imagePath": 'assets/mainlinks.png',
         "page": const ContactPage(),
       },
@@ -163,7 +155,7 @@ class _Header extends StatelessWidget {
     final photo = Image.asset(
       'assets/mainimg.png',
       fit: BoxFit.contain,
-      semanticLabel: 'Sri Arjuna Avadhoota Guruji',
+      semanticLabel: context.tr('home.photoAlt'),
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -181,7 +173,7 @@ class _Header extends StatelessWidget {
               Flexible(
                 child: SizedBox(
                   height: height,
-                  child: const FittedBox(
+                  child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: ExcludeSemantics(
@@ -189,18 +181,18 @@ class _Header extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Sri Arjuna\nAvadhoota Guruji',
-                            style: TextStyle(
+                            '${context.tr('home.nameLine1')}\n${context.tr('home.nameLine2')}',
+                            style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 20,
                                 fontWeight: FontWeight.w600,
                                 height: 1.3),
                           ),
-                          SizedBox(height: 4),
+                          const SizedBox(height: 4),
                           Text(
-                            'SNSDS Trust · Mysuru',
-                            style:
-                                TextStyle(color: Colors.white70, fontSize: 15),
+                            context.tr('home.trust'),
+                            style: const TextStyle(
+                                color: Colors.white70, fontSize: 15),
                           ),
                         ],
                       ),

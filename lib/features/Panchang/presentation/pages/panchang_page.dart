@@ -13,6 +13,8 @@ import 'package:arjun_guruji/features/Settings/presentation/bloc/settings_event.
 import 'package:arjun_guruji/features/Settings/presentation/bloc/settings_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
+import 'package:arjun_guruji/core/i18n/tr.dart';
 
 /// The full Panchang for one day (the website's `/panchang`): date controls,
 /// the city, language and time format, and every field offline.
@@ -37,7 +39,10 @@ class PanchangPage extends StatefulWidget {
 
 class _PanchangPageState extends State<PanchangPage> {
   late String _dateKey;
-  String _language = 'kn';
+  // Starts in the app language (Settings / Home bar); the switch below changes
+  // only this page, and a change of the app language is followed again.
+  String _language = 'en';
+  String? _siteLanguage;
   bool _extended = true;
   String? _futureKey;
   Future<PanchangDay?>? _future;
@@ -55,6 +60,16 @@ class _PanchangPageState extends State<PanchangPage> {
       _dateKey = dateKeyFromParts(d.year, d.month, d.day);
     } else {
       _dateKey = _today;
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final site = context.tr.lang;
+    if (_siteLanguage != site) {
+      _siteLanguage = site;
+      _language = site;
     }
   }
 
@@ -80,7 +95,7 @@ class _PanchangPageState extends State<PanchangPage> {
       initialDate: DateTime(d.year, d.month, d.day),
       firstDate: DateTime(1900, 1, 1),
       lastDate: DateTime(2100, 12, 31),
-      helpText: 'Choose a date',
+      helpText: Tr(_language)('panchang.chooseDate'),
     );
     if (picked != null) _setDate(dateKeyFromParts(picked.year, picked.month, picked.day));
   }
@@ -92,8 +107,9 @@ class _PanchangPageState extends State<PanchangPage> {
 
   @override
   Widget build(BuildContext context) {
+    final tr = Tr(_language);
     return Scaffold(
-      appBar: const GradientAppBar(title: 'Panchang'),
+      appBar: GradientAppBar(title: tr('nav.panchang')),
       body: GradientBackground(
         child: BlocBuilder<SettingsBloc, SettingsState>(
           buildWhen: (a, b) => a.settings.panchangCity != b.settings.panchangCity,
@@ -120,10 +136,10 @@ class _PanchangPageState extends State<PanchangPage> {
                     key: ValueKey('$_dateKey|$city'),
                     future: _load(city),
                     builder: (context, snapshot) {
-                      if (snapshot.connectionState != ConnectionState.done) return const _Loading();
+                      if (snapshot.connectionState != ConnectionState.done) return _Loading(tr: tr);
                       final day = snapshot.data;
                       if (snapshot.hasError || day == null || day.details == null) {
-                        return _Failed(onRetry: () => setState(() => _futureKey = null));
+                        return _Failed(tr: tr, onRetry: () => setState(() => _futureKey = null));
                       }
                       return PanchangDetailsView(day: day, dateKey: _dateKey, language: _language, extended: _extended);
                     },
@@ -162,7 +178,7 @@ class _Controls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kn = language == 'kn';
-    String t(String k, String e) => kn ? k : e;
+    final tr = Tr(language);
     final canPrev = validDate(addDays(dateKey, -1));
     final canNext = validDate(addDays(dateKey, 1));
     return Column(
@@ -171,7 +187,7 @@ class _Controls extends StatelessWidget {
         Semantics(
           header: true,
           child: Text(
-            formatDateLong(dateMillis(dateKey)!),
+            formatDateLong(dateMillis(dateKey)!, tr),
             style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w600),
           ),
         ),
@@ -181,8 +197,8 @@ class _Controls extends StatelessWidget {
             Expanded(
               child: _NavButton(
                 icon: Icons.chevron_left,
-                label: 'Previous',
-                semantics: 'Previous day',
+                label: tr('common.previous'),
+                semantics: tr('panchang.prevDaySr'),
                 onPressed: canPrev ? () => onDate(addDays(dateKey, -1)) : null,
               ),
             ),
@@ -190,8 +206,8 @@ class _Controls extends StatelessWidget {
             Expanded(
               child: _NavButton(
                 icon: Icons.today,
-                label: 'Today',
-                semantics: 'Go to today',
+                label: tr('common.today'),
+                semantics: tr('panchang.todaySr'),
                 onPressed: dateKey == today ? null : () => onDate(today),
               ),
             ),
@@ -199,8 +215,8 @@ class _Controls extends StatelessWidget {
             Expanded(
               child: _NavButton(
                 icon: Icons.chevron_right,
-                label: 'Next',
-                semantics: 'Next day',
+                label: tr('common.next'),
+                semantics: tr('panchang.nextDaySr'),
                 iconAfter: true,
                 onPressed: canNext ? () => onDate(addDays(dateKey, 1)) : null,
               ),
@@ -208,17 +224,17 @@ class _Controls extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        _NavButton(icon: Icons.calendar_month, label: 'Pick a date', semantics: 'Pick a date', onPressed: onPickDate),
+        _NavButton(icon: Icons.calendar_month, label: tr('panchang.pickDate'), semantics: tr('panchang.pickDate'), onPressed: onPickDate),
         const SizedBox(height: 8),
         _NavButton(
           icon: Icons.location_on_outlined,
-          label: 'City: $city  ·  Change',
-          semantics: 'City $city. Change city',
+          label: tr('panchang.cityChange', {'city': city}),
+          semantics: tr('panchang.citySr', {'city': city}),
           onPressed: onPickCity,
         ),
         const SizedBox(height: 16),
         _Choice(
-          label: t('ಭಾಷೆ', 'Language'),
+          label: tr('panchang.language'),
           children: [
             _Option(text: 'ಕನ್ನಡ', selected: kn, onTap: () => onLanguage('kn')),
             _Option(text: 'English', selected: !kn, onTap: () => onLanguage('en')),
@@ -226,10 +242,10 @@ class _Controls extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         _Choice(
-          label: t('ಸಮಯದ ರೂಪ', 'Time format'),
+          label: tr('panchang.timeFormat'),
           children: [
-            _Option(text: t('ಪಂಚಾಂಗ (24+)', 'Panchanga (24+)'), selected: extended, onTap: () => onExtended(true)),
-            _Option(text: t('ಗಡಿಯಾರ (24 ಗಂಟೆ)', 'Clock (24 hours)'), selected: !extended, onTap: () => onExtended(false)),
+            _Option(text: tr('panchang.timePanchanga'), selected: extended, onTap: () => onExtended(true)),
+            _Option(text: tr('panchang.timeClock'), selected: !extended, onTap: () => onExtended(false)),
           ],
         ),
       ],
@@ -349,13 +365,14 @@ class _Option extends StatelessWidget {
 }
 
 class _Loading extends StatelessWidget {
-  const _Loading();
+  final Tr tr;
+  const _Loading({required this.tr});
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       liveRegion: true,
-      label: 'Calculating the Panchang',
+      label: tr('panchang.calculatingSr'),
       child: Column(
         children: [
           for (var i = 0; i < 4; i++)
@@ -365,7 +382,7 @@ class _Loading extends StatelessWidget {
               decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(16)),
             ),
           const SizedBox(height: 4),
-          const Text('Calculating…', style: TextStyle(color: Colors.white, fontSize: 16)),
+          Text(tr('panchang.calculating'), style: const TextStyle(color: Colors.white, fontSize: 16)),
         ],
       ),
     );
@@ -373,8 +390,9 @@ class _Loading extends StatelessWidget {
 }
 
 class _Failed extends StatelessWidget {
+  final Tr tr;
   final VoidCallback onRetry;
-  const _Failed({required this.onRetry});
+  const _Failed({required this.tr, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -382,16 +400,16 @@ class _Failed extends StatelessWidget {
       children: [
         const Icon(Icons.error_outline, color: Colors.white, size: 40),
         const SizedBox(height: 12),
-        const Text(
-          'The Panchang could not be calculated for this day and city. Please try again.',
+        Text(
+          tr('panchang.failed'),
           textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.white, fontSize: 17),
+          style: const TextStyle(color: Colors.white, fontSize: 17),
         ),
         const SizedBox(height: 16),
         FilledButton.icon(
           onPressed: onRetry,
           icon: const Icon(Icons.refresh),
-          label: const Text('Try again', style: TextStyle(fontSize: 17)),
+          label: Text(tr('common.tryAgain'), style: const TextStyle(fontSize: 17)),
           style: FilledButton.styleFrom(minimumSize: const Size(48, 52), backgroundColor: eventTile, foregroundColor: eventNavy),
         ),
       ],

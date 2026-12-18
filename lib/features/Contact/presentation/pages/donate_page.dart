@@ -3,6 +3,7 @@ import 'package:arjun_guruji/core/widgets/gradient_background.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 class DonatePage extends StatefulWidget {
   const DonatePage({super.key});
@@ -24,8 +25,8 @@ class _DonatePageState extends State<DonatePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const GradientAppBar(
-        title: 'Donate',
+      appBar: GradientAppBar(
+        title: context.tr('contact.donate'),
         showBackButton: true,
       ),
       body: GradientBackground(
@@ -43,11 +44,11 @@ class _DonatePageState extends State<DonatePage> {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: const Padding(
-                    padding: EdgeInsets.all(16.0),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
                     child: Column(
                       children: [
-                        Text(
+                        const Text(
                           'Swarna Nrisimha Datta Sai Peethika Seva Trust',
                           textAlign: TextAlign.center,
                           style: TextStyle(
@@ -56,10 +57,10 @@ class _DonatePageState extends State<DonatePage> {
                             color: Colors.white,
                           ),
                         ),
-                        SizedBox(height: 6),
+                        const SizedBox(height: 6),
                         Text(
-                          'Support our programs and services',
-                          style: TextStyle(
+                          context.tr('donate.support'),
+                          style: const TextStyle(
                             fontSize: 14,
                             color: Colors.white70,
                           ),
@@ -82,9 +83,9 @@ class _DonatePageState extends State<DonatePage> {
                     padding: const EdgeInsets.all(20),
                     child: Column(
                       children: [
-                        const Text(
-                          'Scan to Pay / Scan QR Code',
-                          style: TextStyle(
+                        Text(
+                          context.tr('donate.scan'),
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                             color: Colors.black87,
@@ -117,9 +118,9 @@ class _DonatePageState extends State<DonatePage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const Text(
-                            'Donate via UPI',
-                            style: TextStyle(
+                          Text(
+                            context.tr('donate.viaUpi'),
+                            style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
                               color: Colors.white,
@@ -138,7 +139,7 @@ class _DonatePageState extends State<DonatePage> {
                               fontWeight: FontWeight.bold,
                             ),
                             decoration: InputDecoration(
-                              hintText: 'Enter amount',
+                              hintText: context.tr('donate.enterAmount'),
                               hintStyle: TextStyle(
                                 color: Colors.white.withAlpha((0.5 * 255).toInt()),
                               ),
@@ -184,11 +185,11 @@ class _DonatePageState extends State<DonatePage> {
                             ),
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
-                                return 'Please enter an amount';
+                                return context.tr('donate.amountRequired');
                               }
                               final parsed = double.tryParse(value.trim());
                               if (parsed == null || parsed <= 0) {
-                                return 'Please enter a valid amount greater than ₹0';
+                                return context.tr('donate.amountInvalid');
                               }
                               return null;
                             },
@@ -196,9 +197,9 @@ class _DonatePageState extends State<DonatePage> {
                           const SizedBox(height: 16),
                           ElevatedButton.icon(
                             icon: const Icon(Icons.payment, size: 24),
-                            label: const Text(
-                              'Donate via UPI App',
-                              style: TextStyle(
+                            label: Text(
+                              context.tr('donate.viaUpiApp'),
+                              style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -236,9 +237,9 @@ class _DonatePageState extends State<DonatePage> {
                                 if (!launched) {
                                   if (context.mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('No UPI apps found. Please scan the QR code or use Bank Transfer details.'),
-                                        duration: Duration(seconds: 4),
+                                      SnackBar(
+                                        content: Text(context.tr('donate.noUpi')),
+                                        duration: const Duration(seconds: 4),
                                       ),
                                     );
                                   }
@@ -246,9 +247,9 @@ class _DonatePageState extends State<DonatePage> {
                               } catch (e) {
                                 if (context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('No UPI apps found. Please scan the QR code or use Bank Transfer details.'),
-                                      duration: Duration(seconds: 4),
+                                    SnackBar(
+                                      content: Text(context.tr('donate.noUpi')),
+                                      duration: const Duration(seconds: 4),
                                     ),
                                   );
                                 }
@@ -274,19 +275,19 @@ class _DonatePageState extends State<DonatePage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Direct Bank Transfer',
-                          style: TextStyle(
+                        Text(
+                          context.tr('donate.bank'),
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                             color: Colors.white,
                           ),
                         ),
                         const Divider(color: Colors.white30, height: 20),
-                        _buildDetailRow('Account Number', '297301000012345'),
-                        _buildDetailRow('IFSC Code', 'IOBA0002973'),
-                        _buildDetailRow('Branch', 'Srirampura, Mysore'),
-                        _buildDetailRow('UPI ID', '9448843939@iob'),
+                        _buildDetailRow(context.tr('donate.account'), '297301000012345'),
+                        _buildDetailRow(context.tr('donate.ifsc'), 'IOBA0002973'),
+                        _buildDetailRow(context.tr('donate.branch'), 'Srirampura, Mysore'),
+                        _buildDetailRow(context.tr('donate.upiId'), '9448843939@iob'),
                       ],
                     ),
                   ),

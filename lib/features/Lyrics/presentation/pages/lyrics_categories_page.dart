@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:arjun_guruji/core/widgets/gradient_app_bar.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 class AllLyricsPage extends StatefulWidget {
   const AllLyricsPage({super.key});
@@ -35,14 +36,14 @@ class AllLyricsPageState extends State<AllLyricsPage> {
   Widget _allLyricsResults(BuildContext context, List<Lyrics> all) {
     final found = searchTitles(all, _searchQuery, (l) => l.title);
     if (found.isEmpty) {
-      return const SingleChildScrollView(
-        physics: AlwaysScrollableScrollPhysics(),
+      return SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Text(
-            'Nothing found. Try a different word or spelling.',
+            context.tr('search.nothingFound'),
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white, fontSize: 18),
+            style: const TextStyle(color: Colors.white, fontSize: 18),
           ),
         ),
       );
@@ -85,7 +86,7 @@ class AllLyricsPageState extends State<AllLyricsPage> {
       create: (context) => sl<LyricsBloc>()..add(const LyricsEvent.fetchAllLyrics()),
       child: Scaffold(
         appBar: GradientAppBar(
-          title: 'Lyrics Categories',
+          title: context.tr('lyrics.categories'),
         ),
         body: GradientBackground(
           child: Padding(
@@ -95,7 +96,7 @@ class AllLyricsPageState extends State<AllLyricsPage> {
                 SearchBarWidget(
                   controller: _searchController,
                   onChanged: (value) => setState(() => _searchQuery = value),
-                  hintText: 'Search all lyrics',
+                  hintText: context.tr('lyrics.search'),
                 ),
                 const SizedBox(height: 20),
                 Expanded(
@@ -223,21 +224,21 @@ class AllLyricsPageState extends State<AllLyricsPage> {
                               height: 400,
                               child: Center(
                                 child: Text(
-                                  state.toString(),
+                                  context.tr('common.loadError'),
                                   style: const TextStyle(color: Colors.white),
                                 ),
                               ),
                             ),
                           );
                         } else {
-                          return const SingleChildScrollView(
+                          return SingleChildScrollView(
                             physics: AlwaysScrollableScrollPhysics(),
                             child: SizedBox(
                               height: 400,
                               child: Center(
                                 child: Text(
-                                  'No Category available',
-                                  style: TextStyle(color: Colors.white),
+                                  context.tr('lyrics.noCategories'),
+                                  style: const TextStyle(color: Colors.white),
                                 ),
                               ),
                             ),

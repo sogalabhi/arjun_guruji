@@ -1,5 +1,6 @@
 import 'package:arjun_guruji/features/AudioPlayer/domain/entity/audio.dart';
 import 'package:arjun_guruji/features/AudioPlayer/domain/entity/category.dart';
+import 'package:arjun_guruji/core/i18n/tr.dart';
 
 /// One audio chapter. Chapter 0 is the preface; the last one is "ಚರಿತ್ರೆಯ ಕುರಿತು".
 class AudiobookChapter {
@@ -156,10 +157,10 @@ const String gurudaariSubtitle = 'ಶ್ರೀ ಅರ್ಜುನ ಗುರೂ�
 const int gurudaariLastBookChapter = _lastBookChapter;
 
 /// "4 h 22 min" / "35 min" style lengths for lists.
-String lengthLabel(Duration d) {
+String lengthLabel(Duration d, [Tr tr = Tr.en]) {
   final m = (d.inSeconds / 60).round();
-  if (m < 60) return '$m min';
-  return '${m ~/ 60} h ${m % 60} min';
+  if (m < 60) return tr('len.min', {'m': m});
+  return tr('len.hourMin', {'h': m ~/ 60, 'm': m % 60});
 }
 
 /// Is this Books entry the Gurudaari book? The app's book list has no ids, so this

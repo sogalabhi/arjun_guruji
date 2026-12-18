@@ -1,6 +1,7 @@
 import 'package:arjun_guruji/core/panchang/cities.dart';
 import 'package:arjun_guruji/core/widgets/brand_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 /// A bottom sheet with a search box over the 69 Panchang cities. Returns the
 /// chosen city, or null when it is closed without choosing.
@@ -45,15 +46,15 @@ class _CitySheetState extends State<_CitySheet> {
             decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(2)),
           ),
           const SizedBox(height: 12),
-          const Text('Choose your city', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+          Text(context.tr('panchang.chooseCity'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             child: TextField(
               autofocus: false,
               style: const TextStyle(fontSize: 17),
               decoration: InputDecoration(
-                labelText: 'Search city',
-                hintText: 'Type a city name',
+                labelText: context.tr('panchang.searchCity'),
+                hintText: context.tr('panchang.cityPlaceholder'),
                 prefixIcon: const Icon(Icons.search),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
@@ -62,9 +63,9 @@ class _CitySheetState extends State<_CitySheet> {
           ),
           Expanded(
             child: matches.isEmpty
-                ? const Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Text('No cities found. Try another name.', style: TextStyle(fontSize: 17)),
+                ? Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(context.tr('panchang.noCities'), style: const TextStyle(fontSize: 17)),
                   )
                 : ListView.builder(
                     controller: controller,
@@ -76,7 +77,7 @@ class _CitySheetState extends State<_CitySheet> {
                         minVerticalPadding: 12,
                         leading: Icon(Icons.location_on_outlined, color: selected ? Brand.royal : Colors.grey),
                         title: Text(city, style: TextStyle(fontSize: 17, fontWeight: selected ? FontWeight.bold : FontWeight.normal)),
-                        trailing: selected ? const Icon(Icons.check, color: Brand.royal, semanticLabel: 'Selected') : null,
+                        trailing: selected ? Icon(Icons.check, color: Brand.royal, semanticLabel: context.tr('panchang.selected')) : null,
                         onTap: () => Navigator.pop(context, city),
                       );
                     },

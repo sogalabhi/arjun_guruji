@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:arjun_guruji/core/widgets/gradient_app_bar.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 class AllBooksPage extends StatefulWidget {
   const AllBooksPage({super.key});
@@ -27,7 +28,7 @@ class AllBooksPageState extends State<AllBooksPage> {
       create: (context) => sl<BooksBloc>()..add(const FetchAllBooks()),
       child: Scaffold(
         appBar: GradientAppBar(
-          title: 'All Books',
+          title: context.tr('books.allTitle'),
         ),
         body: GradientBackground(
           child: Padding(
@@ -41,7 +42,7 @@ class AllBooksPageState extends State<AllBooksPage> {
                       _searchQuery = value;
                     });
                   },
-                  hintText: 'Search books...',
+                  hintText: context.tr('books.searchHint'),
                 ),
                 const SizedBox(height: 20),
                 Expanded(
@@ -98,21 +99,21 @@ class AllBooksPageState extends State<AllBooksPage> {
                               height: 400,
                               child: Center(
                                 child: Text(
-                                  state.message,
+                                  context.tr('common.loadError'),
                                   style: const TextStyle(color: Colors.white),
                                 ),
                               ),
                             ),
                           );
                         } else {
-                          return const SingleChildScrollView(
+                          return SingleChildScrollView(
                             physics: AlwaysScrollableScrollPhysics(),
                             child: SizedBox(
                               height: 400,
                               child: Center(
                                 child: Text(
-                                  'No data available',
-                                  style: TextStyle(color: Colors.white),
+                                  context.tr('common.noData'),
+                                  style: const TextStyle(color: Colors.white),
                                 ),
                               ),
                             ),

@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:arjun_guruji/core/motion/motion.dart';
+import 'package:arjun_guruji/core/i18n/tr.dart';
 
 /// Accent used for the current track and for switched-on controls.
 const Color audioAccent = Color(0xFFFFD54F);
@@ -119,8 +120,11 @@ class _EqualizerState extends State<Equalizer>
 
 /// "Now playing" / "Paused" / "Loading" for the current track, in words.
 String nowPlayingLabel(
-    {required bool isPlaying, required bool isLoading, bool hasError = false}) {
-  if (hasError) return "Couldn't play";
-  if (isLoading) return 'Loading';
-  return isPlaying ? 'Now playing' : 'Paused';
+    {required bool isPlaying,
+    required bool isLoading,
+    bool hasError = false,
+    Tr tr = Tr.en}) {
+  if (hasError) return tr('audio.couldntPlay');
+  if (isLoading) return tr('audio.loading');
+  return isPlaying ? tr('audio.nowPlaying') : tr('audio.paused');
 }

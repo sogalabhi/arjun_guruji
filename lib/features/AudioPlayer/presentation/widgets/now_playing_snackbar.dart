@@ -10,6 +10,8 @@ import 'package:arjun_guruji/features/Audiobooks/presentation/audiobook_nav.dart
 import 'package:arjun_guruji/core/services/connectivity_service.dart';
 import 'package:arjun_guruji/features/AudioPlayer/domain/entity/audio.dart';
 import 'package:arjun_guruji/features/AudioPlayer/presentation/widgets/audio_widgets.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
+import 'package:arjun_guruji/core/i18n/tr.dart';
 
 const Color _barColor = Color(0xFF212121);
 
@@ -127,10 +129,10 @@ class _GlobalNowPlayingOverlayState extends State<GlobalNowPlayingOverlay> {
                                           ? Icons.pause_rounded
                                           : Icons.play_arrow_rounded,
                                       label: shown.hasError
-                                          ? 'Try again'
+                                          ? context.tr('common.tryAgain')
                                           : (shown.isPlaying
-                                              ? 'Pause'
-                                              : 'Play'),
+                                              ? context.tr('audio.pause')
+                                              : context.tr('audio.play')),
                                       onPressed: () {
                                         Haptics.tap();
                                         final bloc = context
@@ -145,7 +147,7 @@ class _GlobalNowPlayingOverlayState extends State<GlobalNowPlayingOverlay> {
                                     ),
                                     _MiniButton(
                                       icon: Icons.close_rounded,
-                                      label: 'Close',
+                                      label: context.tr('common.close'),
                                       onPressed: () => context
                                           .read<GlobalAudioPlayerBloc>()
                                           .add(StopAudio()),
@@ -175,10 +177,10 @@ class _GlobalNowPlayingOverlayState extends State<GlobalNowPlayingOverlay> {
 }
 
 /// Status in words, then the category: "Playing · Arati".
-String _statusLine(GlobalAudioPlayerState state, AudioEntity? audio) {
-  if (state.hasError) return "Couldn't play. Tap Try again.";
-  if (state.isLoading) return 'Loading…';
-  final status = state.isPlaying ? 'Playing' : 'Paused';
+String _statusLine(GlobalAudioPlayerState state, AudioEntity? audio, Tr tr) {
+  if (state.hasError) return tr('audio.tapTryAgain');
+  if (state.isLoading) return tr('audio.mini.loading');
+  final status = state.isPlaying ? tr('audio.playing') : tr('audio.paused');
   final category = audio?.category ?? '';
   return category.isEmpty ? status : '$status · $category';
 }
@@ -285,7 +287,7 @@ class _TrackInfo extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  audio?.displayTitle ?? untitledTrack,
+                  audio?.displayTitleIn(context.tr) ?? context.tr('audio.untitled'),
                   style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
@@ -295,7 +297,7 @@ class _TrackInfo extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  _statusLine(state, audio),
+                  _statusLine(state, audio, context.tr),
                   style:
                       const TextStyle(color: Color(0xFFE0E0E0), fontSize: 14),
                   maxLines: 1,

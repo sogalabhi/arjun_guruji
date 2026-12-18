@@ -10,6 +10,7 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'reader_position.dart';
 import 'reading_palette.dart';
 import 'section_parser.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 const readerUiFont = 'poppins';
 const readerKannadaFont = 'notosanskannada';
@@ -162,14 +163,14 @@ class ReaderTopBar extends StatelessWidget {
           child: Row(
             children: [
               BarButton(
-                label: 'Back',
+                label: context.tr('common.back'),
                 palette: p,
                 onTap: onBack,
                 child: Icon(Icons.arrow_back, color: p.ink, size: 26),
               ),
               if (onContents != null)
                 BarButton(
-                  label: 'Contents',
+                  label: context.tr('reader.contents'),
                   palette: p,
                   onTap: onContents,
                   child:
@@ -195,35 +196,35 @@ class ReaderTopBar extends StatelessWidget {
               ),
               if (onSearch != null)
                 BarButton(
-                  label: 'Search',
+                  label: context.tr('nav.search'),
                   palette: p,
                   onTap: onSearch,
                   child: Icon(Icons.search, color: p.ink, size: 26),
                 ),
               BarButton(
-                label: 'Change background colour',
+                label: context.tr('ab.changeBackground'),
                 palette: p,
                 onTap: onTheme,
                 child: Icon(Icons.contrast, color: p.ink, size: 24),
               ),
               BarButton(
-                label: 'Smaller text',
+                label: context.tr('settings.smaller'),
                 palette: p,
                 onTap: onSmaller,
                 child: Text('A−',
                     style: TextStyle(
-                        fontFamily: readerUiFont,
+                        fontFamily: readerUiFont, fontFamilyFallback: const [readerKannadaFont],
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                         color: p.ink)),
               ),
               BarButton(
-                label: 'Larger text',
+                label: context.tr('settings.larger'),
                 palette: p,
                 onTap: onLarger,
                 child: Text('A+',
                     style: TextStyle(
-                        fontFamily: readerUiFont,
+                        fontFamily: readerUiFont, fontFamilyFallback: const [readerKannadaFont],
                         fontSize: 21,
                         fontWeight: FontWeight.w600,
                         color: p.ink)),
@@ -316,7 +317,7 @@ class ReaderLocationBar extends StatelessWidget {
             valueListenable: position,
             builder: (context, pos, _) {
               final section = sections[pos.index];
-              final place = sections.placeOf(pos.index);
+              final place = sections.placeOf(pos.index, context.tr);
               final numbered = section.label != null;
               final dir = direction();
               return Column(
@@ -337,7 +338,7 @@ class ReaderLocationBar extends StatelessWidget {
                       children: [
                         _NavButton(
                           palette: p,
-                          label: 'Previous section',
+                          label: context.tr('reader.prevSection'),
                           icon: Icons.chevron_left,
                           onTap: pos.index > 0 ? onPrev : null,
                         ),
@@ -345,8 +346,9 @@ class ReaderLocationBar extends StatelessWidget {
                         Expanded(
                           child: Semantics(
                             button: true,
-                            label: '${numbered ? '$place of $last' : place}, '
-                                '${section.title}. Open contents',
+                            label: numbered
+                                ? context.tr('reader.pillSrNum', {'place': place, 'last': last, 'title': section.title})
+                                : context.tr('reader.pillSr', {'place': place, 'title': section.title}),
                             excludeSemantics: true,
                             child: Material(
                               color: p.accentWash,
@@ -399,7 +401,7 @@ class ReaderLocationBar extends StatelessWidget {
                         const SizedBox(width: 8),
                         _NavButton(
                           palette: p,
-                          label: 'Next section',
+                          label: context.tr('reader.nextSection'),
                           icon: Icons.chevron_right,
                           onTap: pos.index < n - 1 ? onNext : null,
                         ),
@@ -436,7 +438,7 @@ class _PillTop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = TextStyle(
-      fontFamily: readerUiFont,
+      fontFamily: readerUiFont, fontFamilyFallback: const [readerKannadaFont],
       fontSize: 12,
       height: 1.3,
       fontWeight: FontWeight.w600,
@@ -462,7 +464,7 @@ class _PillTop extends StatelessWidget {
                   animate: animate,
                   style: style,
                 ),
-                if (total != null) Text(' of $total', style: style),
+                if (total != null) Text(context.tr('reader.ofN', {'n': total}), style: style),
               ],
             ),
           ),
@@ -475,7 +477,7 @@ class _PillTop extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Contents', style: style),
+                Text(context.tr('reader.contents'), style: style),
                 Icon(Icons.keyboard_arrow_up,
                     size: 16, color: palette.accentLine),
               ],
@@ -583,7 +585,7 @@ class _ReaderToastState extends State<ReaderToast> {
                     child: Text(
                       _last,
                       style: TextStyle(
-                        fontFamily: readerUiFont,
+                        fontFamily: readerUiFont, fontFamilyFallback: const [readerKannadaFont],
                         fontSize: 15,
                         color: p.bubbleFg,
                       ),
@@ -724,7 +726,7 @@ class _SectionHeadingState extends State<SectionHeading>
                         : Text(
                             '${widget.label}',
                             style: TextStyle(
-                              fontFamily: readerUiFont,
+                              fontFamily: readerUiFont, fontFamilyFallback: const [readerKannadaFont],
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
                               color: p.onAccent,
@@ -810,7 +812,7 @@ class NextCard extends StatelessWidget {
                       children: [
                         Text(label,
                             style: TextStyle(
-                              fontFamily: readerUiFont,
+                              fontFamily: readerUiFont, fontFamilyFallback: const [readerKannadaFont],
                               fontSize: 13,
                               height: 1.4,
                               fontWeight: FontWeight.w600,
@@ -954,7 +956,7 @@ class _ReaderScrollThumbState extends State<ReaderScrollThumb> {
                     onVerticalDragEnd: (_) => widget.onDragEnd(),
                     onVerticalDragCancel: widget.onDragEnd,
                     child: Semantics(
-                      label: 'Scroll through the book',
+                      label: context.tr('reader.scrollBook'),
                       child: AnimatedOpacity(
                         opacity: dragging || widget.scrolling.value ? 1 : 0.35,
                         duration: _fast,
@@ -1059,11 +1061,11 @@ class _Bubble extends StatelessWidget {
                     children: [
                       RollText(
                         key: const ValueKey('bubble-number'),
-                        text: sections.placeOf(pos.index),
+                        text: sections.placeOf(pos.index, context.tr),
                         direction: dir,
                         animate: animate,
                         style: TextStyle(
-                          fontFamily: readerUiFont,
+                          fontFamily: readerUiFont, fontFamilyFallback: const [readerKannadaFont],
                           // "Before 1" / "After 33" read smaller than a number.
                           fontSize: numbered ? 36 : 20,
                           height: 1.1,
@@ -1076,7 +1078,7 @@ class _Bubble extends StatelessWidget {
                         const SizedBox(width: 6),
                         Text('/ ${sections.lastLabel}',
                             style: TextStyle(
-                              fontFamily: readerUiFont,
+                              fontFamily: readerUiFont, fontFamilyFallback: const [readerKannadaFont],
                               fontSize: 14,
                               color: fg.withValues(alpha: 0.7),
                             )),
@@ -1231,7 +1233,7 @@ class ReaderContentsScreen extends StatelessWidget {
                   child: Row(
                     children: [
                       BarButton(
-                        label: 'Back to reading',
+                        label: context.tr('reader.backToReading'),
                         palette: p,
                         width: 48,
                         onTap: onClose,
@@ -1243,15 +1245,15 @@ class ReaderContentsScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Contents',
+                            Text(context.tr('reader.contents'),
                                 style: TextStyle(
-                                  fontFamily: readerUiFont,
+                                  fontFamily: readerUiFont, fontFamilyFallback: const [readerKannadaFont],
                                   fontSize: 21,
                                   height: 1.3,
                                   fontWeight: FontWeight.w600,
                                   color: p.ink,
                                 )),
-                            Text('$bookTitle · $n sections',
+                            Text(context.tr('reader.sections', {'title': bookTitle, 'n': n}),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -1264,7 +1266,7 @@ class ReaderContentsScreen extends StatelessWidget {
                         ),
                       ),
                       BarButton(
-                        label: 'Search',
+                        label: context.tr('nav.search'),
                         palette: p,
                         width: 48,
                         onTap: onSearch,
@@ -1296,8 +1298,9 @@ class ReaderContentsScreen extends StatelessWidget {
                                 child: lead),
                           _ResumeCard(
                             palette: p,
-                            label:
-                                started ? 'Continue reading' : 'Start reading',
+                            label: started
+                                ? context.tr('books.continueReading')
+                                : context.tr('reader.startReading'),
                             title: sections[current].label == null
                                 ? sections[current].title
                                 : '${sections[current].label} · '
@@ -1373,7 +1376,7 @@ class _ResumeCard extends StatelessWidget {
                     children: [
                       Text(label,
                           style: TextStyle(
-                            fontFamily: readerUiFont,
+                            fontFamily: readerUiFont, fontFamilyFallback: const [readerKannadaFont],
                             fontSize: 13,
                             height: 1.4,
                             fontWeight: FontWeight.w600,
@@ -1444,7 +1447,7 @@ class _GoToNumberState extends State<_GoToNumber> {
     final n = int.tryParse(text.trim());
     final index = n == null ? null : widget.resolve(n);
     if (index == null) {
-      setState(() => _error = 'Enter a number from 1 to ${widget.count}.');
+      setState(() => _error = context.tr('reader.enterNumber', {'max': widget.count}));
       return;
     }
     setState(() => _error = null);
@@ -1469,9 +1472,9 @@ class _GoToNumberState extends State<_GoToNumber> {
           Row(
             children: [
               Expanded(
-                child: Text('Go to number',
+                child: Text(context.tr('reader.goToNumber'),
                     style: TextStyle(
-                      fontFamily: readerUiFont,
+                      fontFamily: readerUiFont, fontFamilyFallback: const [readerKannadaFont],
                       fontSize: 16,
                       height: 1.3,
                       fontWeight: FontWeight.w600,
@@ -1493,7 +1496,7 @@ class _GoToNumberState extends State<_GoToNumber> {
                   onSubmitted: (_) => _submit(),
                   cursorColor: p.accentLine,
                   style: TextStyle(
-                    fontFamily: readerUiFont,
+                    fontFamily: readerUiFont, fontFamilyFallback: const [readerKannadaFont],
                     fontSize: 22,
                     fontWeight: FontWeight.w600,
                     color: p.ink,
@@ -1501,7 +1504,7 @@ class _GoToNumberState extends State<_GoToNumber> {
                   decoration: InputDecoration(
                     hintText: '1–${widget.count}',
                     hintStyle: TextStyle(
-                        fontFamily: readerUiFont, fontSize: 16, color: p.muted),
+                        fontFamily: readerUiFont, fontFamilyFallback: const [readerKannadaFont], fontSize: 16, color: p.muted),
                     filled: true,
                     fillColor: p.background,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 6),
@@ -1529,9 +1532,9 @@ class _GoToNumberState extends State<_GoToNumber> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       child: Center(
-                        child: Text('Go',
+                        child: Text(context.tr('reader.go'),
                             style: TextStyle(
-                              fontFamily: readerUiFont,
+                              fontFamily: readerUiFont, fontFamilyFallback: const [readerKannadaFont],
                               fontSize: 17,
                               fontWeight: FontWeight.w600,
                               color: p.onAccent,
@@ -1548,7 +1551,7 @@ class _GoToNumberState extends State<_GoToNumber> {
               padding: const EdgeInsets.only(top: 8),
               child: Text(_error!,
                   style: TextStyle(
-                    fontFamily: readerUiFont,
+                    fontFamily: readerUiFont, fontFamilyFallback: const [readerKannadaFont],
                     fontSize: 14,
                     height: 1.4,
                     fontWeight: FontWeight.w500,
@@ -1617,7 +1620,7 @@ class _ContentsRow extends StatelessWidget {
                           )
                         : Text('${section.label}',
                             style: TextStyle(
-                              fontFamily: readerUiFont,
+                              fontFamily: readerUiFont, fontFamilyFallback: const [readerKannadaFont],
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
                               color: isCurrent ? p.onAccent : p.muted,
@@ -1632,9 +1635,9 @@ class _ContentsRow extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         if (isCurrent)
-                          Text('Now reading',
+                          Text(context.tr('reader.nowReading'),
                               style: TextStyle(
-                                fontFamily: readerUiFont,
+                                fontFamily: readerUiFont, fontFamilyFallback: const [readerKannadaFont],
                                 fontSize: 12,
                                 height: 1.4,
                                 fontWeight: FontWeight.w600,

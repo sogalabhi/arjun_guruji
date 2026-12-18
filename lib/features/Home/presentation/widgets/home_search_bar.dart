@@ -1,6 +1,7 @@
 import 'package:arjun_guruji/core/motion/motion.dart';
 import 'package:arjun_guruji/features/Search/presentation/pages/search_page.dart';
 import 'package:flutter/material.dart';
+import 'package:arjun_guruji/core/i18n/language_scope.dart';
 
 /// The Home search bar. It looks like a search box and opens the Search screen.
 class HomeSearchBar extends StatelessWidget {
@@ -10,7 +11,7 @@ class HomeSearchBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Search books, audio, lyrics',
+      label: context.tr('home.search').replaceAll('…', ''),
       excludeSemantics: true,
       child: Material(
         color: Colors.transparent,
@@ -27,22 +28,22 @@ class HomeSearchBar extends StatelessWidget {
               MaterialPageRoute<void>(builder: (_) => const SearchPage()),
             );
           },
-          child: const SizedBox(
+          child: SizedBox(
             height: 52,
             child: Row(
               children: [
-                SizedBox(width: 16),
-                Icon(Icons.search_rounded, color: Colors.white70, size: 22),
-                SizedBox(width: 12),
+                const SizedBox(width: 16),
+                const Icon(Icons.search_rounded, color: Colors.white70, size: 22),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'Search books, audio, lyrics…',
+                    context.tr('home.search'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: Colors.white70, fontSize: 17),
+                    style: const TextStyle(color: Colors.white70, fontSize: 17),
                   ),
                 ),
-                SizedBox(width: 16),
+                const SizedBox(width: 16),
               ],
             ),
           ),
