@@ -1,3 +1,4 @@
+import 'package:arjun_guruji/features/Audiobooks/presentation/book_links.dart';
 import 'package:arjun_guruji/features/Audiobooks/presentation/pages/audiobook_page.dart';
 import 'package:arjun_guruji/features/Audiobooks/presentation/pages/audiobooks_page.dart';
 import 'package:arjun_guruji/features/Audiobooks/presentation/pages/listen_page.dart';
@@ -30,8 +31,3 @@ Future<void> openAudiobook(BuildContext context, String bookId,
 
 Future<void> openAudiobooksShelf(BuildContext context) => Navigator.of(context)
     .push(MaterialPageRoute<void>(builder: (_) => const AudiobooksPage()));
-
-/// "Read this chapter without audio": opens the written book.
-void openWrittenBook(BuildContext context, int audioChapter) {
-  // Filled in with the Books integration.
-}

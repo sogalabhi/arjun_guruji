@@ -67,6 +67,17 @@ class ReaderPage extends StatefulWidget {
   /// Where reading positions are saved. Defaults to the app's settings box.
   final Box? positionBox;
 
+  /// Opens straight at the section with this number, with the contents screen closed.
+  final int? openAtSection;
+
+  /// Something shown at the end of each section (after its text, before Next), for
+  /// example a "Listen to this chapter" link. Gets the section's number.
+  final Widget Function(BuildContext context, int sectionNumber, ReadingPalette palette)?
+      sectionFooter;
+
+  /// Something shown at the top of the contents screen (for example the audiobook card).
+  final Widget? contentsLead;
+
   const ReaderPage({
     super.key,
     required this.title,
@@ -75,6 +86,9 @@ class ReaderPage extends StatefulWidget {
     this.chapters,
     this.kind = 'content',
     this.positionBox,
+    this.openAtSection,
+    this.sectionFooter,
+    this.contentsLead,
   });
 
   @override
@@ -163,18 +177,24 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin {
           ? widget.title
           : '${widget.title}/${widget.chapterName}',
     );
-    final saved = _multi ? _store.restore(_sections) : null;
+    final at = widget.openAtSection == null
+        ? -1
+        : _sections.indexWhere((s) => s.number == widget.openAtSection);
+    final direct = _multi && at >= 0;
+    final saved = direct
+        ? ReaderPosition(at, 0)
+        : (_multi ? _store.restore(_sections) : null);
     _pos = ValueNotifier(saved ?? const ReaderPosition(0, 0));
     _thumb.value = saved == null ? 0 : _weights.fractionOf(saved);
     _pastTop = (saved?.index ?? 0) > 0;
 
-    _contentsVisible = _contentsOpen = _contentsAtStart = _multi;
+    _contentsVisible = _contentsOpen = _contentsAtStart = _multi && !direct;
     _contentsCurrent = _pos.value.index;
     _contentsStarted = _pastTop;
     _contentsAnim = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 400),
-      value: _multi ? 1 : 0,
+      value: _multi && !direct ? 1 : 0,
     )..addStatusListener((status) {
         if (status == AnimationStatus.dismissed && !_contentsOpen && mounted) {
           setState(() => _contentsVisible = false);
@@ -704,6 +724,7 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin {
                           onClose: _closeContents,
                           onGo: _goTo,
                           onSearch: () => _openSearch(palette),
+                          lead: widget.contentsLead,
                         ),
                       ),
                     ),
@@ -820,6 +841,8 @@ class _ReaderPageState extends State<ReaderPage> with TickerProviderStateMixin {
                             : s.bodyHtml,
                         style: style,
                       ),
+                      if (widget.sectionFooter != null)
+                        widget.sectionFooter!(context, s.number, p),
                       if (i < last)
                         NextCard(
                           palette: p,

@@ -1164,6 +1164,9 @@ class ReaderContentsScreen extends StatelessWidget {
   final ValueChanged<int> onGo;
   final VoidCallback onSearch;
 
+  /// Shown above the resume card (for example the audiobook card).
+  final Widget? lead;
+
   const ReaderContentsScreen({
     super.key,
     required this.sections,
@@ -1174,6 +1177,7 @@ class ReaderContentsScreen extends StatelessWidget {
     required this.onClose,
     required this.onGo,
     required this.onSearch,
+    this.lead,
   });
 
   // Items before the section rows: resume card and go-to-number form.
@@ -1262,14 +1266,24 @@ class ReaderContentsScreen extends StatelessWidget {
                   if (k == 0) {
                     return Padding(
                       padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                      child: _ResumeCard(
-                        palette: p,
-                        label: started ? 'Continue reading' : 'Start reading',
-                        title: sections[current].label == null
-                            ? sections[current].title
-                            : '${sections[current].label} · '
-                                '${sections[current].title}',
-                        onTap: onClose,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (lead != null)
+                            Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: lead),
+                          _ResumeCard(
+                            palette: p,
+                            label:
+                                started ? 'Continue reading' : 'Start reading',
+                            title: sections[current].label == null
+                                ? sections[current].title
+                                : '${sections[current].label} · '
+                                    '${sections[current].title}',
+                            onTap: onClose,
+                          ),
+                        ],
                       ),
                     );
                   }

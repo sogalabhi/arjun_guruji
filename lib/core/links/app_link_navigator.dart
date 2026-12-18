@@ -14,7 +14,7 @@ import 'package:arjun_guruji/core/usecases/usecase.dart';
 import 'package:arjun_guruji/features/Audiobooks/data/audiobook_catalog.dart';
 import 'package:arjun_guruji/features/Audiobooks/domain/audiobook.dart';
 import 'package:arjun_guruji/features/Audiobooks/domain/audiobook_progress.dart';
-import 'package:arjun_guruji/features/Audiobooks/presentation/audiobook_nav.dart';
+import 'package:arjun_guruji/features/Audiobooks/presentation/book_links.dart';
 import 'package:arjun_guruji/features/Audiobooks/presentation/pages/audiobook_page.dart';
 import 'package:arjun_guruji/features/Audiobooks/presentation/pages/audiobooks_page.dart';
 import 'package:arjun_guruji/features/Audiobooks/presentation/pages/listen_page.dart';
