@@ -5,6 +5,7 @@ import 'package:arjun_guruji/features/Books/presentation/pages/all_books_page.da
 import 'package:arjun_guruji/features/Contact/presentation/pages/connect_page.dart';
 import 'package:arjun_guruji/features/EventManagement/presentation/pages/events_page.dart';
 import 'package:arjun_guruji/features/Home/presentation/widgets/animated_grid_item.dart';
+import 'package:arjun_guruji/features/Home/presentation/widgets/home_search_bar.dart';
 import 'package:arjun_guruji/features/Lyrics/presentation/pages/lyrics_categories_page.dart';
 import 'package:flutter/material.dart';
 
@@ -70,7 +71,9 @@ class HomePageContent extends StatelessWidget {
                 fit: BoxFit.contain,
               ),
             ),
-            const SizedBox(height: 30),
+            const SizedBox(height: 16),
+            const HomeSearchBar(),
+            const SizedBox(height: 16),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 60),
