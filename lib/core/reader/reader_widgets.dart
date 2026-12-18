@@ -358,32 +358,38 @@ class ReaderLocationBar extends StatelessWidget {
                                   height: 58,
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 14),
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      _PillTop(
-                                        palette: p,
-                                        number: place,
-                                        total: numbered ? last : null,
-                                        direction: dir,
-                                        animate: animate,
-                                      ),
-                                      RollText(
-                                        key: const ValueKey('pill-title'),
-                                        text: section.title,
-                                        direction: dir,
-                                        animate: animate,
-                                        style: TextStyle(
-                                          fontFamily: readerKannadaFont,
-                                          fontSize: 17,
-                                          height: 1.5,
-                                          fontWeight: FontWeight.w600,
-                                          color: p.ink,
+                                  // The pill is a fixed height, so the phone's
+                                  // own text size may only grow it this far.
+                                  child: MediaQuery.withClampedTextScaling(
+                                    maxScaleFactor: 1.3,
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        _PillTop(
+                                          palette: p,
+                                          number: place,
+                                          total: numbered ? last : null,
+                                          direction: dir,
+                                          animate: animate,
                                         ),
-                                      ),
-                                    ],
+                                        RollText(
+                                          key: const ValueKey('pill-title'),
+                                          text: section.title,
+                                          direction: dir,
+                                          animate: animate,
+                                          style: TextStyle(
+                                            fontFamily: readerKannadaFont,
+                                            fontSize: 17,
+                                            height: 1.5,
+                                            fontWeight: FontWeight.w600,
+                                            color: p.ink,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
@@ -438,28 +444,43 @@ class _PillTop extends StatelessWidget {
       color: palette.accentLine,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
+    // On a narrow phone with big text each side shrinks to fit, never overflows.
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            RollText(
-              key: const ValueKey('pill-number'),
-              text: number,
-              direction: direction,
-              animate: animate,
-              style: style,
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                RollText(
+                  key: const ValueKey('pill-number'),
+                  text: number,
+                  direction: direction,
+                  animate: animate,
+                  style: style,
+                ),
+                if (total != null) Text(' of $total', style: style),
+              ],
             ),
-            if (total != null) Text(' of $total', style: style),
-          ],
+          ),
         ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('Contents', style: style),
-            Icon(Icons.keyboard_arrow_up, size: 16, color: palette.accentLine),
-          ],
+        const SizedBox(width: 8),
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('Contents', style: style),
+                Icon(Icons.keyboard_arrow_up,
+                    size: 16, color: palette.accentLine),
+              ],
+            ),
+          ),
         ),
       ],
     );

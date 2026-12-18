@@ -157,19 +157,7 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
                         ),
                       ),
                       const Divider(),
-                      ListTile(
-                        title: const Text('Font Style'),
-                        trailing: SegmentedButton<String>(
-                          segments: const [
-                            ButtonSegment(value: 'sans-serif', label: Text('Modern')),
-                            ButtonSegment(value: 'serif', label: Text('Classic')),
-                          ],
-                          selected: {settings.fontStyle},
-                          onSelectionChanged: (Set<String> newSelection) {
-                            context.read<SettingsBloc>().add(UpdateFontStyle(newSelection.first));
-                          },
-                        ),
-                      ),
+                      _fontStyleRow(context, settings.fontStyle),
                       const Divider(),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -179,7 +167,7 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Text('Text Size', style: TextStyle(fontSize: 16)),
+                                const Expanded(child: Text('Text Size', style: TextStyle(fontSize: 16))),
                                 Text('${settings.fontSize.toInt()}', style: TextStyle(color: Colors.amber[700], fontWeight: FontWeight.bold)),
                               ],
                             ),
@@ -353,6 +341,36 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
       elevation: 4,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: child,
+    );
+  }
+
+  /// Modern / Classic. Beside the title normally; under it when the phone's own
+  /// text size is large, where the two would not fit on one line.
+  Widget _fontStyleRow(BuildContext context, String fontStyle) {
+    final picker = SegmentedButton<String>(
+      segments: const [
+        ButtonSegment(value: 'sans-serif', label: Text('Modern')),
+        ButtonSegment(value: 'serif', label: Text('Classic')),
+      ],
+      selected: {fontStyle},
+      onSelectionChanged: (Set<String> newSelection) {
+        context.read<SettingsBloc>().add(UpdateFontStyle(newSelection.first));
+      },
+    );
+    final large = MediaQuery.textScalerOf(context).scale(16) > 16 * 1.3;
+    if (!large) {
+      return ListTile(title: const Text('Font Style'), trailing: picker);
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Font Style'),
+          const SizedBox(height: 8),
+          SizedBox(width: double.infinity, child: picker),
+        ],
+      ),
     );
   }
 
